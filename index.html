@@ -1496,7 +1496,8 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   const fr=(zc,h,vb,vt)=>{const w=2*SU,c=.022,g=new THREE.BoxGeometry(w,h,Math.abs(vt-vb)),P=g.attributes.position;   /* sciete boki = faza plyciny */
    for(let i=0;i<P.count;i++){if(P.getZ(i)*Math.sign(-(vt-vb))>0){P.setX(i,P.getX(i)*(w-2*c)/w);P.setY(i,P.getY(i)*(h-2*c)/h)}}g.computeVertexNormals();
    const me=new THREE.Mesh(g,fm);me.position.set(-S*UH,zc,-((vb+vt)/2-VH));me.castShadow=me.receiveShadow=true;lf.add(me)};
-  [[ZM1,ZR1],[ZL0,ZM0]].forEach(([z0,z1])=>{L(-SU,SU,z0,z1,-.004,.012);fr((z0+z1)/2,z1-z0,-.004,-.009);fr((z0+z1)/2,z1-z0,.012,.017)});   /* plyciny HDF 16 mm + fazowane wypuklosci z obu stron */
+  const mg=M(0xe2e7ea,{roughness:.95,metalness:0,transparent:true,opacity:.87,depthWrite:false});   /* szyba mleczna (NEMEZJA 7): hartowana 4 mm, mocno zmatowiona - swiatlo przechodzi, ksztalty nie */
+  [[ZM1,ZR1],[ZL0,ZM0]].forEach(([z0,z1],pi)=>{if(cfg.glass&&!pi){L(-SU-.01,SU+.01,z0-.01,z1+.01,.002,.006,mg);return}L(-SU,SU,z0,z1,-.004,.012);fr((z0+z1)/2,z1-z0,-.004,-.009);fr((z0+z1)/2,z1-z0,.012,.017)});   /* plyciny HDF 16 mm + fazowane wypuklosci; w NEMEZJI 7 gorna plycina to szyba w ramiakach */   /* plyciny HDF 16 mm + fazowane wypuklosci z obu stron */
   bx(lf,.399,.4002,1.03,1.11,.002,.022,sv,UH,VH);   /* czolo zamka w krawedzi skrzydla */
   /* zawiasy 3 x srebrne dwuczopowe Ø16 (str. 185): widoczna tylko lufa w rowku miedzy skrzydlem a futryna, czopy siedza w otworach w krawedzi skrzydla i futryny */
   [1.776,1.238,.296].forEach(z=>cy(lf,.008,.065,'y',UH,z,VH,sv,UH,VH));
@@ -1522,7 +1523,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
  window.BDR=mkDoor({x:5.205,y:16.98,fx:0,fy:-1,hs:1,T:.12});   /* sypialnia (3) <- korytarz, zawiasy od x 4,755, otwieranie (otwor wysrodkowany w scianie wnekowej x 4,59-5,82) na korytarz */
  const D=[['bd2',{x:7.04,y:3.40,fx:1,fy:0,hs:-1,T:.12,nb:1}],      /* garaz -> wiatrolap (otwieranie w wiatrolap) */
   ['bd3',{x:4.59,y:9.48,fx:1,fy:0,hs:-1,T:.24}],      /* lazienka (9) -> korytarz */
-  ['bd4',{x:4.59,y:12.21,fx:1,fy:0,hs:-1,T:.24}],     /* pokoj (6) -> korytarz (otwieranie na korytarz, jak w sypialni) */
+  ['bd4',{x:4.59,y:12.21,fx:1,fy:0,hs:-1,T:.24,glass:1}],     /* pokoj (6) -> korytarz (otwieranie na korytarz, jak w sypialni) */
   ['bd5',{x:4.59,y:14.13,fx:1,fy:0,hs:-1,T:.24}],    /* pokoj (4) -> korytarz (otwieranie na korytarz, zawiasy lustrzanie) */
   ['bd6',{x:4.59,y:18.38,fx:1,fy:0,hs:1,T:.24}],      /* lazienka (8) -> sypialnia (3) */
   ['bd7',{x:4.59,y:19.85,fx:1,fy:0,hs:-1,T:.24,nb:1}],     /* garderoba (7) -> sypialnia (3) */
