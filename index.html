@@ -1471,14 +1471,14 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
 /* DRZWI WEWNETRZNE: Erkado NEMEZJA 8 (ramiakowe STILE, 2 fazowane plyciny, skrzydlo przylgowe 844 x 2030 x 40 mm, dekor BIALY ST CPL), ościeżnica regulowana przylgowa "80" (kat. str. 217: swiatlo B = 804 mm, 2018 mm, opaska 8 cm) w istniejacych otworach 90 x 210 cm; kierunek otwierania i strona zawiasow wg rzutu. Wszystkie otwory z NADP poza: wiatrolap-salon (150 cm), kuchnia-spizarka (80 cm), garaz-kotlownia (h 1,85). Klamki LUNA SLIM kwadrat czarny mat: od strony otwierania szyld na klucz, od drugiej strony szyld do WC.
    Uklad lokalny drzwi: u = wzdluz otworu (zawiasy po stronie u<0, dla drzwi lustrzanych mnozone przez S), v = od lica sciany po stronie otwierania w glab sciany, z w gore; bryly maja rozlaczne (stykajace sie, nie nachodzace) obrysy. */
 {const BDS=window.BDS=[];
- const mkDoor=cfg=>{const CX=cfg.x,CY=cfg.y,S=cfg.hs,T=cfg.T,PHI=Math.atan2(cfg.fx,-cfg.fy),CP=Math.cos(PHI),SP=Math.sin(PHI);
+ const mkDoor=cfg=>{const nbk=!!cfg.nb,CX=cfg.x,CY=cfg.y,S=cfg.hs,T=cfg.T,PHI=Math.atan2(cfg.fx,-cfg.fy),CP=Math.cos(PHI),SP=Math.sin(PHI);
   const DOOR={p:0,t:0,g:null,cfg,apply(){if(this.g){const e=this.p*this.p*(3-2*this.p);this.g.rotation.y=-S*1.745*e}}};
   const fm=M(0xf4f3ef,{roughness:.62}),fa=M(0xf3f2ee,{roughness:.58}),hb=M(0x17181a,{roughness:.62,metalness:.25}),sv=M(0xb9bcc0,{roughness:.32,metalness:.85}),kd=M(0x060607,{roughness:.9});
   const fg=new THREE.Group();fg.position.set(CX,0,-CY);fg.rotation.y=PHI;scene.add(fg);
   /* ościeżnica: ksztalt "n" w plaszczyznie (u,z) wyciagniety w v od v0 do v1 (lokalne z = -v); ksztalt symetryczny, wiec bez lustra */
   const arch=(uo,ui,zo,zi,v0,v1,m)=>{const s=new THREE.Shape([[-uo,0],[-ui,0],[-ui,zi],[ui,zi],[ui,0],[uo,0],[uo,zo],[-uo,zo]].map(p=>new THREE.Vector2(p[0],p[1])));
    const me=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:v1-v0,bevelEnabled:false}),m);me.position.z=-v1;me.castShadow=me.receiveShadow=true;fg.add(me);statics.push(me)};
-  arch(.425,.402,2.041,2.018,0,T,fm);          /* futryna (boki + nadproze), wzdluz calej grubosci sciany */
+  arch(.425,.402,2.041,2.018,0,nbk?T:T+.010,fm);          /* futryna (boki + nadproze), wzdluz calej grubosci sciany; z tylu (strona przeciwna do otwierania) siega do lica opaski, zeby opaska byla rowno z futryna, bez uskoku/podfrezowania */
   arch(.442,.425,2.058,2.041,0,.012,fm);       /* wargi przylgi od strony otwierania (przykrywaja szczeline montazowa) */
   arch(.522,.442,2.138,2.058,-.010,0,fa);      /* opaska 8 cm od strony otwierania */
   if(!cfg.nb)arch(.505,.425,2.121,2.041,T,T+.010,fa);     /* opaska 8 cm z drugiej strony sciany (pomijana tam, gdzie sciana prostopadla styka sie z krawedzia otworu) */
