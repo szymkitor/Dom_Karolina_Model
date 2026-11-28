@@ -1359,14 +1359,14 @@ const WINS=window.WINS=[],WDS=window.WDS=[],hwM=M(0xc9ccd0,{roughness:.52,metaln
 const profRing=(par,W,H,P,cx,cy,cz,mat)=>{const pos=[],uv=[],n=P.length,loop=d=>[[-W/2+d,-H/2+d],[W/2-d,-H/2+d],[W/2-d,H/2-d],[-W/2+d,H/2-d]];
  let mz=-1e9,fe=0;P.forEach((p,i)=>{const q=P[(i+1)%n],m=Math.min(p[1],q[1]);if(m>mz+1e-9){mz=m;fe=i}});
  let flip=false;{const p=P[fe],q=P[(fe+1)%n],a=loop(p[0]),b=loop(q[0]),A=new THREE.Vector3(a[0][0],a[0][1],p[1]),B=new THREE.Vector3(a[1][0],a[1][1],p[1]),C=new THREE.Vector3(b[1][0],b[1][1],q[1]);if(new THREE.Vector3().crossVectors(B.clone().sub(A),C.clone().sub(A)).z<0)flip=true}
- let acc=0;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],L1=loop(p[0]),L2=loop(q[0]),sl=Math.hypot(q[0]-p[0],q[1]-p[1]);
+ let tot=0;P.forEach((p,i)=>{const q=P[(i+1)%n];tot+=Math.hypot(q[0]-p[0],q[1]-p[1])});let acc=0;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],L1=loop(p[0]),L2=loop(q[0]),sl=Math.hypot(q[0]-p[0],q[1]-p[1]);
   for(let k=0;k<4;k++){const a1=L1[k],b1=L1[(k+1)%4],a2=L2[k],b2=L2[(k+1)%4],V=[[a1,p[1],0,0],[b1,p[1],1,0],[b2,q[1],1,1],[a2,q[1],0,1]],ord=flip?[0,2,1,0,3,2]:[0,1,2,0,2,3],hor=k%2==0;
-   ord.forEach(j=>{const v=V[j];pos.push(v[0][0],v[0][1],v[1]);uv.push((hor?v[0][0]:v[0][1])*2.5,(acc+(v[3]?sl:0))*2.5)})}
+   ord.forEach(j=>{const v=V[j];pos.push(v[0][0],v[0][1],v[1]);uv.push(hor?(v[0][0]+W/2)/W:(v[0][1]+H/2)/H,(acc+(v[3]?sl:0))/tot)})}
   acc+=sl}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
  const m=new THREE.Mesh(g,mat);m.position.set(cx,cy,cz);m.castShadow=m.receiveShadow=true;m.userData.W=W;m.userData.H=H;par.add(m);return m};
 const PF=[[0,-.035],[0,.031],[.004,.035],[.044,.035],[.048,.031],[.048,.005],[.070,.005],[.070,-.035]],   /* rama 70 mm: przylga (pas obnizony) + fazy zewnetrzne */
- PS=[[0,-.055],[0,-.004],[.004,0],[.054,0],[.077,-.015],[.077,-.055]];   /* skrzydlo 77 x 55 mm: fazy zewnetrzne, skosna powierzchnia przyszybowa */
+ PS=[[0,-.045],[0,-.004],[.004,0],[.054,0],[.077,-.015],[.077,-.055],[.008,-.055],[.008,-.045]];   /* skrzydlo 77 x 55 mm: fazy zewnetrzne, skosna powierzchnia przyszybowa */
 const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.07,mw=.08,ov=.02,os=.022,fs=.077,sd=.055,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.005+.055,PH=Math.PI/2,TH=10*Math.PI/180,
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
@@ -1581,12 +1581,18 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
    cy(lf,.0075,.0335,'v',HU,HZ,nv+dv*.0185,hb,UH,VH);cy(lf,.0085,.130,'u',HU-.0575,HZ,vc,hb,UH,VH);   /* szyjka + dzwignia (os pozioma, 13 cm) */
    const bl=new THREE.Mesh(new THREE.SphereGeometry(.0085,14,10),hb);bl.position.set(S*(HU-.1225)-S*UH,HZ,-(vc-VH));bl.castShadow=true;lf.add(bl)};
   sd(-1);sd(1);
-  /* szyld na klucz (strona otwierania): plytka 52 x 52 x 5 mm z pionowym otworem + ciemne wglebienie */
-  {const kz=HZ-.085,sh=new THREE.Shape([[-.026,-.026],[.026,-.026],[.026,.026],[-.026,.026]].map(p=>new THREE.Vector2(p[0],p[1]))),hole=new THREE.Path([[-.003,-.012],[.003,-.012],[.003,.012],[-.003,.012]].map(p=>new THREE.Vector2(p[0],p[1])));sh.holes.push(hole);
-   const me=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.005,bevelEnabled:false}),hb);me.position.set(S*HU-S*UH,kz,-(F0-VH));me.castShadow=true;lf.add(me);
-   const k=new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(hole.getPoints().map(p=>new THREE.Vector2(p.x,p.y))),{depth:.004,bevelEnabled:false}),kd);k.position.set(S*HU-S*UH,kz,-(F0-VH)-.0005);lf.add(k)}
-  /* szyld do WC (druga strona): plytka 52 x 52 x 5 mm + pokretlo (rozeta Ø22 i prostokatna zapadka) */
-  {const kz=HZ-.085;bx(lf,HU-.026,HU+.026,kz-.026,kz+.026,B1,B1+.005,hb,UH,VH);cy(lf,.011,.004,'v',HU,kz,B1+.007,hb,UH,VH);bx(lf,HU-.014,HU+.014,kz-.0065,kz+.0065,B1+.009,B1+.020,hb,UH,VH)}
+  /* zamek: szyld WC z pokretlem (zamykanie od srodka) po stronie POMIESZCZENIA (domyslnie strona otwierania, cfg.wb = pomieszczenie z tylu skrzydla), szyld na klucz od strony przeciwnej (zewnetrznej) */
+  {const kz=HZ-.085,mk=(wcF,tag)=>{   /* wcF=1: pokretlo od strony lica (F0), 0: od strony tylu (B1) */
+    const vk=wcF?B1:F0,dk=wcF?1:-1,tg=(m,t)=>{m.userData.tag=t;return m};   /* strona klucza: dk=+1 gdy klucz na B1 */
+    const sh=new THREE.Shape([[-.026,-.026],[.026,-.026],[.026,.026],[-.026,.026]].map(p=>new THREE.Vector2(p[0],p[1]))),hole=new THREE.Path([[-.003,-.012],[.003,-.012],[.003,.012],[-.003,.012]].map(p=>new THREE.Vector2(p[0],p[1]))),kk0=wcF?-1:1;sh.holes.push(hole);
+    /* klucz */
+    const g=new THREE.ExtrudeGeometry(sh,{depth:.005,bevelEnabled:false});if(dk>0)g.rotateX(Math.PI);const me=tg(new THREE.Mesh(g,hb),'key');me.position.set(S*HU-S*UH,kz,-(vk-VH)+(dk>0?0:0));me.castShadow=true;lf.add(me);
+    const g2=new THREE.ExtrudeGeometry(new THREE.Shape(hole.getPoints().map(p=>new THREE.Vector2(p.x,p.y))),{depth:.004,bevelEnabled:false});if(dk>0)g2.rotateX(Math.PI);const k=new THREE.Mesh(g2,kd);k.position.set(S*HU-S*UH,kz,-(vk-VH)+dk*.0005);lf.add(k);
+    /* WC po drugiej stronie: plytka 52 x 52 x 5 mm + pokretlo (rozeta Ø22 i prostokatna zapadka) */
+    const vw=wcF?F0:B1,dw=wcF?-1:1;   /* dw: kierunek na zewnatrz od lica skrzydla po stronie WC (+v = ku B1) */
+    const t1=tg(L(HU-.026,HU+.026,kz-.026,kz+.026,dw>0?vw:vw-.005,dw>0?vw+.005:vw,hb),'wc');
+    cy(lf,.011,.004,'v',HU,kz,vw+dw*.007,hb,UH,VH);L(HU-.014,HU+.014,kz-.0065,kz+.0065,dw>0?vw+.009:vw-.020,dw>0?vw+.020:vw-.009,hb)};
+   mk(!cfg.wb)}
   DOOR.apply();
   /* obrysy w planie (x, y) do kolizji w trybie spaceru: otwor (zamkniete drzwi) i skrzydlo otwarte (prostopadle do sciany) */
   const uP=[CP,SP],fP=[cfg.fx,cfg.fy],pt=(u,v)=>[CX+uP[0]*S*u-fP[0]*v,CY+uP[1]*S*u-fP[1]*v],bb=a=>{const xs=a.map(p=>p[0]),ys=a.map(p=>p[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
@@ -1595,7 +1601,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   BDS.push(DOOR);return DOOR};
  window.BDR=mkDoor({x:5.205,y:17.06,fx:0,fy:1,hs:-1,T:.12,ang:1.5708});   /* sypialnia (3) <- korytarz: otwieranie DO sypialni (+y), zawiasy od x 4,755; sciana wnekowa x 4,59-5,82 przesunieta o 4 cm w strone korytarza (y 16,94-17,06), zeby skrzydlo otwarte nie zachodzilo na swiatlo wejscia do lazienki (8, otwor y 17,93-18,83); skrzydlo otwiera sie do 90 st. (przy 100 st. klamka weszlaby w sciane x 4,35-4,59) */
  const D=[['bd2',{x:7.04,y:3.40,fx:1,fy:0,hs:-1,T:.12,nb:1}],      /* garaz -> wiatrolap (otwieranie w wiatrolap) */
-  ['bd3',{x:4.59,y:9.48,fx:1,fy:0,hs:-1,T:.24}],      /* lazienka (9) -> korytarz */
+  ['bd3',{x:4.59,y:9.48,fx:1,fy:0,hs:-1,T:.24,wb:1}],      /* lazienka (9) -> korytarz */
   ['bd4',{x:4.35,y:12.21,fx:-1,fy:0,hs:1,T:.24,glass:1}],     /* pokoj (6): otwieranie DO pokoju, zawias przy y 12,66 (wg rzutu) */
   ['bd5',{x:4.35,y:14.13,fx:-1,fy:0,hs:-1,T:.24}],    /* pokoj (4): otwieranie DO pokoju, zawias przy y 13,68 (wg rzutu) */
   ['bd6',{x:4.35,y:18.38,fx:-1,fy:0,hs:1,T:.24}],      /* lazienka (8): otwieranie DO lazienki, zawias przy y 18,83 (strona sciany lazienka-garderoba) */
@@ -1647,18 +1653,18 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   side(-1);side(1);
   /* zamek w krawedzi skrzydla: czolo zamka (stal nierdzewna 1,5 mm x 20 mm) z jezykiem zapadki i ryglem wkladki wysunietymi ku ościeżnicy */
   {const ZK=.945,ZH=1.045;L(.437,.4385,.90,1.09,.002,.022,ss);L(.4385,.4405,ZH-.008,ZH+.008,.007,.017,ss);L(.4385,.4405,ZK-.011,ZK+.011,.004,.020,ss)}
-  /* SAMOZAMYKACZ z ramieniem przegubowym (nozycowym), montaz standardowy po stronie zawiasow (strona otwierania - garaz): korpus 230 x 52 x 45 mm na licu skrzydla przy gornej krawedzi i zawiasach, wrzeciono (os pionowa) na korpusie; ramie dwuczlonowe (2 x 190 mm) lezy W PLASZCZYZNIE POZIOMEJ nad gorna krawedzia skrzydla (z = 2,10 m) i konczy sie sworzniem na wsporniku przykreconym do ościeżnicy/sciany nad otworem. Przy otwieraniu skrzydla wrzeciono jedzie razem ze skrzydlem, wspornik stoi, a ramie sie prostuje - kolano liczone w kazdej klatce (IK dwoch ogniw) */
-  if(cfg.closer){const ZB0=2.030,ZB1=2.082,PU=-.36,PV=-.0325,BU=-.10,BV=-.045,LA=.19,LB=.19,YA=2.100,YB=2.108;
-   L(-.395,-.165,ZB0,ZB1,-.055,-.010,ss);L(-.405,-.395,ZB0,ZB1,-.055,-.010,hbz);L(-.165,-.155,ZB0,ZB1,-.055,-.010,hbz);   /* korpus z zaslepkami */
+  /* SAMOZAMYKACZ z ramieniem przegubowym (nozycowym), montaz po WEWNETRZNEJ stronie drzwi (strona kotlowni, przeciwna do zawiasow - ciagniecie od strony kotlowni zamyka sie, skrzydlo otwiera sie w garaz): korpus 230 x 52 x 45 mm na tylnej powierzchni skrzydla przy gornej krawedzi (pod nadprozem ościeżnicy, z 1,99-2,036 m), wrzeciono (os pionowa) na korpusie; ramie dwuczlonowe (2 x 240 mm) lezy W PLASZCZYZNIE POZIOMEJ (z = 2,046-2,060 m, pod gornym zderzakiem ościeżnicy) i konczy sie sworzniem na wsporniku zawieszonym pod nadprozem ościeżnicy. Przy otwieraniu skrzydla wrzeciono jedzie ze skrzydlem w strone garazu, wspornik stoi, ramie sie prostuje - kolano liczone w kazdej klatce (IK dwoch ogniw) */
+  if(cfg.closer){const ZB0=1.990,ZB1=2.036,PU=-.33,PV=.057,BU=.04,BV=.06,LA=.24,LB=.24,YA=2.049,YB=2.056;
+   L(-.405,-.175,ZB0,ZB1,.0345,.0795,ss);L(-.415,-.405,ZB0,ZB1,.0345,.0795,hbz);L(-.175,-.165,ZB0,ZB1,.0345,.0795,hbz);   /* korpus z zaslepkami */
    cy(lf,.009,.018,'y',PU,ZB1+.009,PV,hbz,UH,VH);   /* wrzeciono (os pionowa) */
    const pc=new THREE.Vector3(S*(PU-UH),0,-(PV-VH));   /* wrzeciono w ukladzie skrzydla */
-   bx(fg,-.14,-.06,2.088,2.142,-.004,0,hbz,0,0,1);bx(fg,-.115,-.085,2.095,2.101,-.045,-.004,hbz,0,0,1);   /* plyta wspornika na ościeżnicy/scianie nad otworem + wysiegnik */
-   {const m=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,.026,14),hbz);m.position.set(S*BU,2.114,-BV);m.castShadow=true;fg.add(m);statics.push(m)}   /* sworzen wspornika */
-   const bg=new THREE.BoxGeometry(1,.008,.018),a1=new THREE.Mesh(bg,ss),a2=new THREE.Mesh(bg,ss),kn=new THREE.Mesh(new THREE.CylinderGeometry(.0065,.0065,.020,14),hbz);
-   a1.position.y=YA;a2.position.y=YB;kn.position.y=2.104;[a1,a2,kn].forEach(m=>{m.castShadow=true;fg.add(m)});
+   bx(fg,BU-.03,BU+.03,2.066,2.100,.04,.10,hbz,0,0,1);   /* wspornik zawieszony pod nadprozem ościeżnicy */
+   {const m=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.026,14),hbz);m.position.set(S*BU,2.053,-BV);m.castShadow=true;fg.add(m);statics.push(m)}   /* sworzen wspornika */
+   const bg=new THREE.BoxGeometry(1,.007,.018),a1=new THREE.Mesh(bg,ss),a2=new THREE.Mesh(bg,ss),kn=new THREE.Mesh(new THREE.CylinderGeometry(.0065,.0065,.017,14),hbz);
+   a1.position.y=YA;a2.position.y=YB;kn.position.y=2.0525;[a1,a2,kn].forEach(m=>{m.castShadow=true;fg.add(m)});
    const Bx=S*BU,Bz=-BV;
-   DOOR.cl=()=>{lf.updateMatrix();const P=pc.clone().applyMatrix4(lf.matrix),px=P.x,pz=P.z;let dx=Bx-px,dz=Bz-pz,d=Math.hypot(dx,dz);d=Math.min(Math.max(d,Math.abs(LA-LB)+.002),LA+LB-.001);
-    const ux=dx/Math.hypot(dx,dz),uz=dz/Math.hypot(dx,dz),al=(LA*LA-LB*LB+d*d)/(2*d),h=Math.sqrt(Math.max(LA*LA-al*al,0));let nx=-uz,nz=ux;if(nz<0){nx=-nx;nz=-nz}   /* kolano wypchniete na zewnatrz (w strone garazu) */
+   DOOR.cl=()=>{lf.updateMatrix();const P=pc.clone().applyMatrix4(lf.matrix),px=P.x,pz=P.z;const dx=Bx-px,dz=Bz-pz,d0=Math.hypot(dx,dz),d=Math.min(Math.max(d0,Math.abs(LA-LB)+.002),LA+LB-.001);
+    const ux=dx/d0,uz=dz/d0,al=(LA*LA-LB*LB+d*d)/(2*d),h=Math.sqrt(Math.max(LA*LA-al*al,0)),nx=S*uz,nz=-S*ux;   /* kolano wypchniete w strone kotlowni (+v), po tej samej stronie linii wrzeciono-wspornik w calym zakresie */
     const kx=px+ux*al+nx*h,kz=pz+uz*al+nz*h,seg=(m,x0,z0,x1,z1)=>{m.position.x=(x0+x1)/2;m.position.z=(z0+z1)/2;m.scale.x=Math.hypot(x1-x0,z1-z0);m.rotation.y=-Math.atan2(z1-z0,x1-x0)};
     seg(a1,px,pz,kx,kz);seg(a2,kx,kz,Bx,Bz);kn.position.x=kx;kn.position.z=kz}}
   DOOR.apply();
