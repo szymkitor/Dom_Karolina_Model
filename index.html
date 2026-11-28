@@ -1354,7 +1354,7 @@ const mpoly=(par,pts,d,x,y,z,m,vert,st)=>{const sh=new THREE.Shape(pts.map(p=>ne
 const mring=(par,W,H,bl,br,bb,bt,d,x,y,z,m,st)=>{const a=-W/2,b=W/2,c=-H/2,e=H/2;
  mpoly(par,[[a,c],[b,c],[b-br,c+bb],[a+bl,c+bb]],d,x,y,z,m,0,st);mpoly(par,[[a,e],[a+bl,e-bt],[b-br,e-bt],[b,e]],d,x,y,z,m,0,st);
  mpoly(par,[[a,c],[a+bl,c+bb],[a+bl,e-bt],[a,e]],d,x,y,z,m,1,st);mpoly(par,[[b,c],[b,e],[b-br,e-bt],[b-br,c+bb]],d,x,y,z,m,1,st)};
-const WINS=window.WINS=[],WDS=window.WDS=[],hwM=M(0xc9ccd0,{roughness:.52,metalness:.7});
+const WINS=window.WINS=[],WDS=window.WDS=[],hwM=M(0xbfbdb6,{roughness:.58,metalness:.65});
 /* pierscien z profilem przekroju P=[[d,z],...] (d = odleglosc od zewnetrznej krawedzi do wewnatrz, z = glebokosc), narozniki zmitrowane 45 st. */
 const profRing=(par,W,H,P,cx,cy,cz,mat)=>{const pos=[],uv=[],n=P.length,loop=d=>[[-W/2+d,-H/2+d],[W/2-d,-H/2+d],[W/2-d,H/2-d],[-W/2+d,H/2-d]];
  let mz=-1e9,fe=0;P.forEach((p,i)=>{const q=P[(i+1)%n],m=Math.min(p[1],q[1]);if(m>mz+1e-9){mz=m;fe=i}});
@@ -1366,14 +1366,14 @@ const profRing=(par,W,H,P,cx,cy,cz,mat)=>{const pos=[],uv=[],n=P.length,loop=d=>
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
  const m=new THREE.Mesh(g,mat);m.position.set(cx,cy,cz);m.castShadow=m.receiveShadow=true;m.userData.W=W;m.userData.H=H;par.add(m);return m};
 const PF=[[0,-.035],[0,.031],[.004,.035],[.044,.035],[.048,.031],[.048,.005],[.070,.005],[.070,-.035]],   /* rama 70 mm: przylga (pas obnizony) + fazy zewnetrzne */
- PS=[[0,-.045],[0,-.004],[.004,0],[.054,0],[.077,-.015],[.077,-.055],[.008,-.055],[.008,-.045]];   /* skrzydlo 77 x 55 mm: fazy zewnetrzne, skosna powierzchnia przyszybowa */
+ PS=[[0,-.055],[0,-.004],[.004,0],[.054,0],[.077,-.015],[.077,-.075],[.024,-.075],[.024,-.055]];   /* skrzydlo 77 x 55 mm: fazy zewnetrzne, skosna powierzchnia przyszybowa */
 const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.07,mw=.08,ov=.02,os=.022,fs=.077,sd=.055,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.005+.055,PH=Math.PI/2,TH=10*Math.PI/180,
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
  profRing(wg,w,h,PF,0,h/2,0,frM).userData.rb=[[0,.048,-.035,.035],[.048,.07,-.035,.005]];   /* rama 70 mm gl.: zewnetrzna czesc pelna, pas przylgi (22 mm) obnizony do z=+5 mm - w nim siedzi zakladka skrzydla */
  const Wc=(w-2*fw-(n-1)*mw)/n,Ws=Wc+2*ov,Hs=h-2*fw+2*ov,yb=fw-ov,W={nm:o.nm,ss:[]};
  for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,mw-2*os,h-2*fw,.07,fl*am,h/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,os,h-2*fw,.04,fl*am+k*(mw/2-os/2),h/2,-.015,frM,1))}
- const body=(par,withH)=>{profRing(par,Ws,Hs,PS,0,Hs/2,0,frM).userData.rb=[[0,fs,-sd,0]];bxm(par,Ws-2*fs,Hs-2*fs,.024,0,Hs/2,-sd/2,glM)};
+ const body=(par,withH)=>{profRing(par,Ws,Hs,PS,0,Hs/2,0,frM).userData.rb=[[0,.024,-.055,0],[.024,fs,-.075,0]];bxm(par,Ws-2*fs,Hs-2*fs,.024,0,Hs/2,-sd/2,glM)};
  for(let i=0;i<n;i++){const code=o.op[i],xs=fl*(-w/2+fw+Wc*(i+.5)+mw*i);
   if(!code){const gwid=Wc+2*os-.004,ghei=h-2*fw+2*os-.004;   /* czesc stala: szyba zespolona osadzona wprost w przylgach ramy (bez skrzydla), dociskana listwami przyszybowymi od wnetrza */
    bxm(wg,gwid,ghei,.024,xs,h/2,.017,glM);mring(wg,gwid+.004,ghei+.004,.016,.016,.016,.016,.006,xs,h/2,.032,frM,1);continue}
@@ -1385,11 +1385,14 @@ const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.07,mw=.08,ov=.02,os=.022,fs=.077,s
    bxm(gO,.001,L,.022,hs*.0005,ym,-.039,hwM)});
   /* zawiasy ukryte (okucia obwodowe w przylgach) - na ramach nie ma widocznych zawiasow */
   const hx=ef*(Ws/2-fs/2),hy=Hs*.45,hg=new THREE.Group();hg.position.set(hx,hy,.006);gT.add(hg);
-  bxm(gT,.03,.16,.008,hx,hy-.045,.004,hwM);   /* rozeta (szyld) klamki 30 x 160 mm */
-  {const nk=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.016,18),hwM);nk.rotation.x=Math.PI/2;nk.position.z=.016;nk.castShadow=true;hg.add(nk)   /* szyjka */
-   const lv=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.12,16),hwM);lv.position.set(0,-.06,.033);lv.castShadow=true;hg.add(lv);   /* dzwignia Ø17 (w dol = zamkniete) */
-   [0,-.12].forEach(y=>{const sp=new THREE.Mesh(new THREE.SphereGeometry(.0085,14,10),hwM);sp.position.set(0,y,.033);sp.castShadow=true;hg.add(sp)});
-   const tr=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.025,16),hwM);tr.rotation.x=Math.PI/2;tr.position.z=.0205;hg.add(tr)}   /* lacznik szyjka-dzwignia */
+  /* klamka okienna jak ze zdjecia (typ Tokyo): owalny szyld (stadion 36 x 120 x 6 mm) ze sfazowana krawedzia, cylindryczna piasta Ø22, dzwignia wygieta lukiem (przekroj zwezajacy sie ku koncowce), kolor satyna (matowe srebro) */
+  {const rs=(()=>{const w=.018,h=.060,sh=new THREE.Shape();sh.moveTo(-w,-h+w);sh.absarc(0,-h+w,w,Math.PI,2*Math.PI,false);sh.lineTo(w,h-w);sh.absarc(0,h-w,w,0,Math.PI,false);sh.lineTo(-w,-h+w);return new THREE.ExtrudeGeometry(sh,{depth:.0045,bevelEnabled:true,bevelThickness:.0015,bevelSize:.0015,bevelSegments:2})})();
+   const ro=new THREE.Mesh(rs,hwM);ro.position.set(hx,hy-.03,0);ro.castShadow=true;gT.add(ro);
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.034,24),hwM);hub.rotation.x=Math.PI/2;hub.position.z=.017;hub.castShadow=true;hg.add(hub);
+   const N=14,out=[],inn=[];for(let i=0;i<=N;i++){const t=i/N,y=-.130*t,zo=.044+.013*Math.sin(Math.PI*t*.95),th=.022-.011*t;out.push([zo,y]);inn.push([zo-th,y])}
+   const sh=new THREE.Shape();sh.moveTo(out[0][0],out[0][1]);out.forEach(p=>sh.lineTo(p[0],p[1]));sh.lineTo(inn[N][0],inn[N][1]);for(let i=N;i>=0;i--)sh.lineTo(inn[i][0],inn[i][1]);
+   const lg=new THREE.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:3});lg.rotateY(-Math.PI/2);lg.translate(.010,0,0);
+   const lv=new THREE.Mesh(lg,hwM);lv.castShadow=true;hg.add(lv)}
   const nm=n==1?'Skrzydło':(xs<0?'Skrzydło lewe':'Skrzydło prawe');
   const S={nm,mode:0,ta:0,tb:0,apply(){const eb=this.tb*this.tb*(3-2*this.tb),ea=this.ta*this.ta*(3-2*this.ta);gO.rotation.y=hs*PH*eb;gT.rotation.x=TH*ea;hg.rotation.z=hs*(PH*eb+Math.PI*ea)},
    step(dt){const k=.9*dt,mv=(v,t)=>{const d=t-v;return Math.abs(d)<=k?t:v+Math.sign(d)*k};let ta=this.ta,tb=this.tb;
