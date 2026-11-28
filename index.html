@@ -1541,24 +1541,23 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   const ZO=2.0945,F=(u0,u1,z0,z1,v0,v1)=>bx(fg,u0,u1,z0,z1,v0,v1,pm,0,0,1),sd=(a,b,z0,z1,v0,v1)=>{F(-b,-a,z0,z1,v0,v1);F(a,b,z0,z1,v0,v1)};
   sd(.441,.443,0,ZO,0,.076);F(-.441,.441,2.0925,ZO,0,.076);   /* liner: boki + nadproze */
   /* kolnierz ościeżnicy narożnej lezy NA licu sciany (wystaje ponad nia o 2 mm) i siega 35 mm poza otwor, z odgieciem 8 mm (kat. rys. 10); zakrywa szczeline montazowa */
-  sd(.441,.485,0,2.135,-.004,0);F(-.441,.441,2.089,2.135,-.004,0);
-  sd(.483,.485,0,2.135,-.010,-.004);F(-.483,.483,2.133,2.135,-.010,-.004);
-  sd(.4095,.441,0,2.061,.0365,.0385);F(-.441,.441,2.061,2.0925,.0365,.0385);   /* przylga skrzydla (zderzak od tylu skrzydla, swiatlo przejscia 820 mm) */
+  sd(.441,.485,0,2.135,-.0075,0);F(-.441,.441,2.089,2.135,-.0075,0);
+  sd(.4095,.441,0,2.061,.036,.038);F(-.441,.441,2.061,2.0925,.036,.038);   /* przylga skrzydla (zderzak od tylu skrzydla, swiatlo przejscia 820 mm) */
   sd(.443,.45,0,2.1,0,.078);F(-.443,.443,2.0945,2.1,0,.078);   /* wypelnienie szczeliny montazowej 7 / 5,5 mm */
   /* zaczep zamka (stal nierdzewna) w ościeżnicy po stronie klamki */
-  bx(fg,.4095,.4215,.97,1.09,.0385,.0405,ss,0,0,1);
+  bx(fg,.4095,.4215,.97,1.09,.038,.040,ss,0,0,1);
   /* skrzydlo: 874 x 2078 x 44,5 mm, grupa obracana wokol osi zawiasow */
-  const UH=-.429,VH=-.009,lf=new THREE.Group();lf.position.set(S*UH,0,-VH);fg.add(lf);DOOR.g=lf;
+  const UH=-.429,VH=-.010,lf=new THREE.Group();lf.position.set(S*UH,0,-VH);fg.add(lf);DOOR.g=lf;
   const L=(u0,u1,z0,z1,v0,v1,m=pf)=>bx(lf,u0,u1,z0,z1,v0,v1,m,UH,VH);
-  L(-.437,.437,.008,2.086,-.009,.0355,pm);   /* lico skrzydla wystaje 9 mm przed lico sciany (kat. rys. 4 i 6) */
+  L(-.437,.437,.008,2.086,-.010,.0345,pm);   /* skrzydlo 44,5 mm: lico wystaje 10 mm przed lico sciany, tyl siedzi 34,5 mm w scianie (kat. rys. 3, 4 i 6) */
   /* przetloczenie 3-stronnego zagiecia (przylgi) przy krawedziach skrzydla od lica: waski rowek 3 mm */
-  L(-.437,.437,2.0805,2.086,-.0115,-.009,pf);L(.4315,.437,.008,2.0805,-.0115,-.009,pf);L(-.437,-.4315,.008,2.0805,-.0115,-.009,pf);
+  L(-.437,.437,2.0805,2.086,-.0125,-.010,pf);L(.4315,.437,.008,2.0805,-.0125,-.010,pf);L(-.437,-.4315,.008,2.0805,-.0125,-.010,pf);
   /* zawiasy: 2 szt. (gorny 1,78 m, dolny 0,30 m ze sprezyna naciagowa), lufa Ø22 mm w narozniku lica */
   [[1.78,.12,0],[.30,.12,1]].forEach(([z,len,sp])=>{cy(lf,.011,len,'y',UH,z,VH,hbz,UH,VH);if(sp){cy(lf,.0125,.07,'y',UH,z+.085,VH,hbz,UH,VH)}});
   /* klamka standard (czarny PP z rdzeniem stalowym) na owalnym szyldzie 52 x 190 mm z wkladka patentowa, z obu stron; dzwignia w strone zawiasow */
   const HU=.375,HZ=1.045,PZ=.995,KZ=.945,pr=.026,ph=.095;
   const oval=(()=>{const s=new THREE.Shape(),r=pr,h=ph-r;s.moveTo(-r,-h);s.lineTo(-r,h);s.absarc(0,h,r,Math.PI,0,true);s.lineTo(r,-h);s.absarc(0,-h,r,0,Math.PI,true);return new THREE.ExtrudeGeometry(s,{depth:.006,bevelEnabled:true,bevelThickness:.0012,bevelSize:.0012,bevelSegments:1})})();
-  const side=s=>{const dv=s<0?-1:1,v0=s<0?-.009:.0355;   /* s<0: lico (strona otwierania), s>0: druga strona */
+  const side=s=>{const dv=s<0?-1:1,v0=s<0?-.010:.0345;   /* s<0: lico (strona otwierania), s>0: druga strona */
    const pl=new THREE.Mesh(oval,pp);pl.position.set(S*HU-S*UH,PZ,-((s<0?v0:v0+.0065)-VH)*1);if(s<0)pl.position.z=-(v0-VH)-.0002;else pl.position.z=-(v0+.006-VH)-.0002;pl.scale.z=1;lf.add(pl);pl.castShadow=true;
    const vo=v0+dv*.0072;   /* licze szyldu */
    cy(lf,.0165,.004,'v',HU,HZ,vo+dv*.002,pp,UH,VH);   /* rozeta */
