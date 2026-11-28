@@ -1348,19 +1348,25 @@ const DR=window.DR={p:0,t:0,g:null,apply(){if(this.g){const e=this.p*this.p*(3-2
    Uklad lokalny okna: x = w prawo patrzac z wnetrza, y w gore od dolu okna, z do wnetrza pokoju; z = 0 w plaszczyznie ramy (glebokosc ramy 8 cm: z -4..+4 cm), skrzydlo (profil katalogowy 77 mm szer. x 60 mm gl., rama 70 mm, slupek 80 mm) lezy PRZED rama od strony wnetrza (z +4..+10 cm) i zakrywa ja po 2 cm z kazdej strony (zamkniete: brak szpar, styk plaszczyzn), wiec obrot/uchyl nie wchodzi w rame.
    Rozwarcie: obrot wokol pionowej osi zawiasow (krawedz skrzydla przy ramie, plaszczyzna wewnetrzna skrzydla), max 90 st. - skrzydlo kladzie sie wzdluz wewnetrznego ościeza (nie wchodzi w mur). Uchyl: obrot wokol poziomej osi przy dolnej, wewnetrznej krawedzi skrzydla o 10 st.; wiercie ramy nie przenikaja (kontrola SAT). Kolejnosc ruchow: z uchylenia do rozwarcia skrzydlo najpierw sie zamyka, potem otwiera (i odwrotnie).
    Klamka matowo-srebrna (rozeta + trzpien + dzwignia) po stronie wolnej krawedzi, dzwignia: w dol = zamkniete, poziomo w strone zawiasow = rozwarcie, w gore = uchyl. */
+/* PROFILE OKIENNE ZE SKOSNYMI (45 st.) NAROZAMI: kazdy bok ramy/skrzydla to osobny graniastoslup o przekroju trapezu; sasiednie boki stykaja sie na ukosie. Tekstura slojow biegnie wzdluz profilu (boki pionowe obrocone o 90 st.), wiec skos widac jako styk slojow. */
+const mpoly=(par,pts,d,x,y,z,m,vert,st)=>{const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1]))),g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);const P=g.attributes.position,U=g.attributes.uv;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+ for(let i=0;i<P.count;i++){let u=(P.getX(i)-x0)/(x1-x0||1),v=(P.getY(i)-y0)/(y1-y0||1);if(vert){const t=u;u=v;v=t}U.setXY(i,u,v)}U.needsUpdate=true;const q=new THREE.Mesh(g,m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
+const mring=(par,W,H,bl,br,bb,bt,d,x,y,z,m,st)=>{const a=-W/2,b=W/2,c=-H/2,e=H/2;
+ mpoly(par,[[a,c],[b,c],[b-br,c+bb],[a+bl,c+bb]],d,x,y,z,m,0,st);mpoly(par,[[a,e],[a+bl,e-bt],[b-br,e-bt],[b,e]],d,x,y,z,m,0,st);
+ mpoly(par,[[a,c],[a+bl,c+bb],[a+bl,e-bt],[a,e]],d,x,y,z,m,1,st);mpoly(par,[[b,c],[b,e],[b-br,e-bt],[b-br,c+bb]],d,x,y,z,m,1,st)};
 const WINS=window.WINS=[],WDS=window.WDS=[],hwM=M(0xc9ccd0,{roughness:.52,metalness:.7});
 const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.07,mw=.08,ov=.02,fs=.077,sd=.06,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.04+.06,PH=Math.PI/2,TH=10*Math.PI/180,
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
- bxm(wg,w,fw,.08,0,fw/2,0,frM,1);bxm(wg,w,fw,.08,0,h-fw/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,fw,h-2*fw,.08,k*(w/2-fw/2),h/2,0,frM,1));
+ mring(wg,w,h,fw,fw,fw,fw,.08,0,h/2,0,frM,1);
  const Wc=(w-2*fw-(n-1)*mw)/n,Ws=Wc+2*ov,Hs=h-2*fw+2*ov,yb=fw-ov,W={nm:o.nm,ss:[]};
  for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,mw,h-2*fw,.08,fl*am,h/2,0,frM,1)}
- const body=(par,withH)=>{[-1,1].forEach(k=>bxm(par,fs,Hs,sd,k*(Ws/2-fs/2),Hs/2,-sd/2,frM));[fs/2,Hs-fs/2].forEach(y=>bxm(par,Ws-2*fs,fs,sd,0,y,-sd/2,frM));bxm(par,Ws-2*fs,Hs-2*fs,.024,0,Hs/2,-sd/2,glM)};
+ const body=(par,withH)=>{mring(par,Ws,Hs,fs,fs,fs,fs,sd,0,Hs/2,-sd/2,frM);bxm(par,Ws-2*fs,Hs-2*fs,.024,0,Hs/2,-sd/2,glM)};
  for(let i=0;i<n;i++){const code=o.op[i],xs=fl*(-w/2+fw+Wc*(i+.5)+mw*i);
   if(!code){const gf=new THREE.Group();gf.position.set(xs,yb,VP);wg.add(gf);body(gf);continue}
   const hs=code=='L'?-fl:fl,ef=-hs,xh=xs+hs*Ws/2,gO=new THREE.Group(),gT=new THREE.Group();   /* hs: strona zawiasow (znak x), ef: kierunek od zawiasow do wolnej krawedzi */
   gO.position.set(xh,yb,VP);gT.position.set(xs-xh,0,0);gO.add(gT);wg.add(gO);body(gT);
-  [.14,Hs-.14].forEach(y=>bxm(gT,.03,.09,.004,hs*(Ws/2-fs/2),y,.002,hwM));   /* zawiasy: okladziny na licu skrzydla */
+  /* zawiasy ukryte (okucia obwodowe w przylgach) - na ramach nie ma widocznych zawiasow */
   const hx=ef*(Ws/2-fs/2),hy=Hs*.45,hg=new THREE.Group();hg.position.set(hx,hy,.006);gT.add(hg);
   bxm(gT,.032,.1,.006,hx,hy,.003,hwM);   /* rozeta (szyld) klamki */
   {const nk=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.02,18),hwM);nk.rotation.x=Math.PI/2;nk.position.z=.01;nk.castShadow=true;hg.add(nk)}   /* szyjka */
@@ -1441,14 +1447,13 @@ U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.
    hb=(g,al,y,sa,sz,sd,off,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sa,sz,sd),m);q.position.set(al,y,Z(off));g.add(q);return q},
    xi0=x0+.08,xi1=x1-.08,xm=a,yb=z+.065,yt=z+h-.1,TO=.035,TI=-.035;
   /* ZASADA: bryly ramy i skrzydel nie nachodza na siebie (tylko stykaja sie scianami), zeby nie bylo przenikania plaszczyzn */
-  [x0+.04,x1-.04].forEach(x=>hb(grp,x,zc,.08,h,.13,0,frM));   /* slupki ramy (strona kuchni i naroznik) na cala wysokosc */
-  hb(grp,a,z+h-.04,w-.16,.08,.13,0,frM);hb(grp,a,z+.02,w-.16,.04,.13,0,alM);   /* nadproze i prog miedzy slupkami */
+  {const pz=Z(0),L=x0,R=x1,B=z,T=z+h;mpoly(grp,[[L,B],[L+.08,B],[L+.08,T-.08],[L,T]],.13,0,0,pz,frM,1);mpoly(grp,[[R-.08,B],[R,B],[R,T],[R-.08,T-.08]],.13,0,0,pz,frM,1);mpoly(grp,[[L,T],[L+.08,T-.08],[R-.08,T-.08],[R,T]],.13,0,0,pz,frM,0)}   /* slupki ramy (strona kuchni i naroznik) na cala wysokosc + nadproze, gorne narozniki ze skosem 45 st. */
+  hb(grp,a,z+.02,w-.16,.04,.13,0,alM);   /* nadproze i prog miedzy slupkami */
   [TO,TI].forEach(t=>hb(grp,a,z+.0525,w-.16,.025,.02,t,alM));   /* dwa tory jezdne na progu (z+.04...z+.065) */
   hb(grp,a,z+h-.09,w-.16,.02,.1,0,bkM);   /* prowadnica gorna pod nadprozem (z+h-.1...z+h-.08) */
   const sash=(g,xa,xb,off,pf,mid)=>{const L=xb-xa,xc=(xa+xb)/2,hh=yt-yb,sl_=mid==0?pf:pf*.6,sr=mid==1?pf:pf*.6,yc=(yb+yt)/2;
-   hb(g,xc,yb+pf/2,L,pf,.05,off,frM);hb(g,xc,yt-pf/2,L,pf,.05,off,frM);   /* poprzeczki na calej dlugosci, slupki skrzydla tylko miedzy nimi */
-   hb(g,xa+sl_/2,yc,sl_,hh-2*pf,.05,off,frM);hb(g,xb-sr/2,yc,sr,hh-2*pf,.05,off,frM);
-   hb(g,xc+(sl_-sr)/2,yc,L-sl_-sr+.02,hh-2*pf+.02,.024,off,glM)};   /* szyba osadzona w ramce (zakladka 1 cm wewnatrz profilu) */
+   mring(g,L,hh,sl_,sr,pf,pf,.05,xc,yc,Z(off),frM);   /* rama skrzydla: wszystkie 4 narozniki ze skosem (45 st. przy rownych profilach) */
+   hb(g,xc+(sl_-sr)/2,yc,L-sl_-sr,hh-2*pf,.024,off,glM)};   /* szyba osadzona dokladnie w swietle ramki (styk, bez nachodzenia) */
   sash(grp,xi0,xm+.03,TO,.055,1);   /* czesc stala: ramka skrzydla, szyba zespolona; profil srodkowy przy skrzydle */
   sash(sl,xm-.03,xi1,TI,.055,0);   /* skrzydlo przesuwne (po stronie wnetrza) */
   hb(sl,xm-.03+.045,(yb+yt)/2+.05,.03,.2,.03,TI-.087,bkM);hb(sl,xm-.03+.045,(yb+yt)/2+.05,.05,.02,.012,TI-.066,bkM);   /* uchwyt przy slupku srodkowym (od wnetrza) */
@@ -1458,9 +1463,10 @@ U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.
   document.getElementById('hs0').onclick=()=>{HS.t=HS.t?0:1;document.getElementById('hs0').classList.toggle('on',!!HS.t)};return}
  if(o.op){mkWin(o);return}   /* okna otwierane do wnetrza: rama + skrzydla (uchyl / rozwarcie) */
  const dr=o.kind=='door';   /* drzwi: bez dolnej belki ramy - skrzydlo i ościeżnice siegaja posadzki */
- if(!dr)ub(o,a,z+fw/2,w,fw,.08,frM);else{[[x0,a-.5],[a+.5,x1]].forEach(([p0,p1])=>ub(o,(p0+p1)/2,z+fw/2,p1-p0,fw,.08,frM));ub(o,a,z+.01,1.0,.02,.14,M(0xa3a9af,{roughness:.35,metalness:.8}))}   /* ramy pod szybami bocznymi + prog pod skrzydlem */
+ if(!dr){const g0=new THREE.Group();g0.position.set(o.ax=='y'?a:o.c-o.s*(D+.04),z,o.ax=='y'?-(o.c-o.s*(D+.04)):-a);g0.rotation.y=o.ax=='y'?0:Math.PI/2;scene.add(g0);mring(g0,w,h,fw,fw,fw,fw,.08,0,h/2,0,frM,1)}
+ else{ if(!dr)ub(o,a,z+fw/2,w,fw,.08,frM);else{[[x0,a-.5],[a+.5,x1]].forEach(([p0,p1])=>ub(o,(p0+p1)/2,z+fw/2,p1-p0,fw,.08,frM));ub(o,a,z+.01,1.0,.02,.14,M(0xa3a9af,{roughness:.35,metalness:.8}))}   /* ramy pod szybami bocznymi + prog pod skrzydlem */
  ub(o,a,z+h-fw/2,w,fw,.08,frM);
- [x0+fw/2,x1-fw/2].forEach((x,i)=>{if(!(o.nofr&&i)){if(dr)ub(o,x,z+(h-fw)/2,fw,h-fw,.08,frM);else ub(o,x,zc,fw,h-2*fw,.08,frM)}});
+ [x0+fw/2,x1-fw/2].forEach((x,i)=>{if(!(o.nofr&&i)){if(dr)ub(o,x,z+(h-fw)/2,fw,h-fw,.08,frM);else ub(o,x,zc,fw,h-2*fw,.08,frM)}});}
  if(o.kind=='door'){const hxw=a-.4775,hzw=-(o.c-o.s*(D+.04)+o.s*.05),dgrp=new THREE.Group();dgrp.position.set(hxw,0,hzw);scene.add(dgrp);window.DR.g=dgrp;const add=(g,m,x,y,z,sh)=>{const me=new THREE.Mesh(g,m);me.position.set(x-hxw,y,z-hzw);me.castShadow=me.receiveShadow=true;dgrp.add(me);return me};   /* skrzydlo drzwi wejsciowych: grupa na zawiasie (otwierane na zewnatrz, do podcienia - wg rzutu), ramy i szyby boczne zostaja w scianie */
  [a-.5,a+.5].forEach(x=>ub(o,x,z+(h-fw)/2,.05,h-fw,.08,frM));[x0+.25,x1-.25].forEach(x=>ub(o,x,zc,.47,h-.12,.03,glM));0;{const ac=o.c-o.s*(D+.04),hx=a+.36,hy=zc-.05,fz=e=>-(ac+o.s*(.097+e)),ix=M(0xcfd3d8,{metalness:.9,roughness:.26}),bk=M(0x16181b,{metalness:.5,roughness:.45}),
    cy=(r,l,x,y,e,rx,rz,m)=>{const q=add(new THREE.CylinderGeometry(r,r,l,24),m,x,y,fz(e),false);q.rotation.x=rx;q.rotation.z=rz;return q};
