@@ -1571,7 +1571,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   DOOR.nr=bb([pt(-.45,0),pt(.45,0),pt(.45,T),pt(-.45,T)]);
   {const h=pt(UH,VH),e=[h[0]+fP[0]*.88,h[1]+fP[1]*.88],d=[uP[0]*.03,uP[1]*.03];DOOR.lr=bb([[h[0]-d[0],h[1]-d[1]],[h[0]+d[0],h[1]+d[1]],[e[0]+d[0],e[1]+d[1]],[e[0]-d[0],e[1]-d[1]]])}
   BDS.push(DOOR);return DOOR};
- window.BDS9=mkSteel({x:2.44,y:6.35,fx:0,fy:-1,hs:-1,T:.24,y0:-.25});   /* garaz <- kotlownia (EI30), otwieranie w garaz, zawiasy od x 2,89 */
+ window.BDS9=mkSteel({x:2.44,y:6.35,fx:0,fy:-1,hs:1,T:.24,y0:-.25});   /* garaz <- kotlownia (EI30), otwieranie w garaz, zawiasy od x 1,99 (strona luksfery) */
  const sync=()=>{const n=BDS.filter(b=>b.t).length;all.classList.toggle('on',n===BDS.length)};
  BDS.forEach((b,i)=>{const e=document.getElementById(ids[i]);e.onclick=()=>{b.t=b.t?0:1;e.classList.toggle('on',!!b.t);sync()}});
  all.onclick=()=>{const v=BDS.every(b=>b.t)?0:1;BDS.forEach((b,i)=>{b.t=v;document.getElementById(ids[i]).classList.toggle('on',!!v)});sync()}}
