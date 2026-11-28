@@ -1502,7 +1502,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   /* zawiasy 3 x srebrne dwuczopowe Ø16 (str. 185): widoczna tylko lufa w rowku miedzy skrzydlem a futryna, czopy siedza w otworach w krawedzi skrzydla i futryny */
   [1.776,1.238,.296].forEach(z=>cy(lf,.008,.065,'y',UH,z,VH,sv,UH,VH));
   /* klamki LUNA SLIM kwadrat czarny mat (os 1,07 m, strona zamka u = +0,372, dzwignia w strone zawiasow) */
-  const HU=.372,HZ=1.07,sd=s=>{const dv=s<0?-1:1,nv=s<0?F0-.007:B1+.007;   /* s<0: strona otwierania, s>0: druga strona */
+  const HU=.355,HZ=1.07,sd=s=>{const dv=s<0?-1:1,nv=s<0?F0-.007:B1+.007;   /* s<0: strona otwierania, s>0: druga strona */
    L(HU-.026,HU+.026,HZ-.026,HZ+.026,s<0?F0-.007:B1,s<0?F0:B1+.007,hb);   /* szyld kwadratowy 52 x 52 x 7 mm */
    const vc=nv+dv*.0335;cy(lf,.0125,.004,'v',HU,HZ,nv+dv*.002,hb,UH,VH);   /* rozeta */
    cy(lf,.0075,.0335,'v',HU,HZ,nv+dv*.0185,hb,UH,VH);cy(lf,.0085,.130,'u',HU-.0575,HZ,vc,hb,UH,VH);   /* szyjka + dzwignia (os pozioma, 13 cm) */
