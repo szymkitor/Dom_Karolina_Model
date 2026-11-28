@@ -1355,22 +1355,25 @@ const mring=(par,W,H,bl,br,bb,bt,d,x,y,z,m,st)=>{const a=-W/2,b=W/2,c=-H/2,e=H/2
  mpoly(par,[[a,c],[b,c],[b-br,c+bb],[a+bl,c+bb]],d,x,y,z,m,0,st);mpoly(par,[[a,e],[a+bl,e-bt],[b-br,e-bt],[b,e]],d,x,y,z,m,0,st);
  mpoly(par,[[a,c],[a+bl,c+bb],[a+bl,e-bt],[a,e]],d,x,y,z,m,1,st);mpoly(par,[[b,c],[b,e],[b-br,e-bt],[b-br,c+bb]],d,x,y,z,m,1,st)};
 const WINS=window.WINS=[],WDS=window.WDS=[],hwM=M(0xc9ccd0,{roughness:.52,metalness:.7});
-const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.07,mw=.08,ov=.02,fs=.077,sd=.06,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.04+.06,PH=Math.PI/2,TH=10*Math.PI/180,
+const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.07,mw=.08,ov=.02,os=.022,fs=.077,sd=.055,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.005+.055,PH=Math.PI/2,TH=10*Math.PI/180,
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
- mring(wg,w,h,fw,fw,fw,fw,.08,0,h/2,0,frM,1);
+ mring(wg,w,h,fw-os,fw-os,fw-os,fw-os,.07,0,h/2,0,frM,1);mring(wg,w-2*(fw-os),h-2*(fw-os),os,os,os,os,.04,0,h/2,-.015,frM,1);   /* rama 70 mm gl.: zewnetrzna czesc pelna, pas przylgi (22 mm) obnizony do z=+5 mm - w nim siedzi zakladka skrzydla */
  const Wc=(w-2*fw-(n-1)*mw)/n,Ws=Wc+2*ov,Hs=h-2*fw+2*ov,yb=fw-ov,W={nm:o.nm,ss:[]};
- for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,mw,h-2*fw,.08,fl*am,h/2,0,frM,1)}
+ for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,mw-2*os,h-2*fw,.07,fl*am,h/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,os,h-2*fw,.04,fl*am+k*(mw/2-os/2),h/2,-.015,frM,1))}
  const body=(par,withH)=>{mring(par,Ws,Hs,fs,fs,fs,fs,sd,0,Hs/2,-sd/2,frM);bxm(par,Ws-2*fs,Hs-2*fs,.024,0,Hs/2,-sd/2,glM)};
  for(let i=0;i<n;i++){const code=o.op[i],xs=fl*(-w/2+fw+Wc*(i+.5)+mw*i);
-  if(!code){const gf=new THREE.Group();gf.position.set(xs,yb,VP);wg.add(gf);body(gf);continue}
+  if(!code){const gwid=Wc+2*os-.004,ghei=h-2*fw+2*os-.004;   /* czesc stala: szyba zespolona osadzona wprost w przylgach ramy (bez skrzydla), dociskana listwami przyszybowymi od wnetrza */
+   bxm(wg,gwid,ghei,.024,xs,h/2,.017,glM);mring(wg,gwid+.004,ghei+.004,.016,.016,.016,.016,.006,xs,h/2,.032,frM,1);continue}
   const hs=code=='L'?-fl:fl,ef=-hs,xh=xs+hs*Ws/2,gO=new THREE.Group(),gT=new THREE.Group();   /* hs: strona zawiasow (znak x), ef: kierunek od zawiasow do wolnej krawedzi */
   gO.position.set(xh,yb,VP);gT.position.set(xs-xh,0,0);gO.add(gT);wg.add(gO);body(gT);
   /* zawiasy ukryte (okucia obwodowe w przylgach) - na ramach nie ma widocznych zawiasow */
   const hx=ef*(Ws/2-fs/2),hy=Hs*.45,hg=new THREE.Group();hg.position.set(hx,hy,.006);gT.add(hg);
-  bxm(gT,.032,.1,.006,hx,hy,.003,hwM);   /* rozeta (szyld) klamki */
-  {const nk=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.02,18),hwM);nk.rotation.x=Math.PI/2;nk.position.z=.01;nk.castShadow=true;hg.add(nk)}   /* szyjka */
-  bxm(hg,.02,.125,.014,0,-.0525,.027,hwM);   /* dzwignia (w dol = zamkniete) */
+  bxm(gT,.03,.16,.008,hx,hy-.045,.004,hwM);   /* rozeta (szyld) klamki 30 x 160 mm */
+  {const nk=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.016,18),hwM);nk.rotation.x=Math.PI/2;nk.position.z=.016;nk.castShadow=true;hg.add(nk)   /* szyjka */
+   const lv=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.12,16),hwM);lv.position.set(0,-.06,.033);lv.castShadow=true;hg.add(lv);   /* dzwignia Ø17 (w dol = zamkniete) */
+   [0,-.12].forEach(y=>{const sp=new THREE.Mesh(new THREE.SphereGeometry(.0085,14,10),hwM);sp.position.set(0,y,.033);sp.castShadow=true;hg.add(sp)});
+   const tr=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.025,16),hwM);tr.rotation.x=Math.PI/2;tr.position.z=.0205;hg.add(tr)}   /* lacznik szyjka-dzwignia */
   const nm=n==1?'Skrzydło':(xs<0?'Skrzydło lewe':'Skrzydło prawe');
   const S={nm,mode:0,ta:0,tb:0,apply(){const eb=this.tb*this.tb*(3-2*this.tb),ea=this.ta*this.ta*(3-2*this.ta);gO.rotation.y=hs*PH*eb;gT.rotation.x=TH*ea;hg.rotation.z=hs*(PH*eb+Math.PI*ea)},
    step(dt){const k=.9*dt,mv=(v,t)=>{const d=t-v;return Math.abs(d)<=k?t:v+Math.sign(d)*k};let ta=this.ta,tb=this.tb;
@@ -1456,8 +1459,11 @@ U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.
    hb(g,xc+(sl_-sr)/2,yc,L-sl_-sr,hh-2*pf,.024,off,glM)};   /* szyba osadzona dokladnie w swietle ramki (styk, bez nachodzenia) */
   sash(grp,xi0,xm+.03,TO,.055,1);   /* czesc stala: ramka skrzydla, szyba zespolona; profil srodkowy przy skrzydle */
   sash(sl,xm-.03,xi1,TI,.055,0);   /* skrzydlo przesuwne (po stronie wnetrza) */
-  hb(sl,xm-.03+.045,(yb+yt)/2+.05,.03,.2,.03,TI-.087,bkM);hb(sl,xm-.03+.045,(yb+yt)/2+.05,.05,.02,.012,TI-.066,bkM);   /* uchwyt przy slupku srodkowym (od wnetrza) */
-  hb(sl,xi1-.03,(yb+yt)/2,.03,.5,.012,TI-.066,alM);   /* zaczep przy ramie */
+  {const fz=TI-.025,hx=xm-.03+.0275,hy=z+1.05;   /* lico skrzydla od wnetrza: off = TI-.025; klamka siedzi na slupku skrzydla */
+   hb(sl,hx,hy-.04,.03,.16,.008,fz-.004,bkM);   /* szyld 30 x 160 x 8 mm */
+   hb(sl,hx,hy,.018,.018,.016,fz-.016,bkM);   /* szyjka */
+   hb(sl,hx,hy-.06,.022,.13,.018,fz-.033,bkM);   /* dzwignia (w dol = zamkniete) */
+   hb(sl,xi1-.03,(yb+yt)/2,.03,.5,.012,fz-.006,alM)}   /* zaczep przy ramie, na licu skrzydla */
   const S=(xm-.03)-xi0-.02;scene.add(grp,sl);
   window.HS={p:0,t:0,S,sl,apply(){const e=this.p*this.p*(3-2*this.p);this.sl.position.x=-this.S*e}};HS.apply();
   document.getElementById('hs0').onclick=()=>{HS.t=HS.t?0:1;document.getElementById('hs0').classList.toggle('on',!!HS.t)};return}
