@@ -1534,7 +1534,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
     Uklad lokalny jak w mkDoor: u wzdluz otworu, v od lica sciany po stronie otwierania (kotlownia) w glab sciany, z od posadzki (przy fg.y = Y0). Os zawiasow w naroznku od strony lica skrzydla (u = -0,429, v = -0,009), dzieki czemu skrzydlo nie zahacza o ościeżnice. */
  const mkSteel=cfg=>{const CX=cfg.x,CY=cfg.y,S=cfg.hs,T=cfg.T,PHI=Math.atan2(cfg.fx,-cfg.fy),CP=Math.cos(PHI),SP=Math.sin(PHI);
   const DOOR={p:0,t:0,g:null,cfg,steel:1,apply(){if(this.g){const e=this.p*this.p*(3-2*this.p);this.g.rotation.y=-S*1.745*e}}};
-  const pm=M(0xc4c7c8,{roughness:.46,metalness:.12}),pf=M(0xbfc2c3,{roughness:.5,metalness:.1}),pp=M(0x0b0b0c,{roughness:.5,metalness:.05}),ss=M(0x9ea2a6,{roughness:.35,metalness:.8}),kk=M(0x030304,{roughness:.9}),hbz=M(0x6b6f73,{roughness:.4,metalness:.8});
+  const pm=M(0xc4c7c8,{roughness:.46,metalness:.12}),pf=M(0xbfc2c3,{roughness:.5,metalness:.1}),pp=M(0x0b0b0c,{roughness:.5,metalness:.05}),ss=M(0xc3c7cb,{roughness:.38,metalness:.3}),kk=M(0x030304,{roughness:.9}),hbz=M(0x6b6f73,{roughness:.4,metalness:.8});
   const fg=new THREE.Group();fg.position.set(CX,cfg.y0,-CY);fg.rotation.y=PHI;scene.add(fg);
   const bx=(par,u0,u1,z0,z1,v0,v1,m,du=0,dv=0,st)=>{const a=S*u0,b=S*u1,lo=Math.min(a,b),hi=Math.max(a,b),me=new THREE.Mesh(new THREE.BoxGeometry(hi-lo,z1-z0,v1-v0),m);me.position.set((lo+hi)/2-S*du,(z0+z1)/2,-((v0+v1)/2-dv));me.castShadow=me.receiveShadow=true;par.add(me);if(st)statics.push(me);return me};
   const cy=(par,r,len,ax,u,z,v,m,du=0,dv=0)=>{const me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),m);me.position.set(S*u-S*du,z,-(v-dv));if(ax==='v')me.rotation.x=Math.PI/2;if(ax==='u')me.rotation.z=Math.PI/2;me.castShadow=true;par.add(me);return me};
@@ -1545,8 +1545,11 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   sd(.441,.485,0,2.135,-.0075,0);F(-.441,.441,2.089,2.135,-.0075,0);
   sd(.4095,.441,0,2.061,.036,.038);F(-.441,.441,2.061,2.0925,.036,.038);   /* przylga skrzydla (zderzak od tylu skrzydla, swiatlo przejscia 820 mm) */
   sd(.443,.45,0,2.1,0,.078);F(-.443,.443,2.0945,2.1,0,.078);   /* wypelnienie szczeliny montazowej 7 / 5,5 mm */
-  /* zaczep zamka (stal nierdzewna) w ościeżnicy po stronie klamki */
-  bx(fg,.4095,.4215,.97,1.09,.038,.040,ss,0,0,1);
+  /* blacha zaczepowa zamka w ościeżnicy (strona klamki, na wewnetrznym licu linera): stal nierdzewna 1,5 mm z dwoma otworami - na jezyk zapadki (z 1,045) i rygiel wkladki (z 0,945), w otworach ciemne wglebienia */
+  {const ZK=.945,ZH=1.045,SP=(u0,u1,z0,z1,v0,v1,m)=>bx(fg,u0,u1,z0,z1,v0,v1,m,0,0,1);
+   SP(.4395,.441,.88,.931,0,.024,ss);SP(.4395,.441,.959,1.033,0,.024,ss);SP(.4395,.441,1.057,1.10,0,.024,ss);
+   SP(.4395,.441,.931,.959,0,.002,ss);SP(.4395,.441,.931,.959,.022,.024,ss);SP(.4395,.441,1.033,1.057,0,.004,ss);SP(.4395,.441,1.033,1.057,.020,.024,ss);
+   SP(.4405,.441,.931,.959,.002,.022,kk);SP(.4405,.441,1.033,1.057,.004,.020,kk)}
   /* skrzydlo: 874 x 2078 x 44,5 mm, grupa obracana wokol osi zawiasow */
   const UH=-.429,VH=-.010,lf=new THREE.Group();lf.position.set(S*UH,0,-VH);fg.add(lf);DOOR.g=lf;
   const L=(u0,u1,z0,z1,v0,v1,m=pf)=>bx(lf,u0,u1,z0,z1,v0,v1,m,UH,VH);
@@ -1569,6 +1572,8 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
    /* wkladka patentowa: pierscien stalowy + ciemny otwor euro (kolo + szczelina) */
    cy(lf,.0085,.003,'v',HU,KZ,vo+dv*.0004,ss,UH,VH);cy(lf,.0055,.0034,'v',HU,KZ+.004,vo+dv*.0012,kk,UH,VH);bx(lf,HU-.0014,HU+.0014,KZ-.012,KZ+.004,vo+dv*.0002,vo+dv*.0026,kk,UH,VH)};
   side(-1);side(1);
+  /* zamek w krawedzi skrzydla: czolo zamka (stal nierdzewna 1,5 mm x 20 mm) z jezykiem zapadki i ryglem wkladki wysunietymi ku ościeżnicy */
+  {const ZK=.945,ZH=1.045;L(.437,.4385,.90,1.09,.002,.022,ss);L(.4385,.4405,ZH-.008,ZH+.008,.007,.017,ss);L(.4385,.4405,ZK-.011,ZK+.011,.004,.020,ss)}
   DOOR.apply();
   const uP=[CP,SP],fP=[cfg.fx,cfg.fy],pt=(u,v)=>[CX+uP[0]*S*u-fP[0]*v,CY+uP[1]*S*u-fP[1]*v],bb=a=>{const xs=a.map(p=>p[0]),ys=a.map(p=>p[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
   DOOR.nr=bb([pt(-.45,0),pt(.45,0),pt(.45,T),pt(-.45,T)]);
