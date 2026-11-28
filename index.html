@@ -99,6 +99,7 @@ button.on{background:var(--line);font-weight:600}
 .chips button.on{background:linear-gradient(135deg,rgba(255,170,80,.5),rgba(232,100,58,.34))}
 .ui .swb.on,#gr.on,#lm.on,#ptgo{background:linear-gradient(135deg,var(--ac),var(--ac2));text-shadow:none}
 /* narzedzie pomiarowe */
+.wseg{grid-template-columns:repeat(3,1fr)!important;margin:2px 0 8px}.wseg button{height:36px;font-size:12px;padding:0 4px}.wl{font-size:12px;opacity:.75;margin:4px 0 2px}
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}#pn_meas .seg2{grid-template-columns:repeat(3,1fr)}.seg2 button.on{background:linear-gradient(135deg,rgba(255,170,80,.55),rgba(232,100,58,.4));border-color:var(--ac);font-weight:600}
 .mtr{margin:2px 0 10px;line-height:1.45}.mtl{font-size:12px;opacity:.85}.mtv{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0 2px}.mtw{color:#c0392b;font-size:12px;margin-top:6px;font-weight:600}
 .mtlab{position:fixed;left:0;top:0;z-index:25;pointer-events:none;transform:translate(-50%,-130%);background:rgba(255,255,255,.78);color:#8a1313;border:1px solid rgba(220,40,40,.6);border-radius:10px;padding:3px 9px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap;display:none}
@@ -214,7 +215,7 @@ body.walking #wkt{display:flex}
  <div class="hd"><div class="tt">Elementy</div><div class="st">Drzwi, bramy, roleta, wiata, pergola</div></div>
  <section><h3>Dom</h3>
   <div class="chips elg"><button id="dd" title="Otwórz / zamknij">Drzwi wejściowe</button><button id="hs0" title="Otwórz / zamknij">Drzwi HS – taras</button><button id="rl0" title="Zwiń / rozwiń">Roleta – sypialnia</button><button id="bd" title="Otwórz / zamknij">Drzwi sypialni</button><button id="bd2" title="Otwórz / zamknij">Drzwi garaż – wiatrołap</button><button id="bd3" title="Otwórz / zamknij">Drzwi łazienka (9)</button><button id="bd4" title="Otwórz / zamknij">Drzwi pokój (6)</button><button id="bd5" title="Otwórz / zamknij">Drzwi pokój (4)</button><button id="bd6" title="Otwórz / zamknij">Drzwi łazienka (8)</button><button id="bd7" title="Otwórz / zamknij">Drzwi garderoba (7)</button><button id="bd8" title="Otwórz / zamknij">Drzwi pokój (5)</button><button id="bd9" title="Otwórz / zamknij">Drzwi garaż – kotłownia (EI30)</button><button id="bda" title="Otwórz / zamknij">Wszystkie drzwi wewn.</button></div>
-  <small class="hint">Drzwi HS: skrzydło rusza od narożnika w stronę kuchni i zasuwa się na część stałą.</small></section>
+  <small class="hint">Drzwi HS: skrzydło rusza od narożnika w stronę kuchni i zasuwa się na część stałą. Drzwi garaż – kotłownia (EI30) mają samozamykacz z ramieniem nożycowym (element modelu, bez animacji mechanizmu).</small></section>
  <section><h3>Garaż i wjazd</h3>
   <div class="chips elg"><button id="gd" title="Otwórz / zamknij">Brama garażowa</button><button id="gt" title="Otwórz / zamknij">Brama wjazdowa</button><button id="fk0" title="Otwórz / zamknij">Furtka</button></div>
   <small class="hint" id="lkg" style="display:none"></small><small class="hint" id="lkf" style="display:none"></small></section>
@@ -1101,10 +1102,10 @@ const T_=.45,D=.2,wallMat=M(0xf1eee7,{roughness:.95,userData:{lnHid:1}}),frM=M(0
 {const HP=[[0,0],[7.25,0],[7.25,2.5],[14.9,2.5],[14.9,11.3],[9.8,11.3],[9.8,21.35],[1,21.35],[1,8.8],[0,8.8]];HP.dom=1;FOOT.push(HP)}   /* dom: obrys zewnetrznych lic scian (wg BD ponizej) */
 const BD=[['y',0,-1,0,7.25],['x',7.25,1,0,2.5],['y',2.5,-1,6.8,14.9],['x',14.9,1,2.5,11.3],['y',11.3,1,9.35,14.9],['x',9.8,1,11.3,21.35],['y',21.35,1,1,9.8],['x',1,-1,8.8,21.35],['y',8.8,1,0,1.45],['x',0,-1,0,8.8]];
 const U=[],u=(ax,c,s,ctr,w,sill,h,o={})=>U.push(Object.assign({ax,c,s,ctr,w,sill,h,n:1},o));
-u('y',2.5,-1,12.3,3.1,.6,1.75,{n:3});u('y',2.5,-1,8.35,2,0,2.1,{kind:'door'});
-u('x',9.8,1,19.14,1.8,.85,1.54,{n:2});u('x',9.8,1,15.42,1.8,.85,1.54,{n:2});u('x',9.8,1,12.05,1.5,.85,1.54);
-u('x',1,-1,18.37,1,1.25,1.14);u('x',1,-1,14.58,1.8,.85,1.54,{n:2});u('x',1,-1,12.16,1,.85,1.54);u('x',1,-1,10.08,.6,1.25,1.14);
-u('y',21.35,1,5.4,1,.85,1.54);u('x',0,-1,4.4,1.6,1.15,1.2,{kind:'lux'});u('y',0,-1,3.66,5,-.25,2.25,{kind:'garage'});
+u('y',2.5,-1,12.3,3.1,.6,1.75,{n:3,op:['L',0,'R'],nm:'Salon (1) – okno 3-częściowe'});u('y',2.5,-1,8.35,2,0,2.1,{kind:'door'});
+u('x',9.8,1,19.14,1.8,.85,1.54,{n:2,op:['L','R'],nm:'Sypialnia (3) – okno wschodnie'});u('x',9.8,1,15.42,1.8,.85,1.54,{n:2,op:['L','R'],nm:'Pokój (5)'});u('x',9.8,1,12.05,1.5,.85,1.54,{op:['R'],nm:'Aneks kuchenny (2) – okno na taras'});
+u('x',1,-1,18.37,1,1.25,1.14,{op:['R'],nm:'Łazienka (8)'});u('x',1,-1,14.58,1.8,.85,1.54,{n:2,op:['L','R'],nm:'Pokój (4)'});u('x',1,-1,12.16,1,.85,1.54,{op:['R'],nm:'Pokój (6)'});u('x',1,-1,10.08,.6,1.25,1.14,{op:['R'],nm:'Łazienka (9)'});
+u('y',21.35,1,5.4,1,.85,1.54,{op:['L'],nm:'Sypialnia (3) – okno tylne'});u('x',0,-1,4.4,1.6,1.15,1.2,{kind:'lux'});u('y',0,-1,3.66,5,-.25,2.25,{kind:'garage'});
 u('x',14.9,1,9.75,2.4,0,2.39,{n:2,cut:[8.55,11.3]});u('y',11.3,1,12.94,3.2,0,2.39,{n:2,cut:[11.34,14.9],kind:'hs'});   // przeszklenia salonu z slupkiem narozn. 20x20 w rogu
 const WB=[],wbox=(x0,x1,y0,y1,z0,z1)=>{if(x1-x0>1e-4&&y1-y0>1e-4&&z1-z0>1e-4)WB.push([x0,x1,y0,y1,z0,z1])};   /* czesci bryly scian (prostopadloscienne, osie rownolegle do osi swiata): po zebraniu lacza sie w jedna bryle (wallSolid) */
 const wb=(ax,c,s,a0,a1,z0,z1)=>{z0=Math.max(z0,-.1);if(a1-a0<1e-3||z1-z0<1e-3)return;const ac=c-s*T_/2;if(ax=='y')wbox(a0,a1,z0,z1,-ac-T_/2,-ac+T_/2);else wbox(ac-T_/2,ac+T_/2,z0,z1,-a1,-a0)};
@@ -1342,6 +1343,39 @@ const DR=window.DR={p:0,t:0,g:null,apply(){if(this.g){const e=this.p*this.p*(3-2
   o.tr.position.set(this.a,zt+.025,-yt);sg(o.arm,[T[0],T[1]],[yt,zt]);o.pv.position.set(this.a,T[1],-T[0]);
   [0,1].forEach(j=>{const d=j?1:-1,x=this.a+d*(this.RX-.03);o.cb[j].userData.x=x;sg(o.cb[j],[J[0][0]-.0,J[0][1]+.03],[.535,o.SZ]);o.bk[j].position.set(x,J[0][1]+.02,-(J[0][0]-.0))});
   o.sh.rotation.x=sh/.04}};
+
+/* OKNA OTWIERANE DO WNETRZA (uchyl / rozwarcie): rama (podokiennik, nadproze, slupki, slupki posrednie) w plaszczyznie okna + skrzydla z listwami 55 mm i szyba zespolona 24 mm. Wszystkie bryly stykaja sie scianami (luz 4 mm miedzy skrzydlem a rama), bez nachodzenia.
+   Uklad lokalny okna: x = w prawo patrzac z wnetrza, y w gore od dolu okna, z do wnetrza pokoju; z = 0 w plaszczyznie ramy (glebokosc ramy 8 cm: z -4..+4 cm), skrzydlo 5 cm: z -2,5..+2,5 cm.
+   Rozwarcie: obrot wokol pionowej osi zawiasow (krawedz skrzydla przy ramie, plaszczyzna wewnetrzna skrzydla), max 90 st. - skrzydlo kladzie sie wzdluz wewnetrznego ościeza (nie wchodzi w mur). Uchyl: obrot wokol poziomej osi przy dolnej, wewnetrznej krawedzi skrzydla o 10 st.; wiercie ramy nie przenikaja (kontrola SAT). Kolejnosc ruchow: z uchylenia do rozwarcia skrzydlo najpierw sie zamyka, potem otwiera (i odwrotnie).
+   Klamka matowo-srebrna (rozeta + trzpien + dzwignia) po stronie wolnej krawedzi, dzwignia: w dol = zamkniete, poziomo w strone zawiasow = rozwarcie, w gore = uchyl. */
+const WINS=window.WINS=[],WDS=window.WDS=[],hwM=M(0xc9ccd0,{roughness:.52,metalness:.7});
+const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.07,mw=.05,gp=.004,fs=.055,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.025,PH=Math.PI/2,TH=10*Math.PI/180,
+  bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
+ wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
+ bxm(wg,w,fw,.08,0,fw/2,0,frM,1);bxm(wg,w,fw,.08,0,h-fw/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,fw,h-2*fw,.08,k*(w/2-fw/2),h/2,0,frM,1));
+ const Wc=(w-2*fw-(n-1)*mw)/n,Ws=Wc-2*gp,Hs=h-2*fw-2*gp,yb=fw+gp,W={nm:o.nm,ss:[]};
+ for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,mw,h-2*fw,.08,fl*am,h/2,0,frM,1)}
+ const body=(par,withH)=>{[-1,1].forEach(k=>bxm(par,fs,Hs,.05,k*(Ws/2-fs/2),Hs/2,-.025,frM));[fs/2,Hs-fs/2].forEach(y=>bxm(par,Ws-2*fs,fs,.05,0,y,-.025,frM));bxm(par,Ws-2*fs,Hs-2*fs,.024,0,Hs/2,-.025,glM)};
+ for(let i=0;i<n;i++){const code=o.op[i],xs=fl*(-w/2+fw+Wc*(i+.5)+mw*i);
+  if(!code){const gf=new THREE.Group();gf.position.set(xs,yb,VP);wg.add(gf);body(gf);continue}
+  const hs=code=='L'?-fl:fl,ef=-hs,xh=xs+hs*Ws/2,gO=new THREE.Group(),gT=new THREE.Group();   /* hs: strona zawiasow (znak x), ef: kierunek od zawiasow do wolnej krawedzi */
+  gO.position.set(xh,yb,VP);gT.position.set(xs-xh,0,0);gO.add(gT);wg.add(gO);body(gT);
+  [.14,Hs-.14].forEach(y=>bxm(gT,.03,.09,.004,hs*(Ws/2-fs/2),y,.002,hwM));   /* zawiasy: okladziny na licu skrzydla */
+  const hx=ef*(Ws/2-fs/2),hy=Hs*.45,hg=new THREE.Group();hg.position.set(hx,hy,.006);gT.add(hg);
+  bxm(gT,.032,.1,.006,hx,hy,.003,hwM);   /* rozeta (szyld) klamki */
+  {const nk=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.02,18),hwM);nk.rotation.x=Math.PI/2;nk.position.z=.01;nk.castShadow=true;hg.add(nk)}   /* szyjka */
+  bxm(hg,.02,.125,.014,0,-.0525,.027,hwM);   /* dzwignia (w dol = zamkniete) */
+  const nm=n==1?'Skrzydło':(xs<0?'Skrzydło lewe':'Skrzydło prawe');
+  const S={nm,mode:0,ta:0,tb:0,apply(){const eb=this.tb*this.tb*(3-2*this.tb),ea=this.ta*this.ta*(3-2*this.ta);gO.rotation.y=hs*PH*eb;gT.rotation.x=TH*ea;hg.rotation.z=hs*(PH*eb+Math.PI*ea)},
+   step(dt){const k=.9*dt,mv=(v,t)=>{const d=t-v;return Math.abs(d)<=k?t:v+Math.sign(d)*k};let ta=this.ta,tb=this.tb;
+    if(this.mode==2){if(ta>0)ta=mv(ta,0);else tb=mv(tb,1)}else if(this.mode==1){if(tb>0)tb=mv(tb,0);else ta=mv(ta,1)}else{ta=mv(ta,0);tb=mv(tb,0)}
+    if(ta!==this.ta||tb!==this.tb){this.ta=ta;this.tb=tb;this.apply();return true}return false},
+   set(m){this.mode=m}};
+  S.gO=gO;S.gT=gT;S.hg=hg;S.xh=xh;S.ef=ef;W.ss.push(S);
+  /* obrys skrzydla otwartego (rozwarcie 90 st.) w planie - kolizje w trybie spaceru */
+  wg.updateMatrixWorld(true);const P=[[xh,0],[xh+ef*.05,0],[xh+ef*.05,Ws],[xh,Ws]].map(([x,z])=>{const v=new THREE.Vector3(x,yb,VP+z).applyMatrix4(wg.matrixWorld);return[v.x,-v.z]});
+  S.lr=[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))];WDS.push(S)}
+ WINS.push(W)};
 const SILL=[];
 U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.07;
  if(z>.3){{const wp=(w+.1)/2,yb=z,yt=z+.03,P=o.ax=='y'?[[a-wp,-o.c],[a+wp,-o.c]]:[[o.c,-(a+wp)],[o.c,-(a-wp)]];{const d=.2,ox=o.ax=='y'?0:-o.s*d,oz=o.ax=='y'?o.s*d:0,xa=o.ax=='y'?a-w/2:o.c,xb=o.ax=='y'?a+w/2:o.c,za=o.ax=='y'?-o.c:-(a+w/2),zb=o.ax=='y'?-o.c:-(a-w/2);SILL.push(xa,yt,za,xa+ox,yt,za+oz,xb,yt,zb,xb+ox,yt,zb+oz)}
@@ -1422,6 +1456,7 @@ U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.
   const S=(xm-.03)-xi0-.02;scene.add(grp,sl);
   window.HS={p:0,t:0,S,sl,apply(){const e=this.p*this.p*(3-2*this.p);this.sl.position.x=-this.S*e}};HS.apply();
   document.getElementById('hs0').onclick=()=>{HS.t=HS.t?0:1;document.getElementById('hs0').classList.toggle('on',!!HS.t)};return}
+ if(o.op){mkWin(o);return}   /* okna otwierane do wnetrza: rama + skrzydla (uchyl / rozwarcie) */
  const dr=o.kind=='door';   /* drzwi: bez dolnej belki ramy - skrzydlo i ościeżnice siegaja posadzki */
  if(!dr)ub(o,a,z+fw/2,w,fw,.08,frM);else{[[x0,a-.5],[a+.5,x1]].forEach(([p0,p1])=>ub(o,(p0+p1)/2,z+fw/2,p1-p0,fw,.08,frM));ub(o,a,z+.01,1.0,.02,.14,M(0xa3a9af,{roughness:.35,metalness:.8}))}   /* ramy pod szybami bocznymi + prog pod skrzydlem */
  ub(o,a,z+h-fw/2,w,fw,.08,frM);
@@ -1465,6 +1500,15 @@ U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.
  return}
  for(let i=0;i<o.n;i++){ub(o,x0+w*(i+.5)/o.n,zc,w/o.n-fw+.012,h-2*fw+.012,.03,glM);if(i)ub(o,x0+w*i/o.n,zc,.05,h-2*fw,.08,frM)}});
 {const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(SILL,3));const sl=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:0x10151a}));sl.visible=false;sl.userData.ln=1;sl.frustumCulled=false;scene.add(sl);LNX.push(sl)}   // styk parapetow z elewacja (tryb liniowy)
+/* panel sterowania oknami (Elementy -> Okna): dla kazdego skrzydla tryb zamkniete / uchylone / otwarte (rozwarcie), plus przyciski zbiorcze */
+{const host=document.querySelector('#pn_elem section');if(host&&window.WINS){const sec=document.createElement('section');sec.innerHTML='<h3>Okna</h3>';const all=[];
+ const row=(lab,S,cls)=>{const r=document.createElement('div');if(lab){const l=document.createElement('div');l.className='wl';l.textContent=lab;r.appendChild(l)}const sg=document.createElement('div');sg.className='seg2 wseg';const bt=['Zamknięte','Uchylone','Otwarte'].map((t,m)=>{const b=document.createElement('button');b.textContent=t;b.title=['Zamknij okno','Uchyl okno (tilt)','Otwórz na oścież do wnętrza'][m];b.onclick=()=>{S.forEach(q=>q.set(m));ref()};sg.appendChild(b);return b});r.appendChild(sg);r._u=()=>{bt.forEach((b,m)=>b.classList.toggle('on',S.length>0&&S.every(q=>q.mode===m)))};all.push(r);return r};
+ const ref=()=>all.forEach(r=>r._u());
+ const allS=[];WINS.forEach(W=>W.ss.forEach(S=>allS.push(S)));
+ const top=row('Wszystkie okna',allS);sec.appendChild(top);
+ WINS.forEach(W=>{if(!W.ss.length)return;const h=document.createElement('h5');h.className='sub';h.textContent=W.nm;sec.appendChild(h);W.ss.forEach(S=>sec.appendChild(row(W.ss.length>1?S.nm:'',[S])))});
+ const hint=document.createElement('small');hint.className='hint';hint.textContent='Wszystkie okna otwierają się do wnętrza pokoi. Z uchylenia do otwarcia (i odwrotnie) skrzydło najpierw się zamyka. Klamki: matowe srebro (dźwignia w dół = zamknięte, poziomo = otwarte, w górę = uchylone).';sec.appendChild(hint);
+ host.after(sec);ref()}}
 /* swiatlo nieba wpadajace przez otwarte drzwi: reflektor-portal z cieniami, natezenie ~ stopien otwarcia x dzien (jedno zrodlo swiatla we wnetrzu poza sloncem) */
 window.SKP=[[GD,3.66,1.9,-.12,3.66,.2,-6.5,.85,1.25],[DR,8.35,1.3,-2.62,8.35,.2,-7,.4,.95]].slice(0,0).map(([o,x,y,z,tx,ty,tz,k,an])=>{const l=new THREE.SpotLight(0xdbe8ff,0,12,an,.9,1.2);l.position.set(x,y,z);l.target.position.set(tx,ty,tz);l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.camera.near=.1;l.shadow.camera.far=14;l.shadow.bias=-.0006;l.visible=false;scene.add(l,l.target);return{l,o,k}});window.skyPortals=()=>{const d=window.DAYK===undefined?1:window.DAYK;SKP.forEach(({l,o,k})=>{const v=k*d*Math.min(1,o.p*1.5);const was=l.visible;l.intensity=v;l.visible=v>.003;if(was!==l.visible)ren.shadowMap.needsUpdate=true})};
 GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;document.getElementById('dd').classList.toggle('on',!!DR.t)};document.getElementById('gd').onclick=()=>{GD.t=GD.t?0:1;document.getElementById('gd').classList.toggle('on',!!GD.t)};   /* drzwi wejsciowe (na zawiasie, na zewnatrz) i brama garazowa segmentowa (Elementy) */
@@ -1575,12 +1619,21 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   side(-1);side(1);
   /* zamek w krawedzi skrzydla: czolo zamka (stal nierdzewna 1,5 mm x 20 mm) z jezykiem zapadki i ryglem wkladki wysunietymi ku ościeżnicy */
   {const ZK=.945,ZH=1.045;L(.437,.4385,.90,1.09,.002,.022,ss);L(.4385,.4405,ZH-.008,ZH+.008,.007,.017,ss);L(.4385,.4405,ZK-.011,ZK+.011,.004,.020,ss)}
+  /* SAMOZAMYKACZ (ramie nozycowe, np. klasa EN 3-5; element modelu/specyfikacji, BEZ animacji mechanizmu): korpus na licu skrzydla od strony otwierania (garaz), przy zawiasach, na wysokosci 1,99-2,06 m; dwuczesciowe ramie sztywno zwiazane ze skrzydlem sieguje do wspornika na scianie nad ościeżnica (wspornik nieruchomy, sworzen konczy sie na plaszczyznie ramienia, wiec skrzydlo odchodzi od niego bez przenikania) */
+  if(cfg.closer){const ZC0=1.985,ZC1=2.055,CV=-.058;
+   L(-.38,-.16,ZC0,ZC1,CV,-.010,ss);L(-.40,-.38,ZC0,ZC1,CV,-.010,hbz);L(-.16,-.14,ZC0,ZC1,CV,-.010,hbz);   /* korpus 260 x 70 x 48 mm z zaslepkami */
+   cy(lf,.011,.002,'v',-.185,2.02,-.059,hbz,UH,VH);   /* piasta walu ramienia */
+   const bar=(u0,z0,u1,z1,va,vb,m)=>{const dx=S*(u1-u0),dz=z1-z0,me=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(dx,dz),.016,vb-va),m);me.position.set(S*((u0+u1)/2-UH),(z0+z1)/2,-((va+vb)/2-VH));me.rotation.z=Math.atan2(dz,dx);me.castShadow=true;lf.add(me)};
+   bar(-.185,2.02,-.055,2.095,-.0645,-.060,ss);bar(-.055,2.095,.07,2.165,-.069,-.0645,ss);   /* ramie glowne + przedramie */
+   cy(lf,.007,.003,'v',-.055,2.095,-.0705,hbz,UH,VH);   /* nit w lokciu */
+   bx(fg,.035,.105,2.14,2.19,-.004,0,hbz,0,0,1);bx(fg,.055,.085,2.155,2.175,-.056,-.004,hbz,0,0,1);   /* wspornik ramienia na scianie nad ościeżnica */
+   {const me=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.0085,16),hbz);me.rotation.x=Math.PI/2;me.position.set(S*.07,2.165,-(-.06025));fg.add(me);statics.push(me)}}   /* sworzen wspornika */
   DOOR.apply();
   const uP=[CP,SP],fP=[cfg.fx,cfg.fy],pt=(u,v)=>[CX+uP[0]*S*u-fP[0]*v,CY+uP[1]*S*u-fP[1]*v],bb=a=>{const xs=a.map(p=>p[0]),ys=a.map(p=>p[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
   DOOR.nr=bb([pt(-.45,0),pt(.45,0),pt(.45,T),pt(-.45,T)]);
   {const h=pt(UH,VH),e=[h[0]+fP[0]*.88,h[1]+fP[1]*.88],d=[uP[0]*.03,uP[1]*.03];DOOR.lr=bb([[h[0]-d[0],h[1]-d[1]],[h[0]+d[0],h[1]+d[1]],[e[0]+d[0],e[1]+d[1]],[e[0]-d[0],e[1]-d[1]]])}
   BDS.push(DOOR);return DOOR};
- window.BDS9=mkSteel({x:2.44,y:6.35,fx:0,fy:-1,hs:1,T:.24,y0:-.25});   /* garaz <- kotlownia (EI30), otwieranie w garaz, zawiasy od x 1,99 (strona luksfery) */
+ window.BDS9=mkSteel({x:2.44,y:6.35,fx:0,fy:-1,hs:1,T:.24,y0:-.25,closer:1});   /* garaz <- kotlownia (EI30), otwieranie w garaz, zawiasy od x 1,99 (strona luksfery) */
  const sync=()=>{const n=BDS.filter(b=>b.t).length;all.classList.toggle('on',n===BDS.length)};
  BDS.forEach((b,i)=>{const e=document.getElementById(ids[i]);e.onclick=()=>{b.t=b.t?0:1;e.classList.toggle('on',!!b.t);sync()}});
  all.onclick=()=>{const v=BDS.every(b=>b.t)?0:1;BDS.forEach((b,i)=>{b.t=v;document.getElementById(ids[i]).classList.toggle('on',!!v)});sync()}}
@@ -3136,7 +3189,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
  blocked=(x,y)=>{const q=WT(x,y);for(const L of [[15.7,-1.47],[6.83,-4.9],[10.82,-2.90]])if(Math.hypot(x-L[0],y-L[1])<.3+PR)return true;   /* lampy-kule fi 60 cm (l11, l12, l13) */for(const G of (window.GARB||[]))if(Math.hypot(x-G[0],y-G[1])<G[2]+PR*.5)return true;for(const T of [[11.75,-5.6,.5],[17.25,-.75,.4]])if(Math.hypot(x-T[0],y-T[1])<T[2])return true;   /* rosliny ogrodu, magnolia, akacja */if(y>-8.2&&y<-6.5&&!gap(x,y))for(const r of FW)if(drect(x,y,r)<PR)return true;if(q[0]>-.5&&q[0]<7.3&&q[1]>-.6&&q[1]<1.2&&!gap(x,y))for(const r of SK)if(drect(q[0],q[1],r)<PR)return true;if(q[0]>1&&q[0]<5.7&&q[1]>-.5&&q[1]<2.5)for(const r of wiWalls())if(drect(q[0],q[1],r)<PR)return true;
   if(!gap(x,y)){if(dpoly(x,y,PLY)<PR+.05)return true;if(!pip(x,y,PLY)&&!outOk(x,y))return true}
   if(window.HOUSE&&HOUSE.blocked(x,y,PR))return true;for(const P of (window.FOOT||[]))if(!P.wiata&&!P.dom&&(pip(x,y,P)||dpoly(x,y,P)<PR))return true;
-  for(const r of RECT)if(drect(x,y,r)<PR)return true;for(const c of CIR)if(Math.hypot(x-c[0],y-c[1])<c[2]+PR)return true;if(CAR&&drect(x,y,CAR)<PR)return true;if(window.BDS)for(const D of BDS)if(D.p<.97){if(drect(x,y,D.nr)<PR)return true}else if(drect(x,y,D.lr)<PR)return true;   /* drzwi wewnetrzne: zamkniete / w ruchu blokuja otwor, otwarte - tylko skrzydlo przy scianie */return false},
+  for(const r of RECT)if(drect(x,y,r)<PR)return true;for(const c of CIR)if(Math.hypot(x-c[0],y-c[1])<c[2]+PR)return true;if(CAR&&drect(x,y,CAR)<PR)return true;if(window.WDS)for(const S of WDS)if(S.tb>.04&&drect(x,y,S.lr)<PR)return true;if(window.BDS)for(const D of BDS)if(D.p<.97){if(drect(x,y,D.nr)<PR)return true}else if(drect(x,y,D.lr)<PR)return true;   /* drzwi wewnetrzne: zamkniete / w ruchu blokuja otwor, otwarte - tylko skrzydlo przy scianie */return false},
  gh=(x,y)=>{if(window.HOUSE){const f=HOUSE.floorAt(x,y);if(f!==null)return f}if(!pip(x,y,PLY)){const w=WT(x,y);if(w[0]>1.3&&w[0]<5.4&&w[1]>-.1&&w[1]<2.1)return -.30;return window.RDW&&pip(x,y,RDW)?-.38:-.34}if(pip(x,y,DECK))return 0;for(const r of STEPS)if(inr(x,y,r))return -.166;
   if(x>=7.25&&x<=10.05){if(y>=-.4&&y<=2.5)return 0;if(y>=-.8&&y<-.4)return -.15}
   if(x>=.87&&x<=6.45&&y>=-5&&y<=0)return -.30+.05*(y+5)/5;return -.30},
@@ -3231,6 +3284,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
  if(window.BALL&&BALL.update(gdt)){ren.shadowMap.needsUpdate=true;dirty=true}
  if(gate.position.x!==gT){const d=gT-gate.position.x,stp=.5*gdt;gate.position.x=Math.abs(d)<=stp?gT:gate.position.x+Math.sign(d)*stp;ren.shadowMap.needsUpdate=true;dirty=true}
  if(window.skyPortals)skyPortals();{const A=window.DR,B=window.GD;if(A&&A.p!==A.t){const d=A.t-A.p,st=.8*gdt;A.p=Math.abs(d)<=st?A.t:A.p+Math.sign(d)*st;A.apply();ren.shadowMap.needsUpdate=true;dirty=true}if(B&&B.p!==B.t){const d=B.t-B.p,st=.22*gdt;B.p=Math.abs(d)<=st?B.t:B.p+Math.sign(d)*st;B.apply();ren.shadowMap.needsUpdate=true;dirty=true}}
+ if(window.WINS)for(const W of WINS)for(const S of W.ss)if(S.step(gdt)){ren.shadowMap.needsUpdate=true;dirty=true}
  if(window.BDS)for(const F of BDS){if(F.p!==F.t){const d=F.t-F.p,st=.7*gdt;F.p=Math.abs(d)<=st?F.t:F.p+Math.sign(d)*st;F.apply();ren.shadowMap.needsUpdate=true;dirty=true}}
  if(window.HS){const F=window.HS;if(F.p!==F.t){const d=F.t-F.p,st=.5*gdt;F.p=Math.abs(d)<=st?F.t:F.p+Math.sign(d)*st;F.apply();dirty=true}}
  if(window.FK){const F=window.FK;if(F.p!==F.t){const d=F.t-F.p,st=1.6*gdt;F.p=Math.abs(d)<=st?F.t:F.p+Math.sign(d)*st;F.fg.rotation.y=F.p;ren.shadowMap.needsUpdate=true;dirty=true}}
