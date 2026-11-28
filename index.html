@@ -1345,17 +1345,17 @@ const DR=window.DR={p:0,t:0,g:null,apply(){if(this.g){const e=this.p*this.p*(3-2
   o.sh.rotation.x=sh/.04}};
 
 /* OKNA OTWIERANE DO WNETRZA (uchyl / rozwarcie): rama (podokiennik, nadproze, slupki, slupki posrednie) w plaszczyznie okna + skrzydla z listwami 55 mm i szyba zespolona 24 mm. Wszystkie bryly stykaja sie scianami (luz 4 mm miedzy skrzydlem a rama), bez nachodzenia.
-   Uklad lokalny okna: x = w prawo patrzac z wnetrza, y w gore od dolu okna, z do wnetrza pokoju; z = 0 w plaszczyznie ramy (glebokosc ramy 8 cm: z -4..+4 cm), skrzydlo 5 cm lezy PRZED rama od strony wnetrza (z +4..+9 cm) i zakrywa ja po 2 cm z kazdej strony (zamkniete: brak szpar, styk plaszczyzn), wiec obrot/uchyl nie wchodzi w rame.
+   Uklad lokalny okna: x = w prawo patrzac z wnetrza, y w gore od dolu okna, z do wnetrza pokoju; z = 0 w plaszczyznie ramy (glebokosc ramy 8 cm: z -4..+4 cm), skrzydlo (profil katalogowy 77 mm szer. x 60 mm gl., rama 70 mm, slupek 80 mm) lezy PRZED rama od strony wnetrza (z +4..+10 cm) i zakrywa ja po 2 cm z kazdej strony (zamkniete: brak szpar, styk plaszczyzn), wiec obrot/uchyl nie wchodzi w rame.
    Rozwarcie: obrot wokol pionowej osi zawiasow (krawedz skrzydla przy ramie, plaszczyzna wewnetrzna skrzydla), max 90 st. - skrzydlo kladzie sie wzdluz wewnetrznego ościeza (nie wchodzi w mur). Uchyl: obrot wokol poziomej osi przy dolnej, wewnetrznej krawedzi skrzydla o 10 st.; wiercie ramy nie przenikaja (kontrola SAT). Kolejnosc ruchow: z uchylenia do rozwarcia skrzydlo najpierw sie zamyka, potem otwiera (i odwrotnie).
    Klamka matowo-srebrna (rozeta + trzpien + dzwignia) po stronie wolnej krawedzi, dzwignia: w dol = zamkniete, poziomo w strone zawiasow = rozwarcie, w gore = uchyl. */
 const WINS=window.WINS=[],WDS=window.WDS=[],hwM=M(0xc9ccd0,{roughness:.52,metalness:.7});
-const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.07,mw=.05,ov=.02,fs=.055,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.09,PH=Math.PI/2,TH=10*Math.PI/180,
+const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.07,mw=.08,ov=.02,fs=.077,sd=.06,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.04+.06,PH=Math.PI/2,TH=10*Math.PI/180,
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
  bxm(wg,w,fw,.08,0,fw/2,0,frM,1);bxm(wg,w,fw,.08,0,h-fw/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,fw,h-2*fw,.08,k*(w/2-fw/2),h/2,0,frM,1));
  const Wc=(w-2*fw-(n-1)*mw)/n,Ws=Wc+2*ov,Hs=h-2*fw+2*ov,yb=fw-ov,W={nm:o.nm,ss:[]};
  for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,mw,h-2*fw,.08,fl*am,h/2,0,frM,1)}
- const body=(par,withH)=>{[-1,1].forEach(k=>bxm(par,fs,Hs,.05,k*(Ws/2-fs/2),Hs/2,-.025,frM));[fs/2,Hs-fs/2].forEach(y=>bxm(par,Ws-2*fs,fs,.05,0,y,-.025,frM));bxm(par,Ws-2*fs,Hs-2*fs,.024,0,Hs/2,-.025,glM)};
+ const body=(par,withH)=>{[-1,1].forEach(k=>bxm(par,fs,Hs,sd,k*(Ws/2-fs/2),Hs/2,-sd/2,frM));[fs/2,Hs-fs/2].forEach(y=>bxm(par,Ws-2*fs,fs,sd,0,y,-sd/2,frM));bxm(par,Ws-2*fs,Hs-2*fs,.024,0,Hs/2,-sd/2,glM)};
  for(let i=0;i<n;i++){const code=o.op[i],xs=fl*(-w/2+fw+Wc*(i+.5)+mw*i);
   if(!code){const gf=new THREE.Group();gf.position.set(xs,yb,VP);wg.add(gf);body(gf);continue}
   const hs=code=='L'?-fl:fl,ef=-hs,xh=xs+hs*Ws/2,gO=new THREE.Group(),gT=new THREE.Group();   /* hs: strona zawiasow (znak x), ef: kierunek od zawiasow do wolnej krawedzi */
@@ -1373,7 +1373,7 @@ const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.07,mw=.05,ov=.02,fs=.055,n=o.n,fl=
    set(m){this.mode=m}};
   S.gO=gO;S.gT=gT;S.hg=hg;S.xh=xh;S.ef=ef;W.ss.push(S);
   /* obrys skrzydla otwartego (rozwarcie 90 st.) w planie - kolizje w trybie spaceru */
-  wg.updateMatrixWorld(true);const P=[[xh,0],[xh+ef*.05,0],[xh+ef*.05,Ws],[xh,Ws]].map(([x,z])=>{const v=new THREE.Vector3(x,yb,VP+z).applyMatrix4(wg.matrixWorld);return[v.x,-v.z]});
+  wg.updateMatrixWorld(true);const P=[[xh,0],[xh+ef*.06,0],[xh+ef*.06,Ws],[xh,Ws]].map(([x,z])=>{const v=new THREE.Vector3(x,yb,VP+z).applyMatrix4(wg.matrixWorld);return[v.x,-v.z]});
   S.lr=[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))];WDS.push(S)}
  WINS.push(W)};
 const SILL=[];
