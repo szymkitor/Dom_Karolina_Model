@@ -1539,8 +1539,10 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   const cy=(par,r,len,ax,u,z,v,m,du=0,dv=0)=>{const me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),m);me.position.set(S*u-S*du,z,-(v-dv));if(ax==='v')me.rotation.x=Math.PI/2;if(ax==='u')me.rotation.z=Math.PI/2;me.castShadow=true;par.add(me);return me};
   /* ościeżnica narozna: wymiar zewnetrzny 886 x 2094,5 mm (otwor 900 x 2100 minus luz 7 mm po bokach i 5,5 mm u gory), liner w otworze 2 mm, obrzeze od lica 2 mm, tylna przylga (kolnierz) do swiatla przejscia 820 mm; obrzeza i kolnierz zakrywaja szczeline montazowa */
   const ZO=2.0945,F=(u0,u1,z0,z1,v0,v1)=>bx(fg,u0,u1,z0,z1,v0,v1,pm,0,0,1),sd=(a,b,z0,z1,v0,v1)=>{F(-b,-a,z0,z1,v0,v1);F(a,b,z0,z1,v0,v1)};
-  sd(.441,.443,0,ZO,.002,.0765);F(-.441,.441,2.0925,ZO,.002,.0765);   /* liner: boki + nadproze */
-  sd(.441,.45,0,2.089,0,.002);F(-.45,.45,2.089,2.1,0,.002);           /* obrzeze od strony otwierania */
+  sd(.441,.443,0,ZO,0,.0765);F(-.441,.441,2.0925,ZO,0,.0765);   /* liner: boki + nadproze */
+  /* kolnierz ościeżnicy narożnej lezy NA licu sciany (wystaje ponad nia o 2 mm) i siega 35 mm poza otwor, z odgieciem 8 mm (kat. rys. 10); zakrywa szczeline montazowa */
+  sd(.441,.485,0,2.135,-.002,0);F(-.441,.441,2.089,2.135,-.002,0);
+  sd(.483,.485,0,2.135,-.008,-.002);F(-.483,.483,2.133,2.135,-.008,-.002);
   sd(.4095,.45,0,2.061,.0765,.0785);F(-.45,.45,2.061,2.1,.0765,.0785);   /* kolnierz tylny (przylga skrzydla) */
   /* zaczep zamka (stal nierdzewna) w ościeżnicy po stronie klamki */
   bx(fg,.4095,.4115,.97,1.09,.0765,.0785,ss,0,0,1);
