@@ -1152,7 +1152,7 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
   [5.82,5.94,8.59,10.46],[5.82,6.99,8.59,8.83],[6.87,6.99,8.59,9.54],[5.82,6.99,10.34,10.46],
   [6.17,6.29,10.46,13.41],[5.82,9.35,13.41,13.53],[5.82,5.94,13.53,14.53],[5.82,5.94,15.43,17.8],[5.82,9.35,17.68,17.8],
   [9.35,9.59,2.95,6.59],[9.1,9.35,6.35,6.59],[6.58,6.7,3.97,6.35],[6.58,7.04,3.85,3.97],[9.35,9.59,10.35,10.85],
-  [4.59,4.755,16.98,17.10],[5.655,5.82,16.98,17.10]],   /* sciana 12 cm miedzy korytarzem a sypialnia (3) z drzwiami 90x210 w otworze x 4,755-5,655 (symetrycznie w scianie wnekowej) (rzut: drzwi z zawiasem przy ościeżu 12 cm) */
+  [4.59,4.755,16.94,17.06],[5.655,5.82,16.94,17.06]],   /* sciana 12 cm miedzy korytarzem a sypialnia (3) z drzwiami 90x210 w otworze x 4,755-5,655 (symetrycznie w scianie wnekowej) (rzut: drzwi z zawiasem przy ościeżu 12 cm) */
  sub=(A,Bs)=>{let out=[A];Bs.forEach(B=>{const n=[];out.forEach(a=>{if(B[1]<=a[0]||B[0]>=a[1]||B[3]<=a[2]||B[2]>=a[3]){n.push(a);return}
    if(B[0]>a[0])n.push([a[0],B[0],a[2],a[3]]);if(B[1]<a[1])n.push([B[1],a[1],a[2],a[3]]);const m0=Math.max(a[0],B[0]),m1=Math.min(a[1],B[1]);if(B[2]>a[2])n.push([m0,m1,a[2],B[2]]);if(B[3]<a[3])n.push([m0,m1,B[3],a[3]])});out=n});return out},
  isc=(a,b)=>{const r=[Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.min(a[3],b[3])];return r[1]-r[0]>1e-6&&r[3]-r[2]>1e-6?r:null},
@@ -1162,11 +1162,11 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
  /* sciany zewnetrzne: pas 30 cm od strony wnetrza (pod posadzka i wzdluz calego obrysu, takze w narozach) schodzi do spodu posadzki (-0,50) - jest czescia bryly domu (WB), wiec garaz i kotlownia maja sciany az do podlogi bez szczelin; podciecie elewacji zostaje tylko na zewnatrz */
  {const HPR=[[0,7.25,0,8.8],[1,9.8,8.8,21.35],[7.25,14.9,2.5,11.3]];
   INN.forEach(r=>{const e=[r[0]-.3,r[1]+.3,r[2]-.3,r[3]+.3];HPR.forEach(h=>{const q=isc(e,h);if(q)sub(q,INN.concat([[1.16,6.16,0,.45]])).forEach(z=>WB.push(bx(z,ZB,-.1)))})})}
- const NADPR=[[1.99,2.89,6.35,6.59],[6.92,7.04,2.95,3.85],[4.35,4.59,9.03,9.93],[4.35,4.59,11.76,12.66],[4.35,4.59,13.68,14.58],[4.35,4.59,17.93,18.83],[4.35,4.59,19.40,20.30],[5.82,5.94,14.53,15.43],[6.87,6.99,9.54,10.34],[7.60,9.10,6.35,6.59],[4.755,5.655,16.98,17.10]];
+ const NADPR=[[1.99,2.89,6.35,6.59],[6.92,7.04,2.95,3.85],[4.35,4.59,9.03,9.93],[4.35,4.59,11.76,12.66],[4.35,4.59,13.68,14.58],[4.35,4.59,17.93,18.83],[4.35,4.59,19.40,20.30],[5.82,5.94,14.53,15.43],[6.87,6.99,9.54,10.34],[7.60,9.10,6.35,6.59],[4.755,5.655,16.94,17.06]];
  INN.forEach(r=>{sub(r,LX.concat(STEP,IW)).forEach(q=>FB.push(bx(q,ZB,0)));STEP.forEach(l=>{const q=isc(r,l);if(q)FB.push(bx(q,ZB,-.125))});LX.forEach(l=>{const q=isc(r,l);if(q)sub(q,IW).forEach(p=>FB.push(bx(p,ZB,ZG)))});   /* posadzka garazu/kotlowni tez nie wchodzi pod sciany dzialowe (krawedz styku sciana-podloga) */sub(r,IW.concat(NADPR)).forEach(q=>C1.push(bx(q,ZC,ZS)));C2.push(bx(r,ZS,ZU))});   /* posadzka i spod stropu NIE przechodza pod scianami dzialowymi (sciana wypelnia ten obszar) - dzieki temu na styku sciana-podloga i sciana-sufit sa krawedzie (linie w trybie liniowym) */
  FB.push([1.16,6.16,ZB,ZG,-.45,-.24]);
  /* nadproza nad drzwiami wewnetrznymi (wg rzutu: otwory w murze 90x210, 80x210, 150x210 cm; wysokosc od podlogi) - lita czesc sciany od gory otworu do stropu, w jednej bryle ze scianami dzialowymi */
- (window.NADP=[[1.99,2.89,6.35,6.59,1.85],[6.92,7.04,2.95,3.85,2.10],[4.35,4.59,9.03,9.93,2.10],[4.35,4.59,11.76,12.66,2.10],[4.35,4.59,13.68,14.58,2.10],[4.35,4.59,17.93,18.83,2.10],[4.35,4.59,19.40,20.30,2.10],[5.82,5.94,14.53,15.43,2.10],[6.87,6.99,9.54,10.34,2.10],[7.60,9.10,6.35,6.59,2.10],[4.755,5.655,16.98,17.10,2.10]]).forEach(d=>PW.push(bx(d.slice(0,4),d[4],ZS)));
+ (window.NADP=[[1.99,2.89,6.35,6.59,1.85],[6.92,7.04,2.95,3.85,2.10],[4.35,4.59,9.03,9.93,2.10],[4.35,4.59,11.76,12.66,2.10],[4.35,4.59,13.68,14.58,2.10],[4.35,4.59,17.93,18.83,2.10],[4.35,4.59,19.40,20.30,2.10],[5.82,5.94,14.53,15.43,2.10],[6.87,6.99,9.54,10.34,2.10],[7.60,9.10,6.35,6.59,2.10],[4.755,5.655,16.94,17.06,2.10]]).forEach(d=>PW.push(bx(d.slice(0,4),d[4],ZS)));
  window.WINU=U;wbox(9.35,9.59,-.305,ZS,-10.85,-10.35);   /* slupek 24x50 cm przy scianie salonu (rzut) jest czescia JEDNEJ bryly scian: lico x=9.35 laczy sie bez szwu ze sciana (brak sztucznej krawedzi) */
  wallSolid(WB);
  /* wnetrza: lica scian zewnetrznych od strony pomieszczen (i wneki okienne od srodka) na bialo - kolor per wierzcholek; elewacja zostaje w kolorze tynku */
@@ -1183,7 +1183,7 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
  wallSolid(C1,window.CEILM=M(0xfefefe,{roughness:.95}),'strop','CEIL');   /* spod stropu: lekka emisja (dzien), zeby nie zielenial od swiatla odbitego od trawnika */wallSolid(C2,M(0xcfc9be,{roughness:.9}),'podloga_pietra','UPFLOOR');
 /* ===== POMIESZCZENIA wg rzutu parteru A-1 (zestawienie pomieszczen): podzial podlog i sufitow na pokoje; pole w trybie pomiaru powierzchni = pole z projektu =====
    Podzial liczony z geometrii scian dzialowych (flood-fill na siatce 3 cm; otwory drzwiowe zamkniete nadprozami). Przestrzen otwarta (salon + aneks + korytarz) dzielona prostymi: salon = x >= 9,35 (lico sciany nad salonem), aneks = x >= 5,95 i y >= 8,83 (dobrane tak, by pola zgadzaly sie z tabela), korytarz = reszta. */
-window.ROOMS={1:['Pokój dzienny z jadalnią',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'terakota'],3:['Pokój',15.62,'panele'],4:['Pokój',11.83,'panele'],5:['Pokój',14.15,'panele'],6:['Pokój',7.57,'panele'],7:['Garderoba',4.35,'panele'],8:['Łazienka',5.37,'terakota'],9:['Łazienka',4.99,'terakota'],10:['Spiżarka',1.40,'terakota'],11:['Korytarz',21.79,'terakota'],12:['Wiatrołap',8.66,'terakota'],13:['Pomieszczenie techniczne',6.28,'terakota'],14:['Garaż',37.02,'terakota']};
+window.ROOMS={1:['Pokój dzienny z jadalnią',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'terakota'],3:['Pokój',15.67,'panele','15,62'],4:['Pokój',11.83,'panele'],5:['Pokój',14.15,'panele'],6:['Pokój',7.57,'panele'],7:['Garderoba',4.35,'panele'],8:['Łazienka',5.37,'terakota'],9:['Łazienka',4.99,'terakota'],10:['Spiżarka',1.40,'terakota'],11:['Korytarz',21.74,'terakota','21,79'],12:['Wiatrołap',8.66,'terakota'],13:['Pomieszczenie techniczne',6.28,'terakota'],14:['Garaż',37.02,'terakota']};
 {const R=.01,NX=Math.ceil(15/R),NY=Math.ceil(21.5/R);let RM=null;
  const build=()=>{const N=NX*NY,fr=new Uint8Array(N),fl=(r,v)=>{const x0=Math.round(r[0]/R),x1=Math.round(r[1]/R),y0=Math.round(r[2]/R),y1=Math.round(r[3]/R);for(let i=x0;i<x1;i++)for(let j=y0;j<y1;j++)fr[i*NY+j]=v};
   INN.forEach(r=>fl(r,1));IW.concat(window.NADP).forEach(r=>fl(r,0));
@@ -1215,7 +1215,7 @@ window.ROOMS={1:['Pokój dzienny z jadalnią',39.11,'panele / terakota'],2:['Ane
     for(let i=1;i+1<p.length;i++)tris.push(p[0][0],Y,p[0][1],p[i][0],Y,p[i][1],p[i+1][0],Y,p[i+1][1])}}
   if(!tris.length)return null;let ar=0;for(let i=0;i<tris.length;i+=9){ar+=.5*Math.abs((tris[i+3]-tris[i])*(tris[i+8]-tris[i+2])-(tris[i+6]-tris[i])*(tris[i+5]-tris[i+2]))}
   const r=window.ROOMS[id],th=r[1]==null,df=th?0:ar-r[1];
-  return{kind:'plane',rm:1,n:[0,1,0],d:hy,vn:[0,floor?1:-1,0],tris,N:1000+id*2+(floor?0:1),pt:[pt.x,pt.y,pt.z],label:(th?'':id+'. ')+r[0]+(floor?'':' (sufit)'),note:th?'Próg drzwi — mierzony osobno, nie wchodzi w pole sąsiednich pokoi':'Pole zmierzone na geometrii '+(floor?'posadzki':'spodu stropu')+' pokoju '+id+' (bez progów drzwi) · '+(floor?'podłoga: '+r[2]+' · ':'')+'wg rzutu A-1: '+r[1].toFixed(2).replace('.',',')+' m² (różnica '+(df>=0?'+':'−')+Math.abs(df).toFixed(2).replace('.',',')+' m²)'}}}
+  return{kind:'plane',rm:1,n:[0,1,0],d:hy,vn:[0,floor?1:-1,0],tris,N:1000+id*2+(floor?0:1),pt:[pt.x,pt.y,pt.z],label:(th?'':id+'. ')+r[0]+(floor?'':' (sufit)'),note:th?'Próg drzwi — mierzony osobno, nie wchodzi w pole sąsiednich pokoi':'Pole zmierzone na geometrii '+(floor?'posadzki':'spodu stropu')+' pokoju '+id+' (bez progów drzwi) · '+(floor?'podłoga: '+r[2]+' · ':'')+(r[3]?'wg rzutu A-1 po przesunięciu ściany sypialnia–korytarz o 4 cm (rzut: '+r[3]+' m²): ':'wg rzutu A-1: ')+r[1].toFixed(2).replace('.',',')+' m² (różnica '+(df>=0?'+':'−')+Math.abs(df).toFixed(2).replace('.',',')+' m²)'}}}
 
  /* kolizje trybu spaceru: sciany zewnetrzne (czesci bryly na wysokosci ciala), przeszklenia, sciany dzialowe; drzwi wejsciowe i brama garazowa blokuja tylko gdy zamkniete */
  const ext=[],dor=[],gar=[],hsd=[],dd=(x,y,r)=>Math.hypot(Math.max(r[0]-x,0,x-r[2]),Math.max(r[1]-y,0,y-r[3]));
@@ -1472,7 +1472,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
    Uklad lokalny drzwi: u = wzdluz otworu (zawiasy po stronie u<0, dla drzwi lustrzanych mnozone przez S), v = od lica sciany po stronie otwierania w glab sciany, z w gore; bryly maja rozlaczne (stykajace sie, nie nachodzace) obrysy. */
 {const BDS=window.BDS=[];
  const mkDoor=cfg=>{const nbk=!!cfg.nb,CX=cfg.x,CY=cfg.y,S=cfg.hs,T=cfg.T,PHI=Math.atan2(cfg.fx,-cfg.fy),CP=Math.cos(PHI),SP=Math.sin(PHI);
-  const DOOR={p:0,t:0,g:null,cfg,apply(){if(this.g){const e=this.p*this.p*(3-2*this.p);this.g.rotation.y=-S*1.745*e}}};
+  const DOOR={p:0,t:0,g:null,cfg,apply(){if(this.g){const e=this.p*this.p*(3-2*this.p);this.g.rotation.y=-S*(cfg.ang||1.745)*e}}};
   const fm=M(0xf4f3ef,{roughness:.62}),fa=M(0xf3f2ee,{roughness:.58}),hb=M(0x17181a,{roughness:.62,metalness:.25}),sv=M(0xb9bcc0,{roughness:.32,metalness:.85}),kd=M(0x060607,{roughness:.9});
   const fg=new THREE.Group();fg.position.set(CX,0,-CY);fg.rotation.y=PHI;scene.add(fg);
   /* ościeżnica: ksztalt "n" w plaszczyznie (u,z) wyciagniety w v od v0 do v1 (lokalne z = -v); ksztalt symetryczny, wiec bez lustra */
@@ -1480,7 +1480,8 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
    const me=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:v1-v0,bevelEnabled:false}),m);me.position.z=-v1;me.castShadow=me.receiveShadow=true;fg.add(me);statics.push(me)};
   arch(.425,.402,2.041,2.018,0,nbk?T:T+.010,fm);          /* futryna (boki + nadproze), wzdluz calej grubosci sciany; z tylu (strona przeciwna do otwierania) siega do lica opaski, zeby opaska byla rowno z futryna, bez uskoku/podfrezowania */
   arch(.442,.425,2.058,2.041,0,.012,fm);       /* wargi przylgi od strony otwierania (przykrywaja szczeline montazowa) */
-  arch(.522,.442,2.138,2.058,-.010,0,fa);      /* opaska 8 cm od strony otwierania */
+  if(cfg.nf){const uL=S>0?.45:.522,uR=S>0?.522:.45,sh=new THREE.Shape([[-uL,0],[-.442,0],[-.442,2.058],[.442,2.058],[.442,0],[uR,0],[uR,2.138],[-uL,2.138]].map(p=>new THREE.Vector2(p[0],p[1]))),me=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.010,bevelEnabled:false}),fa);me.position.z=0;me.castShadow=me.receiveShadow=true;fg.add(me);statics.push(me)}   /* opaska od strony otwierania z jednej strony ucieta w licu otworu (sciana prostopadla w narozniku: brak nachodzenia na mur) */
+  else arch(.522,.442,2.138,2.058,-.010,0,fa);      /* opaska 8 cm od strony otwierania */
   if(!cfg.nb)arch(.505,.425,2.121,2.041,T,T+.010,fa);     /* opaska 8 cm z drugiej strony sciany (pomijana tam, gdzie sciana prostopadla styka sie z krawedzia otworu) */
   /* bryla prostopadloscienna: u0-u1 (kanonicznie, mnozone przez S), z0-z1, v0-v1; (du,dv) = przesuniecie poczatku ukladu (os zawiasu) */
   const bx=(par,u0,u1,z0,z1,v0,v1,m,du=0,dv=0,st)=>{const a=S*u0,b=S*u1,lo=Math.min(a,b),hi=Math.max(a,b),me=new THREE.Mesh(new THREE.BoxGeometry(hi-lo,z1-z0,v1-v0),m);me.position.set((lo+hi)/2-S*du,(z0+z1)/2,-((v0+v1)/2-dv));me.castShadow=me.receiveShadow=true;par.add(me);if(st)statics.push(me);return me};
@@ -1520,13 +1521,13 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   DOOR.nr=bb([pt(-.45,0),pt(.45,0),pt(.45,T),pt(-.45,T)]);
   {const h=pt(UH,VH),e=[h[0]+fP[0]*.86,h[1]+fP[1]*.86],d=[uP[0]*.03,uP[1]*.03];DOOR.lr=bb([[h[0]-d[0],h[1]-d[1]],[h[0]+d[0],h[1]+d[1]],[e[0]+d[0],e[1]+d[1]],[e[0]-d[0],e[1]-d[1]]])}
   BDS.push(DOOR);return DOOR};
- window.BDR=mkDoor({x:5.205,y:16.98,fx:0,fy:-1,hs:1,T:.12});   /* sypialnia (3) <- korytarz, zawiasy od x 4,755, otwieranie (otwor wysrodkowany w scianie wnekowej x 4,59-5,82) na korytarz */
+ window.BDR=mkDoor({x:5.205,y:17.06,fx:0,fy:1,hs:-1,T:.12,ang:1.5708});   /* sypialnia (3) <- korytarz: otwieranie DO sypialni (+y), zawiasy od x 4,755; sciana wnekowa x 4,59-5,82 przesunieta o 4 cm w strone korytarza (y 16,94-17,06), zeby skrzydlo otwarte nie zachodzilo na swiatlo wejscia do lazienki (8, otwor y 17,93-18,83); skrzydlo otwiera sie do 90 st. (przy 100 st. klamka weszlaby w sciane x 4,35-4,59) */
  const D=[['bd2',{x:7.04,y:3.40,fx:1,fy:0,hs:-1,T:.12,nb:1}],      /* garaz -> wiatrolap (otwieranie w wiatrolap) */
   ['bd3',{x:4.59,y:9.48,fx:1,fy:0,hs:-1,T:.24}],      /* lazienka (9) -> korytarz */
-  ['bd4',{x:4.59,y:12.21,fx:1,fy:0,hs:-1,T:.24,glass:1}],     /* pokoj (6) -> korytarz (otwieranie na korytarz, jak w sypialni) */
+  ['bd4',{x:4.35,y:12.21,fx:-1,fy:0,hs:1,T:.24,glass:1}],     /* pokoj (6): otwieranie DO pokoju, zawias przy y 12,66 (wg rzutu) */
   ['bd5',{x:4.35,y:14.13,fx:-1,fy:0,hs:-1,T:.24}],    /* pokoj (4): otwieranie DO pokoju, zawias przy y 13,68 (wg rzutu) */
-  ['bd6',{x:4.59,y:18.38,fx:1,fy:0,hs:1,T:.24}],      /* lazienka (8) -> sypialnia (3) */
-  ['bd7',{x:4.59,y:19.85,fx:1,fy:0,hs:-1,T:.24,nb:1}],     /* garderoba (7) -> sypialnia (3) */
+  ['bd6',{x:4.35,y:18.38,fx:-1,fy:0,hs:1,T:.24}],      /* lazienka (8): otwieranie DO lazienki, zawias przy y 18,83 (strona sciany lazienka-garderoba) */
+  ['bd7',{x:4.35,y:19.85,fx:-1,fy:0,hs:-1,T:.24,nf:1,ang:1.50}],     /* garderoba (7): otwieranie DO garderoby, zawias przy y 19,42 (strona sciany lazienka-garderoba); opaska od strony garderoby pominieta po stronie zawiasu (sciana prostopadla w narozniku), skrzydlo otwiera sie do 86 st. (klamka przy 90 st. weszlaby w sciane lazienka-garderoba) */
   ['bd8',{x:5.94,y:14.98,fx:1,fy:0,hs:1,T:.12}]];     /* pokoj (5): otwieranie DO pokoju, zawias przy y 14,53 (wg rzutu) */
  const ids=['bd'].concat(D.map(d=>d[0])).concat(['bd9']),all=document.getElementById('bda');
  D.forEach(d=>mkDoor(d[1]));
