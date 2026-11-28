@@ -1405,19 +1405,20 @@ U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.
   if(o.kind=='hs'){   /* HS (drzwi przesuwne podnoszono-przesuwne) salon -> taras wg rzutu: 3,2 m = czesc stala (strona kuchni, tor zewnetrzny) + skrzydlo przesuwne (od narożnika, tor wewnetrzny), ktore po otwarciu zjezdza na czesc stala */
   const ac=o.c-o.s*(D+.04),Z=off=>-(ac+o.s*off),grp=new THREE.Group(),sl=new THREE.Group(),alM=M(0x9a9fa5,{roughness:.35,metalness:.8}),bkM=M(0x0c0c0d,{roughness:.45,metalness:.4}),
    hb=(g,al,y,sa,sz,sd,off,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sa,sz,sd),m);q.position.set(al,y,Z(off));g.add(q);return q},
-   xi0=x0+.08,xi1=x1-.08,xm=a,yb=z+.05,yt=z+h-.08,TO=.035,TI=-.035;
-  hb(grp,a,z+h-.04,w,.08,.13,0,frM);hb(grp,a,z+.02,w,.04,.13,0,alM);   /* nadproze ramy i prog */
-  [x0+.04,x1-.04].forEach(x=>hb(grp,x,zc,.08,h,.13,0,frM));   /* slupki ramy (strona kuchni i naroznik) */
-  [TO,TI].forEach(t=>hb(grp,a,z+.0575,w-.16,.025,.02,t,alM));   /* dwa tory jezdne w progu */
-  hb(grp,a,yt+.01,w-.16,.02,.1,0,bkM);   /* prowadnica gorna */
-  const sash=(g,xa,xb,off,pf,mid)=>{const L=xb-xa,xc=(xa+xb)/2,hh=yt-yb;
-   hb(g,xc,yb+pf/2,L,pf,.05,off,frM);hb(g,xc,yt-pf/2,L,pf,.05,off,frM);
-   hb(g,xa+(mid==0?pf:pf*.6)/2,(yb+yt)/2,mid==0?pf:pf*.6,hh,.05,off,frM);hb(g,xb-(mid==1?pf:pf*.6)/2,(yb+yt)/2,mid==1?pf:pf*.6,hh,.05,off,frM);
-   hb(g,xc,(yb+yt)/2,L-2*pf+.02,hh-2*pf+.02,.024,off,glM)};
+   xi0=x0+.08,xi1=x1-.08,xm=a,yb=z+.065,yt=z+h-.1,TO=.035,TI=-.035;
+  /* ZASADA: bryly ramy i skrzydel nie nachodza na siebie (tylko stykaja sie scianami), zeby nie bylo przenikania plaszczyzn */
+  [x0+.04,x1-.04].forEach(x=>hb(grp,x,zc,.08,h,.13,0,frM));   /* slupki ramy (strona kuchni i naroznik) na cala wysokosc */
+  hb(grp,a,z+h-.04,w-.16,.08,.13,0,frM);hb(grp,a,z+.02,w-.16,.04,.13,0,alM);   /* nadproze i prog miedzy slupkami */
+  [TO,TI].forEach(t=>hb(grp,a,z+.0525,w-.16,.025,.02,t,alM));   /* dwa tory jezdne na progu (z+.04...z+.065) */
+  hb(grp,a,z+h-.09,w-.16,.02,.1,0,bkM);   /* prowadnica gorna pod nadprozem (z+h-.1...z+h-.08) */
+  const sash=(g,xa,xb,off,pf,mid)=>{const L=xb-xa,xc=(xa+xb)/2,hh=yt-yb,sl_=mid==0?pf:pf*.6,sr=mid==1?pf:pf*.6,yc=(yb+yt)/2;
+   hb(g,xc,yb+pf/2,L,pf,.05,off,frM);hb(g,xc,yt-pf/2,L,pf,.05,off,frM);   /* poprzeczki na calej dlugosci, slupki skrzydla tylko miedzy nimi */
+   hb(g,xa+sl_/2,yc,sl_,hh-2*pf,.05,off,frM);hb(g,xb-sr/2,yc,sr,hh-2*pf,.05,off,frM);
+   hb(g,xc+(sl_-sr)/2,yc,L-sl_-sr+.02,hh-2*pf+.02,.024,off,glM)};   /* szyba osadzona w ramce (zakladka 1 cm wewnatrz profilu) */
   sash(grp,xi0,xm+.03,TO,.055,1);   /* czesc stala: ramka skrzydla, szyba zespolona; profil srodkowy przy skrzydle */
   sash(sl,xm-.03,xi1,TI,.055,0);   /* skrzydlo przesuwne (po stronie wnetrza) */
-  hb(sl,xm-.03+.045,(yb+yt)/2+.05,.03,.2,.03,TI-.045,bkM);hb(sl,xm-.03+.045,(yb+yt)/2+.05,.05,.02,.012,TI-.032,bkM);   /* uchwyt przy slupku srodkowym (od wnetrza) */
-  hb(sl,xi1-.02,(yb+yt)/2,.03,.5,.012,TI-.032,alM);   /* zaczep przy ramie */
+  hb(sl,xm-.03+.045,(yb+yt)/2+.05,.03,.2,.03,TI-.087,bkM);hb(sl,xm-.03+.045,(yb+yt)/2+.05,.05,.02,.012,TI-.066,bkM);   /* uchwyt przy slupku srodkowym (od wnetrza) */
+  hb(sl,xi1-.03,(yb+yt)/2,.03,.5,.012,TI-.066,alM);   /* zaczep przy ramie */
   const S=(xm-.03)-xi0-.02;scene.add(grp,sl);
   window.HS={p:0,t:0,S,sl,apply(){const e=this.p*this.p*(3-2*this.p);this.sl.position.x=-this.S*e}};HS.apply();
   document.getElementById('hs0').onclick=()=>{HS.t=HS.t?0:1;document.getElementById('hs0').classList.toggle('on',!!HS.t)};return}
@@ -1522,10 +1523,10 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
  const D=[['bd2',{x:7.04,y:3.40,fx:1,fy:0,hs:-1,T:.12,nb:1}],      /* garaz -> wiatrolap (otwieranie w wiatrolap) */
   ['bd3',{x:4.59,y:9.48,fx:1,fy:0,hs:-1,T:.24}],      /* lazienka (9) -> korytarz */
   ['bd4',{x:4.59,y:12.21,fx:1,fy:0,hs:-1,T:.24}],     /* pokoj (6) -> korytarz (otwieranie na korytarz, jak w sypialni) */
-  ['bd5',{x:4.59,y:14.13,fx:1,fy:0,hs:1,T:.24}],    /* pokoj (4) -> korytarz (otwieranie na korytarz) */
+  ['bd5',{x:4.35,y:14.13,fx:-1,fy:0,hs:-1,T:.24}],    /* pokoj (4) <- korytarz (otwieranie w pokoj) */
   ['bd6',{x:4.59,y:18.38,fx:1,fy:0,hs:1,T:.24}],      /* lazienka (8) -> sypialnia (3) */
   ['bd7',{x:4.59,y:19.85,fx:1,fy:0,hs:-1,T:.24,nb:1}],     /* garderoba (7) -> sypialnia (3) */
-  ['bd8',{x:5.82,y:14.98,fx:-1,fy:0,hs:-1,T:.12}]];     /* pokoj (5) -> korytarz (otwieranie na korytarz) */
+  ['bd8',{x:5.94,y:14.98,fx:1,fy:0,hs:1,T:.12}]];     /* pokoj (5) <- korytarz (otwieranie w pokoj) */
  const ids=['bd'].concat(D.map(d=>d[0])).concat(['bd9']),all=document.getElementById('bda');
  D.forEach(d=>mkDoor(d[1]));
  /* DRZWI STALOWE PRZECIWPOZAROWE: Wisniowski DSp EI30 BASIC (kat. k81), jednoskrzydlowe, plaszczowe (blacha ocynkowana 0,5 mm, lakier proszkowy jasnoszary jak na zdjeciach), skrzydlo 45 mm z wypelnieniem welna mineralna, ościeżnica narozna (stal 1,2 mm) z odsadzka 7 mm do muru i luzem 5,5 mm na wysokosci; otwor 90 x 210 cm (od posadzki garazu -0,25 do nadproza 1,85): skrzydlo 874 mm (swiatlo przejscia 820 mm), bezprogowe; 2 zawiasy (dolny ze sprezyna naciagowa); klamka standard z czarnego polipropylenu z rdzeniem stalowym na owalnym szyldzie z wkladka patentowa (z obu stron); skrzydlo otwierane w strone kotlowni, zawiasy po stronie x = 2,89 wg rzutu.
@@ -1570,7 +1571,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   DOOR.nr=bb([pt(-.45,0),pt(.45,0),pt(.45,T),pt(-.45,T)]);
   {const h=pt(UH,VH),e=[h[0]+fP[0]*.88,h[1]+fP[1]*.88],d=[uP[0]*.03,uP[1]*.03];DOOR.lr=bb([[h[0]-d[0],h[1]-d[1]],[h[0]+d[0],h[1]+d[1]],[e[0]+d[0],e[1]+d[1]],[e[0]-d[0],e[1]-d[1]]])}
   BDS.push(DOOR);return DOOR};
- window.BDS9=mkSteel({x:2.44,y:6.59,fx:0,fy:1,hs:1,T:.24,y0:-.25});   /* garaz -> kotlownia (EI30), otwieranie w kotlownie, zawiasy od x 2,89 */
+ window.BDS9=mkSteel({x:2.44,y:6.35,fx:0,fy:-1,hs:-1,T:.24,y0:-.25});   /* garaz <- kotlownia (EI30), otwieranie w garaz, zawiasy od x 2,89 */
  const sync=()=>{const n=BDS.filter(b=>b.t).length;all.classList.toggle('on',n===BDS.length)};
  BDS.forEach((b,i)=>{const e=document.getElementById(ids[i]);e.onclick=()=>{b.t=b.t?0:1;e.classList.toggle('on',!!b.t);sync()}});
  all.onclick=()=>{const v=BDS.every(b=>b.t)?0:1;BDS.forEach((b,i)=>{b.t=v;document.getElementById(ids[i]).classList.toggle('on',!!v)});sync()}}
