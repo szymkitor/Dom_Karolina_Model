@@ -3533,6 +3533,8 @@ const MTC=(()=>{
  window.__panelHook=(k,on)=>{if(k!=='meas'&&k!=='area')return;st.on=on;document.body.classList.toggle('mtool',on);if(on){setKind(k==='area'?'area':'dist');setMode(k==='area'&&st.mode==='edge'?'plane':st.mode)}else{st.once=null;reset();hideMenu()}};
  render()})();
 
+/* domyslnie wszystkie lampy sufitowe w pomieszczeniach (z garazem) wlaczone */
+try{RLI.forEach(id=>setL(id,true));syncR()}catch(e){console.error(e)}
 </script>
 <script>
 (()=>{
