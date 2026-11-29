@@ -2893,6 +2893,31 @@ hoseHook(0,.66,-1.05,-Math.PI/2);hoseHook(1,.66,-20.3,-Math.PI/2);
  cy(.02,.7,0,.35,0,gz);cy(.04,.03,0,.015,0,gz);cy(.027,.08,0,.74,0,br);cy(.014,.1,0,.74,.05,br,Math.PI/2);cy(.012,.04,0,.71,.1,br);cy(.01,.05,0,.79,0,br);cy(.03,.012,0,.82,0,hd);cy(.021,.05,0,.69,.1,br);
  {const pts=[[0,.67,.1],[0,.58,.12],[0,.34,.2],[-.02,.1,.3],[-.1,.02,.42],[-.3,.02,.52],[-.5,.02,.4],[-.45,.02,.2],[-.25,.02,.15],[-.15,.02,.3]].map(p=>new THREE.Vector3(p[0],p[1],p[2])),hz=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),70,.0125,8,false),M(0x2f7a3c,{roughness:.55}));hz.castShadow=true;g.add(hz)}
  g.position.set(-1.87,-.28,-34.673);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)})}
+// ZASOBNIK CWU GALMET TOWER GRAND 200 (SGW(S) Tower Grand 200, kat. 26-208107; D 670 mm z izolacja, L 1140 mm, wezownica do pomp ciepla) - pom. techniczne (13), pozycja CWU z rzutu: srodek x 0,84 / y 7,01, posadzka -0,25. Rysunek producenta: wysokosci h (od posadzki): h1 130 doplyw zimnej wody 1", h2 205 powrot z wezownicy 1", h3 425 oslona czujnika 3/8", h5 655 cyrkulacja 3/4", h6 900 zasilanie wezownicy 1", h7 975 odplyw c.w.u. 1" (wszystkie Gw, po jednej stronie), otwor rewizyjny o 120/180 po stronie przeciwnej, termometr Gw 1/2", anoda magnezowa 38x400 w korku 5/4" na gorze, Gw 6/4" pod grzalke GE, nozki regulowane 25-40 mm
+{const g=new THREE.Group(),R=.335,Y0=.03,Y1=1.14,
+  shM=M(0xdfe2e4,{roughness:.4,metalness:.3}),dkM=M(0x44474c,{roughness:.55,metalness:.2}),stM=M(0xa3a9af,{roughness:.32,metalness:.85}),bkM=M(0x16171a,{roughness:.6}),
+  cy=(r0,r1,h,m,x,y,z,seg=48)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,seg),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q},
+  rad=(phi,r0,r1,y,rr,m,seg=20)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,r1-r0,seg),m);q.rotation.z=Math.PI/2;const c=new THREE.Group();c.rotation.y=-phi;q.position.set((r0+r1)/2,y,0);c.add(q);g.add(c);q.castShadow=true;return{q,c}};
+ // plaszcz izolacji (blacha malowana, jasnoszary) + pokrywy z tworzywa (grafit)
+ cy(R,R,1.005,shM,0,.105+1.005/2,0,64);
+ cy(R+.003,R+.003,.03,dkM,0,Y1-.015,0,64); cy(R+.003,R-.01,.012,dkM,0,Y1+.006,0,64);
+ cy(R+.003,R+.003,.03,dkM,0,.09,0,64); cy(.255,.255,.045,M(0x7b8085,{roughness:.5,metalness:.5}),0,Y0+.0225,0,48);   // pokrywa gorna, kolnierz dolny, cokol dna
+ // korek anody (38x400) 5/4" na osi, korek 6/4" pod grzalke GE na gorze
+ cy(.034,.034,.018,bkM,0,Y1+.018,0,24);cy(.026,.026,.012,stM,0,Y1+.033,0,6);
+ {const a=55*Math.PI/180;cy(.027,.027,.012,bkM,.27*Math.cos(a),Y1+.012,-.27*Math.sin(a),24)}
+ // nozki regulowane (3 szt.), widoczna czesc 30 mm
+ [90,210,330].forEach(d=>{const a=d*Math.PI/180;cy(.016,.016,.03,bkM,.2*Math.cos(a),.015,-.2*Math.sin(a),16)});
+ // przylacza gwintowane Gw po lewej stronie (phi = 180 st.): tuleje stalowe wystajace 35 mm z plaszcza + ciemny otwor gwintu
+ [[.130,.0185,'h1'],[.205,.0185,'h2'],[.425,.0115,'h3'],[.655,.0145,'h5'],[.900,.0185,'h6'],[.975,.0185,'h7']].forEach(([h,rr])=>{const y=Y0+h-Y0;rad(Math.PI,R-.02,R+.035,h,rr,stM);const o=rad(Math.PI,R+.0345,R+.0365,h,rr*.62,bkM);rad(Math.PI,R+.012,R+.016,h,rr*1.25,stM,6)});
+ // otwor rewizyjny o 120/180 po stronie przeciwnej (phi = 0): kolnierz stalowy, pokrywa z 4 srubami i korpus anody (przedluzenie)
+ {const y=.27;rad(0,R-.01,R+.028,y,.092,dkM,48);rad(0,R+.028,R+.052,y,.062,dkM,40);for(let i=0;i<4;i++){const a=(45+90*i)*Math.PI/180,q=new THREE.Mesh(new THREE.CylinderGeometry(.0075,.0075,.012,6),stM);q.rotation.z=Math.PI/2;q.position.set(R+.034,y+.075*Math.sin(a)*.8,.075*Math.cos(a)*.8);g.add(q)}}
+ // termometr Gw 1/2" (tarcza o 62 mm) w polowie wysokosci zasilania wezownicy, od strony kolnierza
+ {const phi=22*Math.PI/180,y=.92,c=new THREE.Group();c.rotation.y=-phi;g.add(c);
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.05,12),stM);st.rotation.z=Math.PI/2;st.position.set(R+.015,y,0);c.add(st);
+  const bz=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.022,32),stM);bz.rotation.z=Math.PI/2;bz.position.set(R+.052,y,0);c.add(bz);
+  const fc=new THREE.Mesh(new THREE.CylinderGeometry(.029,.029,.002,32),M(0xf2f2ef,{roughness:.5}));fc.rotation.z=Math.PI/2;fc.position.set(R+.0635,y,0);c.add(fc);
+  const nd=new THREE.Mesh(new THREE.BoxGeometry(.001,.022,.0016),M(0xc1272d,{roughness:.5}));nd.position.set(R+.0648,y+.007,-.004);nd.rotation.x=.5;c.add(nd)}
+ g.rotation.y=Math.PI;g.position.set(.84,-.25,-7.01);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.TANK_CWU=g}
 // gniazdo siłowe CEE 16 A / 400 V (5-biegunowe, czerwone, IP44, natynkowe) na krótkim załamaniu ściany (kotłownia, y 8,8, x 0–1) obok pompy ciepła (K10), x 0,12, na wys. 1,0 m
 {const g=new THREE.Group(),rd=M(0xc1272d,{roughness:.5}),bk=M(0x1c1d20,{roughness:.6}),mt=M(0xd9dcdf,{roughness:.4,metalness:.6}),bx=(w,h,d,x,y,z,m,rx)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.x=rx||0;q.castShadow=true;g.add(q)};
  bx(.1,.17,.045,0,0,.0225,rd);const sk=new THREE.Mesh(new THREE.CylinderGeometry(.043,.043,.05,20),rd);sk.rotation.x=Math.PI/2-.6;sk.position.set(0,-.01,.07);sk.castShadow=true;g.add(sk);
@@ -3782,6 +3807,7 @@ const D=[
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Ściana północna, róg z tarasem.',[9.86,1.4,-21.27],[.14,1.45,.14],[0,-1],{m:2.7}],
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Front (podcień), przy ścianie wiaty.',[14.5,1.4,-2.44],[.14,1.45,.14],[0,1],{m:2.7}],
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Ściana wschodnia, przy tarasie wejścia.',[14.96,1.4,-7.7],[.14,1.45,.14],[1,0],{m:2.7}],
+['hf','Zasobnik c.w.u. Galmet Tower Grand 200 (26-208107)','Pom. techniczne (13), pozycja CWU z rzutu: Ø670 × 1140 mm, wężownica do pomp ciepła; przyłącza h1–h7 po stronie PCI, otwór rewizyjny po stronie przeciwnej.',[.84,.32,-7.01],[.67,1.14,.67],0],
 ['hf','Przyłącza hydrauliczne pompy ciepła (2 rury Ø5/4″ w izolacji)','Z tyłu pompy Galmet Prima 8GT, wejście do ściany kotłowni; zasilanie i powrót.',[.87,.17,-10.3],[.22,.12,.12],0,{m:.5,el:[30,45]}],
 
 ['hf','Instalacja chłodnicza klimatyzacji (2 rurki Cu w izolacji + osłona zaworów)','Z boku jednostki zewnętrznej (ściana wschodnia salonu); rurki wchodzą w ścianę, zimny i gorący czynnik.',[15.03,2.2,-5.16],[.25,.22,.22],[0,1],{m:.6}],
