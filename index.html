@@ -1894,16 +1894,15 @@ PIPES.forEach(([px,py,wx,wy,rd=.045],k)=>{
  const put=(geo,m,x,y,z,ry,rz)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);if(ry)me.rotation.y=ry;if(rz)me.rotation.z=rz;me.castShadow=me.receiveShadow=true;g.add(me);statics.push(me);return me};
  const W=.86,H=.70,D=.31,X0=.07;   /* szer. wzdluz sciany, wys., glebokosc; X0 = odstep od sciany (wsporniki) */
  put(new THREE.BoxGeometry(D,H,W),bd,X0+D/2,0,0);
- /* wspornik montazowy jednostki zewnetrznej (typ z belka montazowa, jak na zdjeciu): pozioma szyna C 35 x 20 mm przykrecona do sciany czterema kotwami, na niej dwa wsporniki w ksztalcie ODWROCONEGO L - pionowa noga (ceownik) siega w gore za jednostke i jest przykrecona do szyny, pozioma ramie (ceownik 40 mm, otwarty ku gorze) pod jednostka, od dolu trojkatne zebro; dzieki temu na elewacji widac tylko ramiona pod urzadzeniem, a nogi i szyna chowaja sie za nim; gumowe podkladki antywibracyjne na ramieniu */
+ /* wspornik montazowy jednostki zewnetrznej (typ z belka montazowa, jak na zdjeciu): pozioma szyna C 35 x 20 mm przykrecona do sciany czterema kotwami, na niej dwa wsporniki w ksztalcie ODWROCONEGO L - pionowa noga (ceownik) siega w gore za jednostke i jest przykrecona do szyny, pozioma ramie = ceownik z blachy z polkami sciętymi w trojkat (wysokie przy scianie, zanikajace ku koncowi) pod jednostka; dzieki temu na elewacji widac tylko ramiona pod urzadzeniem, a nogi i szyna chowaja sie za nim; gumowe podkladki antywibracyjne na ramieniu */
  {const br=M(0xe9ebec,{roughness:.5,metalness:.2}),rb=M(0x151618,{roughness:.9}),bo=M(0xaeb3b8,{roughness:.4,metalness:.7}),ya=-H/2-.022,ARM=.43,t=.003,f=.045,X1=.02,YR=ya+.27,LT=ya+.32,LB=ya-.10;
   put(new THREE.BoxGeometry(.02,.035,.88),br,.01,YR,0);put(new THREE.BoxGeometry(.012,.006,.88),br,.01,YR+.017,0);put(new THREE.BoxGeometry(.012,.006,.88),br,.01,YR-.017,0);   /* szyna C: srodnik + dwie polki */
   [-.40,-.14,.14,.40].forEach(z=>put(new THREE.CylinderGeometry(.008,.008,.006,6),bo,.023,YR,z,0,Math.PI/2));   /* kotwy szyny */
   [-.28,.28].forEach(z=>{
    put(new THREE.BoxGeometry(t,LT-LB,f),br,X1+t/2,(LT+LB)/2,z);   /* noga: srodnik przy szynie */
    [-1,1].forEach(sg=>put(new THREE.BoxGeometry(.022,LT-LB,t),br,X1+t+.011,(LT+LB)/2,z+sg*(f/2-t/2)));   /* polki ceownika nogi */
-   put(new THREE.BoxGeometry(ARM,t,f),br,X1+ARM/2,ya-t/2,z);   /* ramie: srodnik poziomy */
-   [-1,1].forEach(sg=>put(new THREE.BoxGeometry(ARM,.02,t),br,X1+ARM/2,ya+.01,z+sg*(f/2-t/2)));   /* polki ramienia (ku gorze) */
-   {const sh=new THREE.Shape([new THREE.Vector2(X1+t,LB),new THREE.Vector2(X1+t,ya-t),new THREE.Vector2(.40,ya-t)]),me=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),br);me.position.z=z-t/2;me.castShadow=me.receiveShadow=true;g.add(me);statics.push(me)}   /* trojkatne zebro pod ramieniem */
+   put(new THREE.BoxGeometry(ARM,t,f),br,X1+ARM/2,ya-t/2,z);   /* ramie = ceownik z blachy: srodnik poziomy (pod jednostka) */
+   [-1,1].forEach(sg=>{const sh=new THREE.Shape([new THREE.Vector2(X1+t,LB),new THREE.Vector2(X1+t,ya-t),new THREE.Vector2(X1+ARM,ya-t),new THREE.Vector2(X1+ARM,ya-t-.012)]),me=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),br);me.position.z=z+sg*(f/2-t/2)-t/2;me.castShadow=me.receiveShadow=true;g.add(me);statics.push(me)});   /* polki ceownika sciete w trojkat: wysokie przy scianie (100 mm), zanikajace ku koncowi ramienia */
    put(new THREE.CylinderGeometry(.007,.007,.008,6),bo,X1+t+.026,YR,z,0,Math.PI/2);   /* sruba laczaca noge z szyna */
    [.13,.31].forEach(x=>{put(new THREE.CylinderGeometry(.017,.017,.022,20),rb,x,ya+.011,z);put(new THREE.CylinderGeometry(.004,.004,.03,8),bo,x,ya+.037,z)})});   /* podkladki antywibracyjne + sruby mocujace nogi jednostki */}
  const fx=X0+D+.002;   /* licz frontu */
