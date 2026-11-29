@@ -360,7 +360,7 @@ async function go(){
  msg('Przygotowywanie sceny…');await new Promise(r=>setTimeout(r,30));
  A.scene.updateMatrixWorld(true);const mt=new O.Matrix4(),im=new O.Matrix4(),icc=new O.Color();
  /* budowa BVH: rownomierne przerzedzenie instancji (liscie, trawa, ziola), jesli ich lacznie jest wiecej niz budzet trojkatow - inaczej BVH wisi w nieskonczonosc */
- {let tot=0;A.scene.traverse(o=>{if(o.isInstancedMesh&&vis(o)&&o.geometry){tot+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*o.count}});stride=Math.max(1,Math.ceil(tot/budget))}
+ {let tot=0,fix=0;A.scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry||!vis(o)||(o.userData&&o.userData.rtSkip))return;const t=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh)tot+=t*o.count;else fix+=t});stride=Math.max(1,Math.ceil(tot/Math.max(1e5,budget-fix)))}
  A.scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry||!vis(o)||(o.userData&&o.userData.rtSkip))return;   /* rtSkip: lodygi ziol w inspekcie (ok. 200 tys. trojkatow, w renderze niewidoczne spod lisci) */
   if(o.isInstancedMesh){const tri=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(budget<tri)return;for(let i=0;i<o.count&&budget>=tri;i+=stride){o.getMatrixAt(i,mt);im.multiplyMatrices(o.matrixWorld,mt);let ic=null;if(o.instanceColor){o.getColorAt(i,icc);const q=v=>Math.min(255,Math.round(Math.max(0,Math.min(1,v))*255/20)*20);ic=new O.Color().setRGB(q(icc.r)/255,q(icc.g)/255,q(icc.b)/255)}addMesh(o,im,ic);budget-=tri}}
   else addMesh(o,o.matrixWorld)});
