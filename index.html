@@ -1485,7 +1485,7 @@ const mkDoorFr=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,eF=0,fl=o.ax=='y'?o.s:-o.s,
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
  const dh=.4875,cwid=w/2-dh;   /* dwie boczne szyby FIX: kazda we wlasnej ramie (profil FX, zmitrowane naroza) od krawedzi skrzydla drzwi (dh=0,475) do sciany; nadproze nad drzwiami z tego samego profilu */
  [-1,1].forEach(sg=>mkFixCell(wg,cwid,h,fl*sg*(dh+cwid/2),h/2));
- {const hb=profBar(wg,2*dh,FX,.0035,.001,0,h,0,frM);hb.rotation.z=Math.PI}};
+ {const hb=new THREE.Mesh(fUV(new THREE.BoxGeometry(2*dh,.0625,.07)),frM);hb.position.set(0,h-.03125,0);hb.castShadow=hb.receiveShadow=true;wg.add(hb)}   /* nadproze nad drzwiami: prosty prostopadloscian 70 mm, bez fazowania */};
 const SILL=[];
 U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.07;
  if(z>.3){{const wp=(w+.1)/2,yb=z,yt=z+.03,P=o.ax=='y'?[[a-wp,-o.c],[a+wp,-o.c]]:[[o.c,-(a+wp)],[o.c,-(a-wp)]];{const d=.2,ox=o.ax=='y'?0:-o.s*d,oz=o.ax=='y'?o.s*d:0,xa=o.ax=='y'?a-w/2:o.c,xb=o.ax=='y'?a+w/2:o.c,za=o.ax=='y'?-o.c:-(a+w/2),zb=o.ax=='y'?-o.c:-(a-w/2);SILL.push(xa,yt,za,xa+ox,yt,za+oz,xb,yt,zb,xb+ox,yt,zb+oz)}
