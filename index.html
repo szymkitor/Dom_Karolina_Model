@@ -239,7 +239,7 @@ body.walking #wkt{display:flex}
 <div class="ui hid" id="pn_rt">
  <div class="hd"><div class="tt">Ray tracing</div><div class="st">Render fotorealistyczny</div></div>
  <section><h3>Ray tracing</h3>
-  <div class="two"><label>Tryb<select id="ptm"><option value="r" selected>Szybki (rastrowy, wygładzony)</option><option value="p">Ray tracing GPU (wolny, eksperymentalny)</option></select></label><label>Rozdzielczość<select id="ptr"><option value="1" selected>Ekran ×1</option><option value="1.5">×1,5</option><option value="2">×2</option></select></label></div>
+  <div class="two"><label>Tryb<select id="ptm"><option value="p" selected>Ray tracing (GPU)</option><option value="r">Szybki podgląd (bez ray tracingu)</option></select></label><label>Rozdzielczość<select id="ptr"><option value="1" selected>Ekran ×1</option><option value="1.5">×1,5</option><option value="2">×2</option></select></label></div>
   <div class="two"><label>Jakość<select id="ptq"><option value="64">Szybka (64)</option><option value="200" selected>Dobra (200)</option><option value="600">Najlepsza (600)</option></select></label></div>
   <button id="ptgo">Renderuj bieżący widok</button>
   <small class="hint">Używa aktualnej kamery, pory dnia i włączonych świateł. Wymaga WebGL2 i mocnego GPU; obraz doszlifowuje się na żywo.</small></section></div>
