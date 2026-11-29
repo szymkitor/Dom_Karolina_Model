@@ -1362,7 +1362,7 @@ const ub=(o,al,zc,sa,sz,sd,m)=>{const ac=o.c-o.s*(D+.04),bg=o.ax=='y'?new THREE.
    let n=0;for(let y=yT-PIT;y>yT-h+.004;y-=PIT){lp.set([cx-wC/2,y,Z(.08)-.0075,cx+wC/2,y,Z(.08)-.0075],n*6);n++;if(n>=NM)break}lg.setDrawRange(0,n*2);lg.attributes.position.needsUpdate=true}};RL.apply();
  document.getElementById('rl0').onclick=()=>{RL.t=RL.t?0:1;document.getElementById('rl0').classList.toggle('on',!!RL.t)};}
 // lity słupek narożny przeszklenia salonu: 16,5 × 16,5 cm (pomiar z rzutu: czarny kwadrat ok. 16,4 × 16,8 cm), przylega do ram okien 3,2 m i 2,4 m, osie szyb przechodzą przez słupek
-add(new THREE.BoxGeometry(.165,2.39,.165),woodM,14.6225,1.195,-11.0325,false);
+add(fUV(new THREE.BoxGeometry(.165,2.39,.165)),frM,14.6225,1.195,-11.0325,false);
 const sillM=M(0x4e3623,{roughness:.45,metalness:.55});
 const DR=window.DR={p:0,t:0,g:null,apply(){if(this.g){const e=this.p*this.p*(3-2*this.p);this.g.rotation.y=-1.75*e}}},GD=window.GD={p:0,t:0,pn:[],mv:null,/* UniPro, prowadzenie Sp (karta K30): brama montowana ZA OTWOREM, 4 panele 40 mm, zawiasy z rolkami jada w prowadnicach (pion y .53 -> luk R .38 -> poziom pod sufitem); panel = sztywny odcinek miedzy dwoma zawiasami, przesuniety o 6 cm w strone zewnetrzna od osi rolek */
  apply(){const RR=.38,zH=2.42,z0=this.z0,LV=zH-RR-z0,AL=Math.PI/2*RR,SH=2.69,YT=.53,OFF=.06,ph=this.ph,n=this.pn.length,pB=this.p,sh=SH*pB*pB*(3-2*pB),
