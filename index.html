@@ -1369,7 +1369,7 @@ const mring=(par,W,H,bl,br,bb,bt,d,x,y,z,m,st)=>{const a=-W/2,b=W/2,c=-H/2,e=H/2
  mpoly(par,[[a,c],[a+bl,c+bb],[a+bl,e-bt],[a,e]],d,x,y,z,m,1,st);mpoly(par,[[b,c],[b,e],[b-br,e-bt],[b-br,c+bb]],d,x,y,z,m,1,st)};
 const WINS=window.WINS=[],WDS=window.WDS=[],hwM=M(0xbfbdb6,{roughness:.58,metalness:.65});
 /* pierscien z profilem przekroju P=[[d,z],...] (d = odleglosc od zewnetrznej krawedzi do wewnatrz, z = glebokosc), narozniki zmitrowane 45 st. */
-const profRing=(par,W,H,P,cx,cy,cz,mat)=>{const pos=[],uv=[],n=P.length,loop=d=>[[-W/2+d,-H/2+d],[W/2-d,-H/2+d],[W/2-d,H/2-d],[-W/2+d,H/2-d]];
+const profRing=(par,W,H,P,cx,cy,cz,mat,eb=0,sp=0)=>{const pos=[],uv=[],n=P.length,loop=d=>{const y0=-H/2+d+(eb&&d>=sp?eb:0);return[[-W/2+d,y0],[W/2-d,y0],[W/2-d,H/2-d],[-W/2+d,H/2-d]]};   /* eb: dodatkowa wysokosc DOLNEGO ksztaltownika (wewnetrzna czesc profilu od d >= sp przesunieta w gore) */
  let mz=-1e9,fe=0;P.forEach((p,i)=>{const q=P[(i+1)%n],m=Math.min(p[1],q[1]);if(m>mz+1e-9){mz=m;fe=i}});
  let flip=false;{const p=P[fe],q=P[(fe+1)%n],a=loop(p[0]),b=loop(q[0]),A=new THREE.Vector3(a[0][0],a[0][1],p[1]),B=new THREE.Vector3(a[1][0],a[1][1],p[1]),C=new THREE.Vector3(b[1][0],b[1][1],q[1]);if(new THREE.Vector3().crossVectors(B.clone().sub(A),C.clone().sub(A)).z<0)flip=true}
  let tot=0;P.forEach((p,i)=>{const q=P[(i+1)%n];tot+=Math.hypot(q[0]-p[0],q[1]-p[1])});let acc=0;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],L1=loop(p[0]),L2=loop(q[0]),sl=Math.hypot(q[0]-p[0],q[1]-p[1]);
@@ -1392,16 +1392,16 @@ const hRos=(()=>{const w=.018,h=.060,sh=new THREE.Shape();sh.moveTo(-w,-h+w);sh.
    for(let j=0;j<MM;j++){const f=j/MM*2*Math.PI,cx=Math.cos(f)*r[2]*r[4],cn=Math.sin(f)*r[3]*r[4];pos.push(cx,r[1]+ny*cn,r[0]+nz*cn)}});
   for(let i=0;i<rings.length-1;i++)for(let j=0;j<MM;j++){const a0=i*MM+j,a1=i*MM+(j+1)%MM,b0=(i+1)*MM+j,b1=(i+1)*MM+(j+1)%MM;idx.push(a0,b0,a1,a1,b0,b1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g})();
-const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,mw=.08,ov=.028,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.053,PH=o.pa||Math.PI/2,TH=10*Math.PI/180,
+const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,eF=.030,eS=.020,mw=.08,ov=.028,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.053,PH=o.pa||Math.PI/2,TH=10*Math.PI/180,
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
- profRing(wg,w,h,PF,0,h/2,0,frM).userData.rb=[[0,.041,-.035,.035],[.041,.066,-.035,-.015]];   /* rama 70 mm gl.: zewnetrzna czesc pelna, pas przylgi (22 mm) obnizony do z=+5 mm - w nim siedzi zakladka skrzydla */
- const Wc=(w-2*fw-(n-1)*mw)/n,Ws=Wc+2*ov,Hs=h-2*fw+2*ov,yb=fw-ov,W={nm:o.nm,ss:[]};
- for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,.028,h-2*fw,.07,fl*am,h/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,.026,h-2*fw,.02,fl*am+k*.027,h/2,-.025,frM,1))   /* slupek 80 mm: rdzen 28 x 70 + dwa kolnierze 26 x 20 od strony zewnetrznej */}
- const body=(par,withH)=>{profRing(par,Ws,Hs,PS,0,Hs/2,0,frM).userData.rb=[[0,.020,-.0175,0],[.020,.080,-.0675,0]];bxm(par,Ws-.118,Hs-.118,.024,0,Hs/2,-.038,glM)};
+ profRing(wg,w,h,PF,0,h/2,0,frM,eF,.02).userData.rb=[[0,.041,-.035,.035],[.041,.066,-.035,-.015]];   /* rama 70 mm gl.: zewnetrzna czesc pelna, pas przylgi (22 mm) obnizony do z=+5 mm - w nim siedzi zakladka skrzydla */
+ const Wc=(w-2*fw-(n-1)*mw)/n,Ws=Wc+2*ov,Hs=h-2*fw+2*ov-eF,yb=fw-ov+eF,W={nm:o.nm,ss:[]};
+ for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,.028,h-2*fw-eF,.07,fl*am,h/2+eF/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,.026,h-2*fw-eF,.02,fl*am+k*.027,h/2+eF/2,-.025,frM,1))   /* slupek 80 mm: rdzen 28 x 70 + dwa kolnierze 26 x 20 od strony zewnetrznej */}
+ const body=(par,withH)=>{profRing(par,Ws,Hs,PS,0,Hs/2,0,frM,eS,.019).userData.rb=[[0,.020,-.0175,0],[.020,.080,-.0675,0]];bxm(par,Ws-.118,Hs-.118-eS,.024,0,Hs/2+eS/2,-.038,glM)};
  for(let i=0;i<n;i++){const code=o.op[i],xs=fl*(-w/2+fw+Wc*(i+.5)+mw*i);
-  if(!code){const gwid=Wc+.042,ghei=h-2*fw+.042;   /* czesc stala: szyba zespolona 24 mm osadzona w uskoku ramy (przylga), dociskana od wnetrza listwa przyszybowa ze skosem; brak skrzydla */
-   bxm(wg,gwid,ghei,.024,xs,h/2,.017,glM);profRing(wg,gwid,ghei,PB,xs,h/2,0,frM).userData.rb=[[0,.016,.029,.037]];continue}
+  if(!code){const gwid=Wc+.042,ghei=h-2*fw+.042-eF,gcy=h/2+eF/2;   /* czesc stala: szyba zespolona 24 mm osadzona w uskoku ramy (przylga), dociskana od wnetrza listwa przyszybowa ze skosem; brak skrzydla */
+   bxm(wg,gwid,ghei,.024,xs,gcy,.017,glM);profRing(wg,gwid,ghei,PB,xs,gcy,0,frM).userData.rb=[[0,.016,.029,.037]];continue}
   const hs=code=='L'?-fl:fl,ef=-hs,xh=xs+hs*Ws/2,gO=new THREE.Group(),gT=new THREE.Group();   /* hs: strona zawiasow (znak x), ef: kierunek od zawiasow do wolnej krawedzi */
   gO.position.set(xh,yb,VP);gT.position.set(xs-xh,0,0);gO.add(gT);wg.add(gO);body(gT);
   /* zawiasy ukryte (wewnetrzne, w komorze przylgi miedzy uskokiem ramy a spodem skrzydla): dwa na krawedzi zawiasowej - plytka na uskoku ramy (stala) i plytka pod skrzydlem (rusza sie z nim); widoczne dopiero po otwarciu */
