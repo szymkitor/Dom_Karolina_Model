@@ -2894,29 +2894,32 @@ hoseHook(0,.66,-1.05,-Math.PI/2);hoseHook(1,.66,-20.3,-Math.PI/2);
  {const pts=[[0,.67,.1],[0,.58,.12],[0,.34,.2],[-.02,.1,.3],[-.1,.02,.42],[-.3,.02,.52],[-.5,.02,.4],[-.45,.02,.2],[-.25,.02,.15],[-.15,.02,.3]].map(p=>new THREE.Vector3(p[0],p[1],p[2])),hz=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),70,.0125,8,false),M(0x2f7a3c,{roughness:.55}));hz.castShadow=true;g.add(hz)}
  g.position.set(-1.87,-.28,-34.673);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)})}
 // ZASOBNIK CWU GALMET TOWER GRAND 200 (SGW(S) Tower Grand 200, kat. 26-208107; D 670 mm z izolacja, L 1140 mm, wezownica do pomp ciepla) - pom. techniczne (13), pozycja CWU z rzutu: srodek x 0,84 / y 7,01, posadzka -0,25. Rysunek producenta: wysokosci h (od posadzki): h1 130 doplyw zimnej wody 1", h2 205 powrot z wezownicy 1", h3 425 oslona czujnika 3/8", h5 655 cyrkulacja 3/4", h6 900 zasilanie wezownicy 1", h7 975 odplyw c.w.u. 1" (wszystkie Gw, po jednej stronie), otwor rewizyjny o 120/180 po stronie przeciwnej, termometr Gw 1/2", anoda magnezowa 38x400 w korku 5/4" na gorze, Gw 6/4" pod grzalke GE, nozki regulowane 25-40 mm
-{const g=new THREE.Group(),R=.335,Y0=.03,Y1=1.14,
-  shM=M(0xdfe2e4,{roughness:.4,metalness:.3}),dkM=M(0x44474c,{roughness:.55,metalness:.2}),stM=M(0xa3a9af,{roughness:.32,metalness:.85}),bkM=M(0x16171a,{roughness:.6}),
-  cy=(r0,r1,h,m,x,y,z,seg=48)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,seg),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q},
-  rad=(phi,r0,r1,y,rr,m,seg=20)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,r1-r0,seg),m);q.rotation.z=Math.PI/2;const c=new THREE.Group();c.rotation.y=-phi;q.position.set((r0+r1)/2,y,0);c.add(q);g.add(c);q.castShadow=true;return{q,c}};
- // plaszcz izolacji (blacha malowana, jasnoszary) + pokrywy z tworzywa (grafit)
- cy(R,R,1.005,shM,0,.105+1.005/2,0,64);
- cy(R+.003,R+.003,.03,dkM,0,Y1-.015,0,64); cy(R+.003,R-.01,.012,dkM,0,Y1+.006,0,64);
- cy(R+.003,R+.003,.03,dkM,0,.09,0,64); cy(.255,.255,.045,M(0x7b8085,{roughness:.5,metalness:.5}),0,Y0+.0225,0,48);   // pokrywa gorna, kolnierz dolny, cokol dna
- // korek anody (38x400) 5/4" na osi, korek 6/4" pod grzalke GE na gorze
- cy(.034,.034,.018,bkM,0,Y1+.018,0,24);cy(.026,.026,.012,stM,0,Y1+.033,0,6);
- {const a=55*Math.PI/180;cy(.027,.027,.012,bkM,.27*Math.cos(a),Y1+.012,-.27*Math.sin(a),24)}
- // nozki regulowane (3 szt.), widoczna czesc 30 mm
- [90,210,330].forEach(d=>{const a=d*Math.PI/180;cy(.016,.016,.03,bkM,.2*Math.cos(a),.015,-.2*Math.sin(a),16)});
- // przylacza gwintowane Gw po lewej stronie (phi = 180 st.): tuleje stalowe wystajace 35 mm z plaszcza + ciemny otwor gwintu
- [[.130,.0185,'h1'],[.205,.0185,'h2'],[.425,.0115,'h3'],[.655,.0145,'h5'],[.900,.0185,'h6'],[.975,.0185,'h7']].forEach(([h,rr])=>{const y=Y0+h-Y0;rad(Math.PI,R-.02,R+.035,h,rr,stM);const o=rad(Math.PI,R+.0345,R+.0365,h,rr*.62,bkM);rad(Math.PI,R+.012,R+.016,h,rr*1.25,stM,6)});
- // otwor rewizyjny o 120/180 po stronie przeciwnej (phi = 0): kolnierz stalowy, pokrywa z 4 srubami i korpus anody (przedluzenie)
- {const y=.27;rad(0,R-.01,R+.028,y,.092,dkM,48);rad(0,R+.028,R+.052,y,.062,dkM,40);for(let i=0;i<4;i++){const a=(45+90*i)*Math.PI/180,q=new THREE.Mesh(new THREE.CylinderGeometry(.0075,.0075,.012,6),stM);q.rotation.z=Math.PI/2;q.position.set(R+.034,y+.075*Math.sin(a)*.8,.075*Math.cos(a)*.8);g.add(q)}}
- // termometr Gw 1/2" (tarcza o 62 mm) w polowie wysokosci zasilania wezownicy, od strony kolnierza
- {const phi=22*Math.PI/180,y=.92,c=new THREE.Group();c.rotation.y=-phi;g.add(c);
-  const st=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.05,12),stM);st.rotation.z=Math.PI/2;st.position.set(R+.015,y,0);c.add(st);
-  const bz=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.022,32),stM);bz.rotation.z=Math.PI/2;bz.position.set(R+.052,y,0);c.add(bz);
-  const fc=new THREE.Mesh(new THREE.CylinderGeometry(.029,.029,.002,32),M(0xf2f2ef,{roughness:.5}));fc.rotation.z=Math.PI/2;fc.position.set(R+.0635,y,0);c.add(fc);
-  const nd=new THREE.Mesh(new THREE.BoxGeometry(.001,.022,.0016),M(0xc1272d,{roughness:.5}));nd.position.set(R+.0648,y+.007,-.004);nd.rotation.x=.5;c.add(nd)}
+{const g=new THREE.Group(),R=.335,Y0=.035,Y1=1.14,
+  shM=M(0xc6c8ca,{roughness:.62,metalness:.02}),capM=M(0x8d8f92,{roughness:.55,metalness:.05}),stM=M(0xa3a9af,{roughness:.32,metalness:.85}),bkM=M(0x16171a,{roughness:.6}),
+  cy=(r0,r1,h,m,x,y,z,seg=64)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,seg),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q},
+  rad=(phi,r0,r1,y,rr,m,seg=20)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,r1-r0,seg),m);q.rotation.z=Math.PI/2;const c=new THREE.Group();c.rotation.y=-phi;q.position.set((r0+r1)/2,y,0);c.add(q);g.add(c);q.castShadow=true;return{q,c}},
+  on=(phi,f)=>{const c=new THREE.Group();c.rotation.y=-phi;g.add(c);f(c);return c};
+ // plaszcz: sztuczna skora (skay/PVC) jasnoszara, matowa; gorna pokrywa z tworzywa szara, odrobine szersza od plaszcza, z lekko zaokraglona krawedzia
+ cy(R,R,Y1-.06-Y0,shM,0,(Y0+Y1-.06)/2,0);
+ cy(R+.006,R+.006,.05,capM,0,Y1-.035,0);cy(R+.002,R+.006,.012,capM,0,Y1-.004,0);cy(R-.008,R+.002,.01,capM,0,Y1+.002,0);
+ // zamek/szew pionowy oslony skay (po stronie lewej od frontu)
+ on(-100*Math.PI/180,c=>{const q=new THREE.Mesh(new THREE.BoxGeometry(.004,Y1-.06-Y0,.0035),M(0x8f9194,{roughness:.6}));q.position.set(R+.0005,(Y0+Y1-.06)/2,0);c.add(q)});
+ // nozki regulowane (3 szt.) pod plaszczem - widoczna szczelina 35 mm
+ [90,210,330].forEach(d=>{const a=d*Math.PI/180;cy(.016,.016,.035,bkM,.2*Math.cos(a),.0175,-.2*Math.sin(a),16)});
+ // logo Galmet (tabliczka na plaszczu) nad termometrem
+ {const lc=document.createElement('canvas');lc.width=256;lc.height=64;const q=lc.getContext('2d');q.clearRect(0,0,256,64);q.fillStyle='#4b4e52';q.font='bold 38px Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('Galmet',138,34);q.fillRect(30,14,6,32);
+  on(10*Math.PI/180,c=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.10,.025),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(lc),roughness:.62,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(R+.0015,1.0,0);m.rotation.y=Math.PI/2;c.add(m)})}
+ // przylacza gwintowane Gw po stronie przeciwnej do kolnierza (phi = 180 st.): tuleje stalowe wystajace 35 mm
+ [[.130,.0185],[.205,.0185],[.425,.0115],[.655,.0145],[.900,.0185],[.975,.0185]].forEach(([h,rr])=>{rad(Math.PI,R-.02,R+.035,h,rr,stM);rad(Math.PI,R+.0345,R+.0365,h,rr*.62,bkM);rad(Math.PI,R+.012,R+.016,h,rr*1.25,stM,6)});
+ // otwor rewizyjny o 120/180: okragla szara pokrywa z tworzywa (lekko sfazowana), w srodku mosiezny korek z czerwonym pierscieniem
+ on(0,c=>{const y=.27,add2=(geo,m,x,yy,zz,rz)=>{const q=new THREE.Mesh(geo,m);q.rotation.z=Math.PI/2;q.position.set(x,yy,zz);q.castShadow=true;c.add(q);return q};
+  add2(new THREE.CylinderGeometry(.097,.097,.014,48),capM,R+.004,y,0);add2(new THREE.CylinderGeometry(.088,.097,.012,48),capM,R+.016,y,0);add2(new THREE.CylinderGeometry(.086,.086,.004,48),M(0x7e8083,{roughness:.55}),R+.024,y,0);
+  add2(new THREE.CylinderGeometry(.027,.027,.003,32),M(0xc1272d,{roughness:.45}),R+.0275,y,0);add2(new THREE.CylinderGeometry(.021,.021,.002,32),capM,R+.0295,y,0);
+  add2(new THREE.CylinderGeometry(.017,.017,.016,6),M(0xb08d57,{roughness:.3,metalness:.85}),R+.036,y,0)});
+ // termometr (tarcza o 62 mm, chromowana obrecz, biala tarcza) w gornej czesci, od strony kolnierza
+ on(8*Math.PI/180,c=>{const y=.90,mk=(r,h,m,x)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40),m);q.rotation.z=Math.PI/2;q.position.set(x,y,0);q.castShadow=true;c.add(q)};
+  mk(.031,.014,stM,R+.007);mk(.0265,.002,M(0xf2f2ef,{roughness:.5}),R+.0145);
+  const nd=new THREE.Mesh(new THREE.BoxGeometry(.001,.02,.0016),M(0xc1272d,{roughness:.5}));nd.position.set(R+.0158,y+.006,-.003);nd.rotation.x=.5;c.add(nd)});
  g.rotation.y=Math.PI;g.position.set(.84,-.25,-7.01);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.TANK_CWU=g}
 // gniazdo siłowe CEE 16 A / 400 V (5-biegunowe, czerwone, IP44, natynkowe) na krótkim załamaniu ściany (kotłownia, y 8,8, x 0–1) obok pompy ciepła (K10), x 0,12, na wys. 1,0 m
 {const g=new THREE.Group(),rd=M(0xc1272d,{roughness:.5}),bk=M(0x1c1d20,{roughness:.6}),mt=M(0xd9dcdf,{roughness:.4,metalness:.6}),bx=(w,h,d,x,y,z,m,rx)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.x=rx||0;q.castShadow=true;g.add(q)};
