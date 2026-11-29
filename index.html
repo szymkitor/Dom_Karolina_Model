@@ -1403,6 +1403,7 @@ const profRing=(par,W,H,P,cx,cy,cz,mat,eb=0,sp=0,nb=false)=>{const ro=Math.rando
 /* rama okna STALEGO: pelny prostokat 70 mm z prostym uskokiem pod szybe (bez skosu przylgi skrzydla) - szyba siedzi bezposrednio w ramie, od wnetrza listwa przyszybowa */
 /* OKNO FIX wg rysunku systemu (profil ramy/ostoi 70 mm, szyba zespolona 24 mm osadzona BEZPOSREDNIO w ramie): z zewnatrz plaski nadlew 58 mm z zaokraglonym koncem dociskajacy szybe, od wnetrza korpus 37 mm + listwa przyszybowa (trapez, skos ku szybie), uszczelki. Obrys (d,z) w metrach; d od zewnetrznej krawedzi ramy, z: -0,035 zewnatrz, +0,035 wnetrze. Szyba: z od -0,018 do +0,006, krawedz w d = 0,040 */
 const FX=[[0,-.035],[.053,-.035],[.057,-.032],[.058,-.027],[.057,-.024],[.052,-.020],[.048,-.018],[.040,-.018],[.040,.014],[.059,.014],[.043,.035],[0,.035]],
+ PBL=[[0,.009],[0,.032],[.012,.032],[.025,.014],[.025,.009]],
  PG=[[0,.006],[0,.014],[.0175,.014],[.0175,.010],[.016,.006]],gkM=M(0x16171a,{roughness:.85});
 const mkFixCell=(par,Wd,Hd,x,y)=>{const gw=Wd-2*.0395,gh=Hd-2*.0395,g=new THREE.Mesh(new THREE.BoxGeometry(gw,gh,.024),glM);g.position.set(x,y,-.006);par.add(g);
  profRing(par,Wd,Hd,FX,x,y,0,frM);profRing(par,gw,gh,PG,x,y,0,gkM)};
@@ -1445,8 +1446,8 @@ const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,afx=o.op.every(c=>!c),eF=afx?0
  for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,.028,h-2*fw-eF,.07,fl*am,h/2+eF/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,.026,h-2*fw-eF,.02,fl*am+k*.027,h/2+eF/2,-.025,frM,1))   /* slupek 80 mm: rdzen 28 x 70 + dwa kolnierze 26 x 20 od strony zewnetrznej */}
  const body=(par,withH)=>{profRing(par,Ws,Hs,PS,0,Hs/2,0,frM,eS,.019).userData.rb=[[0,.020,-.0175,0],[.020,.080,-.0675,0]];bxm(par,Ws-.118,Hs-.118-eS,.024,0,Hs/2+eS/2,-.038,glM)};
  for(let i=0;i<n;i++){const code=o.op[i],xs=fl*(-w/2+fw+Wc*(i+.5)+mw*i);
-  if(!code){const gwid=Wc+.042,ghei=h-2*fw+.042-eF,gcy=h/2+eF/2;   /* czesc stala: szyba zespolona 24 mm osadzona w uskoku ramy (przylga), dociskana od wnetrza listwa przyszybowa ze skosem; brak skrzydla */
-   bxm(wg,gwid,ghei,.024,xs,gcy,.017,glM);if(!afx)profRing(wg,gwid,ghei,PFL,xs,gcy,0,frM);profRing(wg,gwid,ghei,PBX,xs,gcy,0,frM).userData.rb=[[0,.021,.029,.035]];continue}
+  if(!code){const gwid=Wc+.052,ghei=h-.082-eF,gcy=h/2+eF/2;   /* czesc stala: szyba zespolona 24 mm osadzona w uskoku ramy (przylga), dociskana od wnetrza listwa przyszybowa ze skosem; brak skrzydla */
+   bxm(wg,gwid,ghei,.024,xs,gcy,-.003,glM);profRing(wg,gwid,ghei,PBL,xs,gcy,0,frM);continue}   /* FIX w oknie z skrzydlami: szyba 24 mm lezy na zewn. nadlewie ramy/slupkow (z=-0,015) i opiera sie krawedzia o scianke uskoku; od wnetrza listwa trapezowa */
   const hs=code=='L'?-fl:fl,ef=-hs,xh=xs+hs*Ws/2,gO=new THREE.Group(),gT=new THREE.Group();   /* hs: strona zawiasow (znak x), ef: kierunek od zawiasow do wolnej krawedzi */
   gO.position.set(xh,yb,VP);gT.position.set(xs-xh,0,0);gO.add(gT);wg.add(gO);body(gT);
   /* zawiasy ukryte (wewnetrzne, w komorze przylgi miedzy uskokiem ramy a spodem skrzydla): dwa na krawedzi zawiasowej - plytka na uskoku ramy (stala) i plytka pod skrzydlem (rusza sie z nim); widoczne dopiero po otwarciu */
@@ -1481,9 +1482,9 @@ const profBar=(par,L,P,eb,sp,cx,cy,cz,mat)=>{const ro=Math.random(),rv=Math.rand
 const mkDoorFr=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,eF=0,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(m===frM?fUV(new THREE.BoxGeometry(sx,sy,sz)):new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
- const dh=.475,cwid=w/2-dh;   /* dwie boczne szyby FIX: kazda we wlasnej ramie (profil FX, zmitrowane naroza) od krawedzi skrzydla drzwi (dh=0,475) do sciany; nadproze nad drzwiami z tego samego profilu */
+ const dh=.4875,cwid=w/2-dh;   /* dwie boczne szyby FIX: kazda we wlasnej ramie (profil FX, zmitrowane naroza) od krawedzi skrzydla drzwi (dh=0,475) do sciany; nadproze nad drzwiami z tego samego profilu */
  [-1,1].forEach(sg=>mkFixCell(wg,cwid,h,fl*sg*(dh+cwid/2),h/2));
- {const hb=profBar(wg,2*dh,FX,0,0,0,h,0,frM);hb.rotation.z=Math.PI}};
+ {const hb=profBar(wg,2*dh,FX,.0035,.001,0,h,0,frM);hb.rotation.z=Math.PI}};
 const SILL=[];
 U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.07;
  if(z>.3){{const wp=(w+.1)/2,yb=z,yt=z+.03,P=o.ax=='y'?[[a-wp,-o.c],[a+wp,-o.c]]:[[o.c,-(a+wp)],[o.c,-(a-wp)]];{const d=.2,ox=o.ax=='y'?0:-o.s*d,oz=o.ax=='y'?o.s*d:0,xa=o.ax=='y'?a-w/2:o.c,xb=o.ax=='y'?a+w/2:o.c,za=o.ax=='y'?-o.c:-(a+w/2),zb=o.ax=='y'?-o.c:-(a-w/2);SILL.push(xa,yt,za,xa+ox,yt,za+oz,xb,yt,zb,xb+ox,yt,zb+oz)}
@@ -1567,7 +1568,7 @@ U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.
  if(o.op){mkWin(o);return}   /* okna otwierane do wnetrza: rama + skrzydla (uchyl / rozwarcie) */
  const dr=o.kind=='door';   /* drzwi: bez dolnej belki ramy - skrzydlo i ościeżnice siegaja posadzki */
  if(!dr){const g0=new THREE.Group();g0.position.set(o.ax=='y'?a:o.c-o.s*(D+.04),z,o.ax=='y'?-(o.c-o.s*(D+.04)):-a);g0.rotation.y=o.ax=='y'?0:Math.PI/2;scene.add(g0);mring(g0,w,h,fw,fw,fw,fw,.08,0,h/2,0,frM,1)}
- else{ub(o,a,z+.01,1.0,.02,.14,M(0xa3a9af,{roughness:.35,metalness:.8}));mkDoorFr(o)}   /* prog pod skrzydlem + rama okienna jak w oknach */
+ else{ub(o,a,z+.01,.975,.02,.14,M(0xa3a9af,{roughness:.35,metalness:.8}));mkDoorFr(o)}   /* prog pod skrzydlem + rama okienna jak w oknach */
  if(o.kind=='door'){const hxw=a-.4775,hzw=-(o.c-o.s*(D+.04)+o.s*.05),dgrp=new THREE.Group();dgrp.position.set(hxw,0,hzw);scene.add(dgrp);window.DR.g=dgrp;const add=(g,m,x,y,z,sh)=>{const me=new THREE.Mesh(g,m);me.position.set(x-hxw,y,z-hzw);me.castShadow=me.receiveShadow=true;dgrp.add(me);return me};   /* skrzydlo drzwi wejsciowych: grupa na zawiasie (otwierane na zewnatrz, do podcienia - wg rzutu), ramy i szyby boczne zostaja w scianie */
  {const ac=o.c-o.s*(D+.04),hx=a+.36,hy=zc-.05,fz=e=>-(ac+o.s*(.097+e)),ix=M(0xcfd3d8,{metalness:.9,roughness:.26}),bk=M(0x16181b,{metalness:.5,roughness:.45}),
    cy=(r,l,x,y,e,rx,rz,m)=>{const q=add(new THREE.CylinderGeometry(r,r,l,24),m,x,y,fz(e),false);q.rotation.x=rx;q.rotation.z=rz;return q};
