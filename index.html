@@ -551,7 +551,7 @@ view('corner');
 
 const hemi=new THREE.HemisphereLight(0xffffff,0x8a9a7a,.75);scene.add(hemi);
 /* wnetrze domu: swiatlo rozproszone nieba/trawy (polkula) nie dociera do srodka - tylko slonce (z cieniami) + ~10% przez okna */
-{const P=[[0,0],[7.25,0],[7.25,2.5],[14.9,2.5],[14.9,11.3],[9.8,11.3],[9.8,21.35],[1,21.35],[1,8.8],[0,8.8]],d=.22,n=P.length,nrm=(u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],l=Math.hypot(dx,dy);return[dy/l,-dx/l]};
+{const P=[[0,0],[7.25,0],[7.25,2.5],[14.9,2.5],[14.9,11.3],[9.8,11.3],[9.8,21.35],[1,21.35],[1,8.8],[0,8.8]],d=.40,n=P.length,nrm=(u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],l=Math.hypot(dx,dy);return[dy/l,-dx/l]};
  let ar=0;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];ar+=a[0]*b[1]-b[0]*a[1]}const sg=ar>0?-1:1;
  const I=P.map((b,i)=>{const a=P[(i+n-1)%n],c=P[(i+1)%n],n1=nrm(a,b),n2=nrm(b,c),k=1+(n1[0]*n2[0]+n1[1]*n2[1]);return[b[0]+sg*d*(n1[0]+n2[0])/k,b[1]+sg*d*(n1[1]+n2[1])/k]});
  const f=v=>v.toFixed(4);
