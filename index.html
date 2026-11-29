@@ -1756,11 +1756,11 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   BDS.push(DOOR);return DOOR};
  window.BDS9=mkSteel({x:2.44,y:6.35,fx:0,fy:-1,hs:1,T:.24,y0:-.25,closer:1});   /* garaz <- kotlownia (EI30), otwieranie w garaz, zawiasy od x 1,99 (strona luksfery) */
 
- /* DRZWI SZKLANE DWUSKRZYDLOWE: Baranski OPTIMO GLASS 03 (kat. str. 59), szyba hartowana 8 mm bezbarwna z czarna aplikacja (jednostronnie), wersja 2-dzielna "140" (Ss-A 720 + Ss-P 730 mm, Hs 2017), oscieznica regulowana GLASS czarny mat (str. 80-81): Sp 1436, Sz 1480, Hp 2016, Hz 2038, opaski 70 mm (Sc 1620, Hc 2108) w otworze So 1510 x Ho 2055 mm. Skrzydla zawieszone na zawiasach DORMA (czarne), otwieranie w strone salonu; skrzydlo aktywne (zamek RONDO/ARCOS) po stronie +x, bierne po -x. Uklad lokalny: u wzdluz otworu (swiatlo 0), v od lica sciany od strony salonu w glab sciany, z w gore. */
- {const CX=8.35,CY=6.59,T=.24,SX=.731,VH=.006,ANG=1.745,ZB=.007,ZT=2.024,Wa=.720,Wp=.728;
+ /* DRZWI SZKLANE DWUSKRZYDLOWE: Baranski OPTIMO GLASS 03 (kat. str. 59), szyba hartowana 8 mm bezbarwna z czarna aplikacja (jednostronnie), wersja 2-dzielna "140" (Ss-A 720 + Ss-P 730 mm, Hs 2017), oscieznica regulowana GLASS czarny mat (str. 80-81): Sp 1436, Sz 1480, Hp 2016, Hz 2038, opaski 70 mm (Sc 1620, Hc 2108) w otworze So 1510 x Ho 2055 mm. Skrzydla zawieszone na zawiasach DORMA (czarne), otwieranie do wnetrza wiatrolapu; skrzydlo aktywne (zamek RONDO/ARCOS) po stronie -x, bierne po +x. Uklad lokalny: u wzdluz otworu (swiatlo 0), v od lica sciany od strony wiatrolapu w glab sciany, z w gore. */
+ {const CX=8.35,CY=6.35,T=.24,SX=.731,VH=.006,ANG=1.745,ZB=.007,ZT=2.024,Wa=.720,Wp=.728;
   const DOOR={p:0,t:0,g:null,glass2:1,apply(){const e=this.p*this.p*(3-2*this.p);this.gs.forEach(q=>{q.g.rotation.y=q.sg*ANG*e})}};
-  const bk=M(0x141517,{roughness:.8,metalness:.05}),hw=M(0x17181a,{roughness:.55,metalness:.3}),pn=M(0x0b0b0c,{roughness:.85}),gl=new THREE.MeshStandardMaterial({color:0xc6dde4,roughness:.04,metalness:.15,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});
-  const fg=new THREE.Group();fg.position.set(CX,0,-CY);fg.rotation.y=Math.PI;scene.add(fg);
+  const bk=M(0x141517,{roughness:.8,metalness:.05}),hw=M(0x17181a,{roughness:.55,metalness:.3}),pn=M(0x0b0b0c,{roughness:.85}),st=M(0x1a1b1d,{roughness:.4,metalness:.6}),gl=new THREE.MeshStandardMaterial({color:0xc6dde4,roughness:.04,metalness:.15,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});
+  const fg=new THREE.Group();fg.position.set(CX,0,-CY);fg.rotation.y=0;scene.add(fg);
   const bx=(par,u0,u1,z0,z1,v0,v1,m,st,cs=true)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(u1-u0),z1-z0,v1-v0),m);me.position.set((u0+u1)/2,(z0+z1)/2,-((v0+v1)/2));me.castShadow=cs;me.receiveShadow=true;par.add(me);if(st)statics.push(me);return me};
   /* oscieznica: slupki i nadproze 22 mm (swiatlo 1436 x 2016), przylga od strony salonu (skrzydlo w rowku), opaski 70 x 10 mm z obu stron (Typ B 90 st.) */
   [-1,1].forEach(sg=>{bx(fg,sg*.718,sg*.740,0,2.038,.010,T,bk,1);
@@ -1774,8 +1774,12 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
    const d0=.006,d1=.006+W,pw=.026;
    L(d0,d1,ZB,ZT,.002,.010,gl,false);   /* szyba 8 mm */
    /* aplikacja GLASS 03: dwa slupki pionowe (164 mm od krawedzi zamka, 175 mm od krawedzi zawiasow) + dwie poziome 164 mm od gory i dołu */
-   [d0+.175,d1-.164].forEach(c=>L(c-pw/2,c+pw/2,ZB,ZT,.0015,.002,pn,false));
-   [ZB+.164,ZT-.164].forEach(z=>L(d0,d1,z-pw/2,z+pw/2,.0015,.002,pn,false));
+   [d0+.175,d1-.164].forEach(c=>L(c-pw/2,c+pw/2,ZB+.01,ZT-.01,.0033,.0047,pn,false));   /* aplikacja zatopiona w szybie (brak powierzchni wspolplaszczyznowych = brak migotania) */
+   [ZB+.164,ZT-.164].forEach(z=>L(d0+.01,d1-.01,z-pw/2,z+pw/2,.0035,.0045,pn,false));
+   /* czarna stalowa obwodka skrzydla: pasek na krawedzi (1 mm) + kolnierze 10 x 1 mm na obu licach */
+   {const E=.001,F=.010;
+    L(d0-E,d1+E,ZB-E,ZB,.0012,.0108,st,false);L(d0-E,d1+E,ZT,ZT+E,.0012,.0108,st,false);L(d0-E,d0,ZB,ZT,.0012,.0108,st,false);L(d1,d1+E,ZB,ZT,.0012,.0108,st,false);
+    [[.001,.002],[.010,.011]].forEach(([a,b])=>{L(d0,d1,ZB,ZB+F,a,b,st,false);L(d0,d1,ZT-F,ZT,a,b,st,false);L(d0,d0+F,ZB+F,ZT-F,a,b,st,false);L(d1-F,d1,ZB+F,ZT-F,a,b,st,false)})}
    /* zawiasy DORMA: lufa przy ościeżnicy + dwie plytki zaciskowe po obu stronach szyby */
    [1.795,.301].forEach(z=>{L(0,.095,z-.0225,z+.0225,-.006,.002,hw);L(0,.095,z-.0225,z+.0225,.010,.018,hw);cyl(.008,.095,'y',0,z,VH,hw)});
    if(active){/* zamek oszczednosciowy z klamka (RONDO): plytki zaciskowe 205 x 70 mm, szyjka i dzwignia z obu stron */
@@ -1787,9 +1791,9 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   leaf(1,Wp,false);leaf(-1,Wa,true);
   DOOR.g=DOOR.gs[0].g;DOOR.apply();
   /* obrysy w planie (x, y) do kolizji: otwor (zamkniete drzwi) i dwa skrzydla otwarte */
-  DOOR.nr=[CX-.755,CY-T,CX+.755,CY];
-  const hy=CY-VH,seg=(hx,dx,W)=>{const tx=hx+dx*W*Math.cos(ANG),ty=hy+W*Math.sin(ANG);return[Math.min(hx,tx)-.03,Math.min(hy,ty)-.03,Math.max(hx,tx)+.03,Math.max(hy,ty)+.03]};
-  DOOR.lr=seg(CX-SX,1,Wp);DOOR.lr2=seg(CX+SX,-1,Wa);
+  DOOR.nr=[CX-.755,CY,CX+.755,CY+T];
+  const hy=CY+VH,seg=(hx,dx,W)=>{const tx=hx+dx*W*Math.cos(ANG),ty=hy-W*Math.sin(ANG);return[Math.min(hx,tx)-.03,Math.min(hy,ty)-.03,Math.max(hx,tx)+.03,Math.max(hy,ty)+.03]};
+  DOOR.lr=seg(CX+SX,-1,Wp);DOOR.lr2=seg(CX-SX,1,Wa);
   BDS.push(DOOR);window.BDW=DOOR}
  const sync=()=>{const n=BDS.filter(b=>b.t).length;all.classList.toggle('on',n===BDS.length)};
  BDS.forEach((b,i)=>{const e=document.getElementById(ids[i]);e.onclick=()=>{b.t=b.t?0:1;e.classList.toggle('on',!!b.t);sync()}});
