@@ -1758,7 +1758,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
 
  /* DRZWI SZKLANE DWUSKRZYDLOWE: Baranski OPTIMO GLASS 03 (kat. str. 59), szyba hartowana 8 mm bezbarwna z czarna aplikacja (jednostronnie), wersja 2-dzielna "140" (Ss-A 720 + Ss-P 730 mm, Hs 2017), oscieznica regulowana GLASS czarny mat (str. 80-81): Sp 1436, Sz 1480, Hp 2016, Hz 2038, opaski 70 mm (Sc 1620, Hc 2108) w otworze So 1510 x Ho 2055 mm. Skrzydla zawieszone na zawiasach DORMA (czarne), otwieranie do wnetrza wiatrolapu; skrzydlo aktywne (zamek RONDO/ARCOS) po stronie -x, bierne po +x. Uklad lokalny: u wzdluz otworu (swiatlo 0), v od lica sciany od strony wiatrolapu w glab sciany, z w gore. */
  {const CX=8.35,CY=6.35,T=.24,SX=.731,VH=.006,ANG=1.745,ZB=.007,ZT=2.024,Wa=.720,Wp=.728;
-  const DOOR={p:0,t:0,g:null,glass2:1,apply(){const e=this.p*this.p*(3-2*this.p);this.gs.forEach(q=>{q.g.rotation.y=q.sg*ANG*e})}};
+  const DOOR={p:1,t:1,g:null,glass2:1,apply(){const e=this.p*this.p*(3-2*this.p);this.gs.forEach(q=>{q.g.rotation.y=q.sg*ANG*e})}};
   const bk=M(0x141517,{roughness:.8,metalness:.05}),hw=M(0x17181a,{roughness:.55,metalness:.3}),pn=M(0x0b0b0c,{roughness:.85}),st=M(0x1a1b1d,{roughness:.4,metalness:.6}),gl=new THREE.MeshStandardMaterial({color:0xc6dde4,roughness:.04,metalness:.15,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});
   const fg=new THREE.Group();fg.position.set(CX,0,-CY);fg.rotation.y=0;scene.add(fg);
   const bx=(par,u0,u1,z0,z1,v0,v1,m,st,cs=true)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(u1-u0),z1-z0,v1-v0),m);me.position.set((u0+u1)/2,(z0+z1)/2,-((v0+v1)/2));me.castShadow=cs;me.receiveShadow=true;par.add(me);if(st)statics.push(me);return me};
@@ -1796,8 +1796,8 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   DOOR.lr=seg(CX+SX,-1,Wp);DOOR.lr2=seg(CX-SX,1,Wa);
   BDS.push(DOOR);window.BDW=DOOR}
  const sync=()=>{const n=BDS.filter(b=>b.t).length;all.classList.toggle('on',n===BDS.length)};
- BDS.forEach((b,i)=>{const e=document.getElementById(ids[i]);e.onclick=()=>{b.t=b.t?0:1;e.classList.toggle('on',!!b.t);sync()}});
- all.onclick=()=>{const v=BDS.every(b=>b.t)?0:1;BDS.forEach((b,i)=>{b.t=v;document.getElementById(ids[i]).classList.toggle('on',!!v)});sync()}}
+ BDS.forEach((b,i)=>{const e=document.getElementById(ids[i]);e.classList.toggle('on',!!b.t);e.onclick=()=>{b.t=b.t?0:1;e.classList.toggle('on',!!b.t);sync()}});
+ sync();all.onclick=()=>{const v=BDS.every(b=>b.t)?0:1;BDS.forEach((b,i)=>{b.t=v;document.getElementById(ids[i]).classList.toggle('on',!!v)});sync()}}
 // deska tarasowa, rynny i rury spustowe (ciemnoszare)
 const dkc=document.createElement('canvas');dkc.width=dkc.height=128;const dkx=dkc.getContext('2d');dkx.fillStyle='#2a1a0e';dkx.fillRect(0,0,128,128);
 const dcl=['#8a5a36','#7d502e','#946342','#835530','#8f5f3a'];for(let i=0;i<7;i++){dkx.fillStyle=dcl[i%5];dkx.fillRect(i*18.3+1,0,16.3,128);for(let j=0;j<10;j++){dkx.fillStyle='rgba(60,35,15,.35)';dkx.fillRect(i*18.3+2+Math.random()*13,Math.random()*128,.8,10+Math.random()*40)}}
@@ -1894,15 +1894,18 @@ PIPES.forEach(([px,py,wx,wy,rd=.045],k)=>{
  const put=(geo,m,x,y,z,ry,rz)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);if(ry)me.rotation.y=ry;if(rz)me.rotation.z=rz;me.castShadow=me.receiveShadow=true;g.add(me);statics.push(me);return me};
  const W=.86,H=.70,D=.31,X0=.07;   /* szer. wzdluz sciany, wys., glebokosc; X0 = odstep od sciany (wsporniki) */
  put(new THREE.BoxGeometry(D,H,W),bd,X0+D/2,0,0);
- /* wsporniki montazowe jednostki zewnetrznej wg standardu: dwa katowniki w ksztalcie litery L (stal ocynkowana 40 x 40 x 3 mm, nosnosc ok. 120 kg) z przekatna usztywniajaca, nogi przykrecone do sciany czterema kotwami (po 2 na wspornik), na ramieniu gumowe podkladki antywibracyjne pod nogami jednostki; rozstaw wsporników = rozstaw nog jednostki 560 mm */
- {const br=M(0xb9bec3,{roughness:.5,metalness:.3}),rb=M(0x151618,{roughness:.9}),ya=-H/2-.022,ARM=.42,LEG=.42,t=.003,f=.04;
+ /* wspornik montazowy jednostki zewnetrznej (typ z belka montazowa, jak na zdjeciu): pozioma szyna C 35 x 20 mm przykrecona do sciany czterema kotwami, na niej dwa wsporniki w ksztalcie ODWROCONEGO L - pionowa noga (ceownik) siega w gore za jednostke i jest przykrecona do szyny, pozioma ramie (ceownik 40 mm, otwarty ku gorze) pod jednostka, od dolu trojkatne zebro; dzieki temu na elewacji widac tylko ramiona pod urzadzeniem, a nogi i szyna chowaja sie za nim; gumowe podkladki antywibracyjne na ramieniu */
+ {const br=M(0xe9ebec,{roughness:.5,metalness:.2}),rb=M(0x151618,{roughness:.9}),bo=M(0xaeb3b8,{roughness:.4,metalness:.7}),ya=-H/2-.022,ARM=.43,t=.003,f=.045,X1=.02,YR=ya+.27,LT=ya+.32,LB=ya-.10;
+  put(new THREE.BoxGeometry(.02,.035,.88),br,.01,YR,0);put(new THREE.BoxGeometry(.012,.006,.88),br,.01,YR+.017,0);put(new THREE.BoxGeometry(.012,.006,.88),br,.01,YR-.017,0);   /* szyna C: srodnik + dwie polki */
+  [-.40,-.14,.14,.40].forEach(z=>put(new THREE.CylinderGeometry(.008,.008,.006,6),bo,.023,YR,z,0,Math.PI/2));   /* kotwy szyny */
   [-.28,.28].forEach(z=>{
-   put(new THREE.BoxGeometry(ARM,t,f),br,ARM/2,ya-t/2,z);put(new THREE.BoxGeometry(ARM,f,t),br,ARM/2,ya-f/2,z-f/2+t/2);   /* ramie: polka pozioma + zebro pionowe (katownik) */
-   put(new THREE.BoxGeometry(t,LEG,f),br,t/2,ya-LEG/2,z);put(new THREE.BoxGeometry(f,LEG,t),br,f/2,ya-LEG/2,z-f/2+t/2);   /* noga przy scianie: polka przy scianie + zebro */
-   const bx0=.03,by0=ya-LEG+.03,bx1=ARM-.03,by1=ya-.04,L=Math.hypot(bx1-bx0,by1-by0),ang=Math.atan2(by1-by0,bx1-bx0);
-   put(new THREE.BoxGeometry(L,.03,t),br,(bx0+bx1)/2,(by0+by1)/2,z,0,ang);   /* przekatna usztywniajaca (plaskownik 30 x 3) */
-   [.13,.31].forEach(x=>put(new THREE.CylinderGeometry(.017,.017,.022,20),rb,x,ya+.011,z));   /* podkladki antywibracyjne pod nogami jednostki */
-   [ya-.07,ya-LEG+.07].forEach(y=>{put(new THREE.CylinderGeometry(.009,.009,.008,6),br,t+.004,y,z,0,Math.PI/2);put(new THREE.CylinderGeometry(.016,.016,.002,16),br,t+.001,y,z,0,Math.PI/2)})});   /* kotwy: lby sześciokatne z podkladkami */}
+   put(new THREE.BoxGeometry(t,LT-LB,f),br,X1+t/2,(LT+LB)/2,z);   /* noga: srodnik przy szynie */
+   [-1,1].forEach(sg=>put(new THREE.BoxGeometry(.022,LT-LB,t),br,X1+t+.011,(LT+LB)/2,z+sg*(f/2-t/2)));   /* polki ceownika nogi */
+   put(new THREE.BoxGeometry(ARM,t,f),br,X1+ARM/2,ya-t/2,z);   /* ramie: srodnik poziomy */
+   [-1,1].forEach(sg=>put(new THREE.BoxGeometry(ARM,.02,t),br,X1+ARM/2,ya+.01,z+sg*(f/2-t/2)));   /* polki ramienia (ku gorze) */
+   {const sh=new THREE.Shape([new THREE.Vector2(X1+t,LB),new THREE.Vector2(X1+t,ya-t),new THREE.Vector2(.40,ya-t)]),me=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),br);me.position.z=z-t/2;me.castShadow=me.receiveShadow=true;g.add(me);statics.push(me)}   /* trojkatne zebro pod ramieniem */
+   put(new THREE.CylinderGeometry(.007,.007,.008,6),bo,X1+t+.026,YR,z,0,Math.PI/2);   /* sruba laczaca noge z szyna */
+   [.13,.31].forEach(x=>{put(new THREE.CylinderGeometry(.017,.017,.022,20),rb,x,ya+.011,z);put(new THREE.CylinderGeometry(.004,.004,.03,8),bo,x,ya+.037,z)})});   /* podkladki antywibracyjne + sruby mocujace nogi jednostki */}
  const fx=X0+D+.002;   /* licz frontu */
  put(new THREE.CircleGeometry(.29,40),dk,fx,0,-.02,Math.PI/2);
  [.09,.17,.25].forEach(r=>{const t=put(new THREE.TorusGeometry(r,.004,6,40),st,fx+.004,0,-.02,Math.PI/2)});
