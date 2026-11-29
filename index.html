@@ -239,7 +239,8 @@ body.walking #wkt{display:flex}
 <div class="ui hid" id="pn_rt">
  <div class="hd"><div class="tt">Ray tracing</div><div class="st">Render fotorealistyczny</div></div>
  <section><h3>Ray tracing</h3>
-  <div class="two"><label>Jakość<select id="ptq"><option value="64">Szybka (64)</option><option value="200" selected>Dobra (200)</option><option value="600">Najlepsza (600)</option></select></label><label>Rozdzielczość<select id="ptr"><option value="1" selected>Ekran ×1</option><option value="1.5">×1,5</option><option value="2">×2</option></select></label></div>
+  <div class="two"><label>Tryb<select id="ptm"><option value="r" selected>Szybki (rastrowy, wygładzony)</option><option value="p">Ray tracing GPU (wolny, eksperymentalny)</option></select></label><label>Rozdzielczość<select id="ptr"><option value="1" selected>Ekran ×1</option><option value="1.5">×1,5</option><option value="2">×2</option></select></label></div>
+  <div class="two"><label>Jakość<select id="ptq"><option value="64">Szybka (64)</option><option value="200" selected>Dobra (200)</option><option value="600">Najlepsza (600)</option></select></label></div>
   <button id="ptgo">Renderuj bieżący widok</button>
   <small class="hint">Używa aktualnej kamery, pory dnia i włączonych świateł. Wymaga WebGL2 i mocnego GPU; obraz doszlifowuje się na żywo.</small></section></div>
 <style>
@@ -338,9 +339,33 @@ const gr=document.getElementById('gr');gr.addEventListener('click',()=>gr.classL
 <script>(()=>{
 const $=id=>document.getElementById(id),msg=t=>{$('ptmsg').textContent=t};let st=null;
 function close(){if(!st)return;st.run=false;const o=st;st=null;o.run=false;try{o.pt&&o.pt.dispose()}catch(e){}try{o.r&&o.r.dispose()}catch(e){}try{o.r&&o.r.forceContextLoss()}catch(e){}try{o.r&&o.r.domElement.remove()}catch(e){}$('ptwrap').querySelectorAll('canvas').forEach(c=>c.remove());$('ptimg').style.display='none';$('ptov').classList.remove('show')}
+async function rasterRun(me){
+ const A=window.__APP,ren=A.ren,cam=A.cam,scene=A.scene;
+ const mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))||((navigator.deviceMemory||8)<=4),MAXMP=mob?2.5e6:8e6;
+ const q=+$('ptq').value,scl=+$('ptr').value,N=q<=64?12:q<=200?24:48;
+ const w0=innerWidth,h0=innerHeight,pr0=ren.getPixelRatio();let W=Math.round(w0*scl),H=Math.round(h0*scl);if(W*H>MAXMP){const k=Math.sqrt(MAXMP/(W*H));W=Math.round(W*k);H=Math.round(H*k)}
+ const mx=ren.capabilities.maxTextureSize||4096;if(W>mx||H>mx){const k=mx/Math.max(W,H);W=Math.floor(W*k);H=Math.floor(H*k)}
+ const acc=document.createElement('canvas');acc.width=W;acc.height=H;const ac=acc.getContext('2d');
+ me.r={domElement:acc,dispose(){},forceContextLoss(){}};$('ptwrap').prepend(acc);
+ const P=cam.projectionMatrix,P0=P.clone(),hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
+ msg('Render rastrowy ('+W+'×'+H+', '+N+' próbek wygładzania)…');
+ try{
+  ren.setPixelRatio(W/w0);ren.setSize(w0,h0);
+  for(let i=0;i<N&&st===me&&me.run;i++){
+   const jx=(hal(i+1,2)-.5)*2/W,jy=(hal(i+1,3)-.5)*2/H;   /* przesuniecie subpikselowe w NDC */
+   P.copy(P0);if(A.ortho){P.elements[12]+=jx;P.elements[13]+=jy}else{P.elements[8]-=jx;P.elements[9]-=jy}
+   cam.projectionMatrixInverse.copy(P).invert();
+   ren.render(scene,cam);ac.globalAlpha=1/(i+1);ac.drawImage(ren.domElement,0,0,W,H);
+   $('ptbar').style.width=Math.round((i+1)/N*100)+'%';msg('Render rastrowy ('+W+'×'+H+') · próbka '+(i+1)+' / '+N);
+   await new Promise(r=>setTimeout(r,0));
+  }
+ }finally{P.copy(P0);cam.projectionMatrixInverse.copy(P0).invert();ren.setPixelRatio(pr0);ren.setSize(w0,h0);window.dispatchEvent(new Event('resize'));try{ren.shadowMap.needsUpdate=true}catch(e){}}
+ if(st===me){msg('Render rastrowy ('+W+'×'+H+') — gotowe');$('ptsave').disabled=false}
+}
 async function go(){
  if(st)return;$('ptwrap').querySelectorAll('canvas').forEach(c=>c.remove());st={run:true};const me=st,ov=$('ptov');ov.classList.add('show');$('ptsave').disabled=true;$('ptbar').style.width='0';$('ptimg').style.display='none';
  const A=window.__APP;if(!A){msg('Model nie jest jeszcze gotowy.');st=null;return}
+ if($('ptm').value==='r'){try{await rasterRun(me)}catch(e){console.error(e);if(st===me)msg('Błąd: '+(e&&e.message||e))}return}
  try{
  msg('Ładowanie biblioteki ray tracingu…');
  const [T,PT]=await Promise.all([import('three'),import('three-gpu-pathtracer')]);if(st!==me)return;
