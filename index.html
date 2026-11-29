@@ -57,6 +57,7 @@ canvas{display:block;width:100%;height:100%}
 .ui input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ac);border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.4)}
 #gt,#pg0,#rl0,#fk0,#sdf,#sdr{width:100%}
 .ui button:disabled,.ui input:disabled{opacity:.35;pointer-events:none}
+.ui select option,#ptov select option{color:#1b1d21;background:#fff}   /* lista rozwijana: ciemny tekst na bialym tle (wczesniej bialy na bialym) */
 .ui select{font:inherit;color:var(--fg);background:rgba(127,140,155,.12);border:1px solid var(--line);border-radius:10px;padding:7px 8px;width:100%;margin-top:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{font-size:11px;opacity:.85}
 .ui small.hint{display:block;opacity:.6;font-size:11px;margin-top:8px;line-height:1.35}
@@ -239,8 +240,9 @@ body.walking #wkt{display:flex}
 <div class="ui hid" id="pn_rt">
  <div class="hd"><div class="tt">Ray tracing</div><div class="st">Render fotorealistyczny</div></div>
  <section><h3>Ray tracing</h3>
-  <div class="two"><label>Tryb<select id="ptm"><option value="p" selected>Ray tracing (GPU)</option><option value="r">Szybki podgląd (bez ray tracingu)</option></select></label><label>Rozdzielczość<select id="ptr"><option value="1" selected>Ekran ×1</option><option value="1.5">×1,5</option><option value="2">×2</option></select></label></div>
-  <div class="two"><label>Jakość<select id="ptq"><option value="64">Szybka (64)</option><option value="200" selected>Dobra (200)</option><option value="600">Najlepsza (600)</option></select></label></div>
+  <div class="two"><label>Tryb<select id="ptm"><option value="p" selected>Ray tracing (GPU)</option><option value="r">Szybki podgląd (bez ray tracingu)</option></select></label><label>Rozdzielczość obrazu<select id="ptr"><option value="1" selected>×1 – jak ekran</option><option value="1.5">×1,5 – ostrzejszy</option><option value="2">×2 – największy</option></select></label></div>
+  <div class="two"><label>Jakość (próbki)<select id="ptq"><option value="64">Szybka (64)</option><option value="200" selected>Dobra (200)</option><option value="600">Najlepsza (600)</option><option value="1000">Wnętrza (1000)</option><option value="1500">Wnętrza+ (1500)</option><option value="2000">Maksimum (2000)</option></select></label></div>
+  <small class="hint">Jakość = liczba próbek na piksel: im więcej, tym mniej szumu (ważne we wnętrzach, gdzie światło wpada tylko oknami), ale dłuższy render. Rozdzielczość = rozmiar zapisywanego obrazu względem okna przeglądarki, a nie pole widzenia: ×1 daje tyle pikseli, ile ma ekran, ×2 dwa razy więcej w każdą stronę (ostrzejszy, większy plik, dłuższy render). Kadr zostaje taki jak na ekranie.</small>
   <button id="ptgo">Renderuj bieżący widok</button>
   <small class="hint">Używa aktualnej kamery, pory dnia i włączonych świateł. Wymaga WebGL2 i mocnego GPU; obraz doszlifowuje się na żywo.</small></section></div>
 <style>
@@ -342,7 +344,7 @@ function close(){if(!st)return;st.run=false;const o=st;st=null;o.run=false;try{o
 async function rasterRun(me){
  const A=window.__APP,ren=A.ren,cam=A.cam,scene=A.scene;
  const mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))||((navigator.deviceMemory||8)<=4),MAXMP=mob?2.5e6:8e6;
- const q=+$('ptq').value,scl=+$('ptr').value,N=q<=64?12:q<=200?24:48;
+ const q=+$('ptq').value,scl=+$('ptr').value,N=q<=64?12:q<=200?24:q<=600?48:q<=1000?64:96;
  const w0=innerWidth,h0=innerHeight,pr0=ren.getPixelRatio();let W=Math.round(w0*scl),H=Math.round(h0*scl);if(W*H>MAXMP){const k=Math.sqrt(MAXMP/(W*H));W=Math.round(W*k);H=Math.round(H*k)}
  const mx=ren.capabilities.maxTextureSize||4096;if(W>mx||H>mx){const k=mx/Math.max(W,H);W=Math.floor(W*k);H=Math.floor(H*k)}
  const acc=document.createElement('canvas');acc.width=W;acc.height=H;const ac=acc.getContext('2d');
