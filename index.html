@@ -2940,7 +2940,7 @@ hoseHook(0,.66,-1.05,-Math.PI/2);hoseHook(1,.66,-20.3,-Math.PI/2);
  {const pl=new THREE.Mesh(new THREE.BoxGeometry(.375,.05,.004),st);pl.position.set(0,.56,R+.035);pl.castShadow=true;g.add(pl);
   const hk=new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.035),st);hk.position.set(0,.56,R+.0175-.0);hk.castShadow=true;g.add(hk);
   [-.15,.15].forEach(x=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.006,6),st);b.rotation.x=Math.PI/2;b.position.set(x,.56,R+.038);g.add(b)})}
- g.position.set(1.60,.35,-6.855);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.BUFOR60=g}
+ g.position.set(.716,.55,-7.70);g.rotation.y=-Math.PI/2;scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.BUFOR60=g}
 // gniazdo siłowe CEE 16 A / 400 V (5-biegunowe, czerwone, IP44, natynkowe) na krótkim załamaniu ściany (kotłownia, y 8,8, x 0–1) obok pompy ciepła (K10), x 0,12, na wys. 1,0 m
 {const g=new THREE.Group(),rd=M(0xc1272d,{roughness:.5}),bk=M(0x1c1d20,{roughness:.6}),mt=M(0xd9dcdf,{roughness:.4,metalness:.6}),bx=(w,h,d,x,y,z,m,rx)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.x=rx||0;q.castShadow=true;g.add(q)};
  bx(.1,.17,.045,0,0,.0225,rd);const sk=new THREE.Mesh(new THREE.CylinderGeometry(.043,.043,.05,20),rd);sk.rotation.x=Math.PI/2-.6;sk.position.set(0,-.01,.07);sk.castShadow=true;g.add(sk);
@@ -3831,7 +3831,7 @@ const D=[
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Front (podcień), przy ścianie wiaty.',[14.5,1.4,-2.44],[.14,1.45,.14],[0,1],{m:2.7}],
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Ściana wschodnia, przy tarasie wejścia.',[14.96,1.4,-7.7],[.14,1.45,.14],[1,0],{m:2.7}],
 ['hf','Zasobnik c.w.u. Galmet Tower Grand 200 (26-208107)','Pom. techniczne (13), pozycja CWU z rzutu: Ø670 × 1140 mm, wężownica do pomp ciepła; front z termometrem i otworem rewizyjnym w stronę drzwi i bufora, przyłącza h1–h7 od strony ściany zewnętrznej.',[.84,.32,-7.01],[.67,1.14,.67],0],
-['hf','Bufor Galmet SG(B) 60 (70-067000), wiszący','Pom. techniczne (13), w miejscu PCI z rzutu, na ścianie garażu: Ø460 × 680 mm, 4 przyłącza 6/4″ po bokach, od dołu muf 6/4″ pod grzałkę GE i 1/2″ pod czujnik.',[1.60,.69,-6.855],[.46,.68,.46],0],
+['hf','Bufor Galmet SG(B) 60 (70-067000), wiszący','Pom. techniczne (13), na ścianie zewnętrznej (x 0,45), na prawo od CWU i wyżej (dolna krawędź 0,8 m nad posadzką): Ø460 × 680 mm, 4 przyłącza 6/4″ po bokach, od dołu muf 6/4″ pod grzałkę GE i 1/2″ pod czujnik.',[.72,.89,-7.70],[.46,.68,.46],0],
 ['hf','Przyłącza hydrauliczne pompy ciepła (2 rury Ø5/4″ w izolacji)','Z tyłu pompy Galmet Prima 8GT, wejście do ściany kotłowni; zasilanie i powrót.',[.87,.17,-10.3],[.22,.12,.12],0,{m:.5,el:[30,45]}],
 
 ['hf','Instalacja chłodnicza klimatyzacji (2 rurki Cu w izolacji + osłona zaworów)','Z boku jednostki zewnętrznej (ściana wschodnia salonu); rurki wchodzą w ścianę, zimny i gorący czynnik.',[15.03,2.2,-5.16],[.25,.22,.22],[0,1],{m:.6}],
