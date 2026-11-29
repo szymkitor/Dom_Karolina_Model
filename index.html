@@ -2984,6 +2984,15 @@ hoseHook(0,.66,-1.05,-Math.PI/2);hoseHook(1,.66,-20.3,-Math.PI/2);
   const hk=new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.035),st);hk.position.set(0,.56,R+.0175-.0);hk.castShadow=true;g.add(hk);
   [-.15,.15].forEach(x=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.006,6),st);b.rotation.x=Math.PI/2;b.position.set(x,.56,R+.038);g.add(b)})}
  g.position.set(.716,.55,-7.70);g.rotation.y=-Math.PI/2;scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.BUFOR60=g}
+/* WPUSTY PODLOGOWE: odplyw DN160 (fi 16 cm) na srodku garazu i kotlowni, kratka ze stali nierdzewnej 200 x 200 mm w ramce 220 x 220 mm (otwor w swietle 196 mm obejmuje rure fi 160), 8 pretow plaskich + poprzeczka; pod kratka ciemny odplyw; gora kratki ok. 5 mm ponad posadzka (podloga garazu/kotlowni -0,25) */
+{const sn=M(0xc9ced2,{roughness:.32,metalness:.85}),dkp=M(0x050607,{roughness:.95}),mk=(x,y)=>{const Z=-.25,g=new THREE.Group();g.position.set(x,Z,-y);scene.add(g);
+  const b=(sx,sy,sz,px,py,pz,m)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);me.position.set(px,py,pz);me.castShadow=false;me.receiveShadow=true;g.add(me);statics.push(me);return me};
+  b(.196,.002,.196,0,.001,0,dkp);   /* ciemny odplyw pod kratka */
+  b(.22,.005,.012,0,.0025,.104,sn);b(.22,.005,.012,0,.0025,-.104,sn);b(.012,.005,.196,.104,.0025,0,sn);b(.012,.005,.196,-.104,.0025,0,sn);   /* ramka */
+  for(let i=0;i<8;i++)b(.010,.004,.196,-.0857+i*.0245,.0030,0,sn);   /* prety kratki */
+  b(.196,.003,.008,0,.0020,0,sn);   /* poprzeczka */
+  return g};
+ window.DRAIN_GAR=mk(3.515,3.4);window.DRAIN_KOT=mk(2.17,7.325)}
 // gniazdo siłowe CEE 16 A / 400 V (5-biegunowe, czerwone, IP44, natynkowe) na krótkim załamaniu ściany (kotłownia, y 8,8, x 0–1) obok pompy ciepła (K10), x 0,12, na wys. 1,0 m
 {const g=new THREE.Group(),rd=M(0xc1272d,{roughness:.5}),bk=M(0x1c1d20,{roughness:.6}),mt=M(0xd9dcdf,{roughness:.4,metalness:.6}),bx=(w,h,d,x,y,z,m,rx)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.x=rx||0;q.castShadow=true;g.add(q)};
  bx(.1,.17,.045,0,0,.0225,rd);const sk=new THREE.Mesh(new THREE.CylinderGeometry(.043,.043,.05,20),rd);sk.rotation.x=Math.PI/2-.6;sk.position.set(0,-.01,.07);sk.castShadow=true;g.add(sk);
