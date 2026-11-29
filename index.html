@@ -221,6 +221,8 @@ body.walking #wkt{display:flex}
   <div class="chips elg"><button id="bda" class="all" title="Otwórz / zamknij wszystkie drzwi wewnętrzne">Wszystkie drzwi wewnętrzne</button></div>
   <h5 class="sub">Część nocna</h5>
   <div class="chips elg"><button id="bd" title="Otwórz / zamknij">Sypialnia (3)</button><button id="bd5" title="Otwórz / zamknij">Pokój (4)</button><button id="bd8" title="Otwórz / zamknij">Pokój (5)</button><button id="bd4" title="Otwórz / zamknij">Pokój (6)</button><button id="bd7" title="Otwórz / zamknij">Garderoba (7)</button><button id="bd6" title="Otwórz / zamknij">Łazienka (8)</button><button id="bd3" title="Otwórz / zamknij">Łazienka (9)</button></div>
+  <h5 class="sub">Część dzienna</h5>
+  <div class="chips elg"><button id="bdw" title="Otwórz / zamknij">Salon – wiatrołap</button></div>
   <h5 class="sub">Garaż i technika</h5>
   <div class="chips elg"><button id="bd2" title="Otwórz / zamknij">Garaż – wiatrołap</button><button id="bd9" title="Otwórz / zamknij">Garaż – kotłownia</button></div>
   <small class="hint">Drzwi do kotłowni (EI30, stalowe) mają samozamykacz z ramieniem przegubowym, które porusza się razem ze skrzydłem.</small></section>
@@ -1180,12 +1182,12 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
 {const ZG=-.25,ZB=-.5,ZC=2.70,ZS=2.88,ZU=3.16,
  INN=[[.45,1.45,.45,8.35],[1.45,6.8,.45,20.9],[6.8,9.35,2.95,20.9],[9.35,14.45,2.95,10.85]],   /* obrys w swietle scian zewnetrznych (obrys domu - 45 cm) rozlozony na prostokaty [x0,x1,y0,y1] */
  LOW=[[.45,6.58,.45,6.35],[6.58,6.8,.45,2.95],[.45,2.89,6.35,6.59],[.45,3.89,6.59,8.06],[.45,2.89,8.06,8.35],[1.45,2.89,8.35,8.71]],   /* garaz (14) i pom. techniczne (13): podloga -0,25 */
- IW=[[.45,1.99,6.35,6.59],[2.89,7.6,6.35,6.59],[3.89,4.13,6.59,8.83],[4.13,4.59,8.59,8.83],[4.35,4.59,8.83,9.03],[2.89,3.13,8.06,8.83],[3.13,3.89,8.06,8.18],[1.45,2.89,8.71,8.83],
+ IW=[[.45,1.99,6.35,6.59],[2.89,7.595,6.35,6.59],[3.89,4.13,6.59,8.83],[4.13,4.59,8.59,8.83],[4.35,4.59,8.83,9.03],[2.89,3.13,8.06,8.83],[3.13,3.89,8.06,8.18],[1.45,2.89,8.71,8.83],
   [1.45,4.35,10.38,10.5],[1.45,4.35,13.11,13.23],[1.45,4.35,17.31,17.43],[1.45,4.35,19.28,19.4],
   [4.35,4.59,9.93,11.76],[4.35,4.59,12.66,13.68],[4.35,4.59,14.58,17.93],[4.35,4.59,18.83,19.4],[4.35,4.59,20.3,20.9],
   [5.82,5.94,8.59,10.46],[5.82,6.99,8.59,8.83],[6.87,6.99,8.59,9.54],[5.82,6.99,10.34,10.46],
   [6.17,6.29,10.46,13.41],[5.82,9.35,13.41,13.53],[5.82,5.94,13.53,14.53],[5.82,5.94,15.43,17.8],[5.82,9.35,17.68,17.8],
-  [9.35,9.59,2.95,6.59],[9.1,9.35,6.35,6.59],[6.58,6.7,3.97,6.35],[6.58,7.04,3.85,3.97],[9.35,9.59,10.35,10.85],
+  [9.35,9.59,2.95,6.59],[9.105,9.35,6.35,6.59],[6.58,6.7,3.97,6.35],[6.58,7.04,3.85,3.97],[9.35,9.59,10.35,10.85],
   [4.59,4.755,16.94,17.06],[5.655,5.82,16.94,17.06]],   /* sciana 12 cm miedzy korytarzem a sypialnia (3) z drzwiami 90x210 w otworze x 4,755-5,655 (symetrycznie w scianie wnekowej) (rzut: drzwi z zawiasem przy ościeżu 12 cm) */
  sub=(A,Bs)=>{let out=[A];Bs.forEach(B=>{const n=[];out.forEach(a=>{if(B[1]<=a[0]||B[0]>=a[1]||B[3]<=a[2]||B[2]>=a[3]){n.push(a);return}
    if(B[0]>a[0])n.push([a[0],B[0],a[2],a[3]]);if(B[1]<a[1])n.push([B[1],a[1],a[2],a[3]]);const m0=Math.max(a[0],B[0]),m1=Math.min(a[1],B[1]);if(B[2]>a[2])n.push([m0,m1,a[2],B[2]]);if(B[3]<a[3])n.push([m0,m1,B[3],a[3]])});out=n});return out},
@@ -1196,11 +1198,11 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
  /* sciany zewnetrzne: pas 30 cm od strony wnetrza (pod posadzka i wzdluz calego obrysu, takze w narozach) schodzi do spodu posadzki (-0,50) - jest czescia bryly domu (WB), wiec garaz i kotlownia maja sciany az do podlogi bez szczelin; podciecie elewacji zostaje tylko na zewnatrz */
  {const HPR=[[0,7.25,0,8.8],[1,9.8,8.8,21.35],[7.25,14.9,2.5,11.3]];
   INN.forEach(r=>{const e=[r[0]-.3,r[1]+.3,r[2]-.3,r[3]+.3];HPR.forEach(h=>{const q=isc(e,h);if(q)sub(q,INN.concat([[1.16,6.16,0,.45]])).forEach(z=>WB.push(bx(z,ZB,-.1)))})})}
- const NADPR=[[1.99,2.89,6.35,6.59],[6.92,7.04,2.95,3.85],[4.35,4.59,9.03,9.93],[4.35,4.59,11.76,12.66],[4.35,4.59,13.68,14.58],[4.35,4.59,17.93,18.83],[4.35,4.59,19.40,20.30],[5.82,5.94,14.53,15.43],[6.87,6.99,9.54,10.34],[7.60,9.10,6.35,6.59],[4.755,5.655,16.94,17.06]];
+ const NADPR=[[1.99,2.89,6.35,6.59],[6.92,7.04,2.95,3.85],[4.35,4.59,9.03,9.93],[4.35,4.59,11.76,12.66],[4.35,4.59,13.68,14.58],[4.35,4.59,17.93,18.83],[4.35,4.59,19.40,20.30],[5.82,5.94,14.53,15.43],[6.87,6.99,9.54,10.34],[7.595,9.105,6.35,6.59],[4.755,5.655,16.94,17.06]];
  INN.forEach(r=>{sub(r,LX.concat(STEP,IW)).forEach(q=>FB.push(bx(q,ZB,0)));STEP.forEach(l=>{const q=isc(r,l);if(q)FB.push(bx(q,ZB,-.125))});LX.forEach(l=>{const q=isc(r,l);if(q)sub(q,IW).forEach(p=>FB.push(bx(p,ZB,ZG)))});   /* posadzka garazu/kotlowni tez nie wchodzi pod sciany dzialowe (krawedz styku sciana-podloga) */sub(r,IW.concat(NADPR)).forEach(q=>C1.push(bx(q,ZC,ZS)));C2.push(bx(r,ZS,ZU))});   /* posadzka i spod stropu NIE przechodza pod scianami dzialowymi (sciana wypelnia ten obszar) - dzieki temu na styku sciana-podloga i sciana-sufit sa krawedzie (linie w trybie liniowym) */
  FB.push([1.16,6.16,ZB,ZG,-.45,-.24]);
  /* nadproza nad drzwiami wewnetrznymi (wg rzutu: otwory w murze 90x210, 80x210, 150x210 cm; wysokosc od podlogi) - lita czesc sciany od gory otworu do stropu, w jednej bryle ze scianami dzialowymi */
- (window.NADP=[[1.99,2.89,6.35,6.59,1.85],[6.92,7.04,2.95,3.85,2.10],[4.35,4.59,9.03,9.93,2.10],[4.35,4.59,11.76,12.66,2.10],[4.35,4.59,13.68,14.58,2.10],[4.35,4.59,17.93,18.83,2.10],[4.35,4.59,19.40,20.30,2.10],[5.82,5.94,14.53,15.43,2.10],[6.87,6.99,9.54,10.34,2.10],[7.60,9.10,6.35,6.59,2.10],[4.755,5.655,16.94,17.06,2.10]]).forEach(d=>PW.push(bx(d.slice(0,4),d[4],ZS)));
+ (window.NADP=[[1.99,2.89,6.35,6.59,1.85],[6.92,7.04,2.95,3.85,2.10],[4.35,4.59,9.03,9.93,2.10],[4.35,4.59,11.76,12.66,2.10],[4.35,4.59,13.68,14.58,2.10],[4.35,4.59,17.93,18.83,2.10],[4.35,4.59,19.40,20.30,2.10],[5.82,5.94,14.53,15.43,2.10],[6.87,6.99,9.54,10.34,2.10],[7.595,9.105,6.35,6.59,2.055],[4.755,5.655,16.94,17.06,2.10]]).forEach(d=>PW.push(bx(d.slice(0,4),d[4],ZS)));
  window.WINU=U;wbox(9.35,9.59,-.305,ZS,-10.85,-10.35);   /* slupek 24x50 cm przy scianie salonu (rzut) jest czescia JEDNEJ bryly scian: lico x=9.35 laczy sie bez szwu ze sciana (brak sztucznej krawedzi) */
  wallSolid(WB);
  /* wnetrza: lica scian zewnetrznych od strony pomieszczen (i wneki okienne od srodka) na bialo - kolor per wierzcholek; elewacja zostaje w kolorze tynku */
@@ -1687,7 +1689,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   ['bd6',{x:4.35,y:18.38,fx:-1,fy:0,hs:1,T:.24}],      /* lazienka (8): otwieranie DO lazienki, zawias przy y 18,83 (strona sciany lazienka-garderoba) */
   ['bd7',{x:4.35,y:19.85,fx:-1,fy:0,hs:-1,T:.24,nf:1,ang:1.50}],     /* garderoba (7): otwieranie DO garderoby, zawias przy y 19,42 (strona sciany lazienka-garderoba); opaska od strony garderoby pominieta po stronie zawiasu (sciana prostopadla w narozniku), skrzydlo otwiera sie do 86 st. (klamka przy 90 st. weszlaby w sciane lazienka-garderoba) */
   ['bd8',{x:5.94,y:14.98,fx:1,fy:0,hs:1,T:.12}]];     /* pokoj (5): otwieranie DO pokoju, zawias przy y 14,53 (wg rzutu) */
- const ids=['bd'].concat(D.map(d=>d[0])).concat(['bd9']),all=document.getElementById('bda');
+ const ids=['bd'].concat(D.map(d=>d[0])).concat(['bd9','bdw']),all=document.getElementById('bda');
  D.forEach(d=>mkDoor(d[1]));
  /* DRZWI STALOWE PRZECIWPOZAROWE: Wisniowski DSp EI30 BASIC (kat. k81), jednoskrzydlowe, plaszczowe (blacha ocynkowana 0,5 mm, lakier proszkowy jasnoszary jak na zdjeciach), skrzydlo 45 mm z wypelnieniem welna mineralna, ościeżnica narozna (stal 1,2 mm) z odsadzka 7 mm do muru i luzem 5,5 mm na wysokosci; otwor 90 x 210 cm (od posadzki garazu -0,25 do nadproza 1,85): skrzydlo 874 mm (swiatlo przejscia 820 mm), bezprogowe; 2 zawiasy (dolny ze sprezyna naciagowa); klamka standard z czarnego polipropylenu z rdzeniem stalowym na owalnym szyldzie z wkladka patentowa (z obu stron); skrzydlo otwierane w strone kotlowni, zawiasy po stronie x = 2,89 wg rzutu.
     Uklad lokalny jak w mkDoor: u wzdluz otworu, v od lica sciany po stronie otwierania (kotlownia) w glab sciany, z od posadzki (przy fg.y = Y0). Os zawiasow w naroznku od strony lica skrzydla (u = -0,429, v = -0,009), dzieki czemu skrzydlo nie zahacza o ościeżnice. */
@@ -1753,6 +1755,42 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   {const h=pt(UH,VH),e=[h[0]+fP[0]*.88,h[1]+fP[1]*.88],d=[uP[0]*.03,uP[1]*.03];DOOR.lr=bb([[h[0]-d[0],h[1]-d[1]],[h[0]+d[0],h[1]+d[1]],[e[0]+d[0],e[1]+d[1]],[e[0]-d[0],e[1]-d[1]]])}
   BDS.push(DOOR);return DOOR};
  window.BDS9=mkSteel({x:2.44,y:6.35,fx:0,fy:-1,hs:1,T:.24,y0:-.25,closer:1});   /* garaz <- kotlownia (EI30), otwieranie w garaz, zawiasy od x 1,99 (strona luksfery) */
+
+ /* DRZWI SZKLANE DWUSKRZYDLOWE: Baranski OPTIMO GLASS 03 (kat. str. 59), szyba hartowana 8 mm bezbarwna z czarna aplikacja (jednostronnie), wersja 2-dzielna "140" (Ss-A 720 + Ss-P 730 mm, Hs 2017), oscieznica regulowana GLASS czarny mat (str. 80-81): Sp 1436, Sz 1480, Hp 2016, Hz 2038, opaski 70 mm (Sc 1620, Hc 2108) w otworze So 1510 x Ho 2055 mm. Skrzydla zawieszone na zawiasach DORMA (czarne), otwieranie w strone salonu; skrzydlo aktywne (zamek RONDO/ARCOS) po stronie +x, bierne po -x. Uklad lokalny: u wzdluz otworu (swiatlo 0), v od lica sciany od strony salonu w glab sciany, z w gore. */
+ {const CX=8.35,CY=6.59,T=.24,SX=.731,VH=.006,ANG=1.745,ZB=.007,ZT=2.024,Wa=.720,Wp=.728;
+  const DOOR={p:0,t:0,g:null,glass2:1,apply(){const e=this.p*this.p*(3-2*this.p);this.gs.forEach(q=>{q.g.rotation.y=q.sg*ANG*e})}};
+  const bk=M(0x141517,{roughness:.8,metalness:.05}),hw=M(0x17181a,{roughness:.55,metalness:.3}),pn=M(0x0b0b0c,{roughness:.85}),gl=new THREE.MeshStandardMaterial({color:0xc6dde4,roughness:.04,metalness:.15,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});
+  const fg=new THREE.Group();fg.position.set(CX,0,-CY);fg.rotation.y=Math.PI;scene.add(fg);
+  const bx=(par,u0,u1,z0,z1,v0,v1,m,st,cs=true)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(u1-u0),z1-z0,v1-v0),m);me.position.set((u0+u1)/2,(z0+z1)/2,-((v0+v1)/2));me.castShadow=cs;me.receiveShadow=true;par.add(me);if(st)statics.push(me);return me};
+  /* oscieznica: slupki i nadproze 22 mm (swiatlo 1436 x 2016), przylga od strony salonu (skrzydlo w rowku), opaski 70 x 10 mm z obu stron (Typ B 90 st.) */
+  [-1,1].forEach(sg=>{bx(fg,sg*.718,sg*.740,0,2.038,.010,T,bk,1);
+   bx(fg,sg*.740,sg*.810,0,2.108,-.010,0,bk,1);bx(fg,sg*.740,sg*.810,0,2.108,T,T+.010,bk,1)});
+  bx(fg,-.718,.718,2.016,2.038,.010,T,bk,1);bx(fg,-.740,.740,2.038,2.108,-.010,0,bk,1);bx(fg,-.740,.740,2.038,2.108,T,T+.010,bk,1);
+  DOOR.gs=[];
+  /* skrzydlo: grupa obracana wokol osi zawiasow (u = sg*0,731; v = 0,006); d = odleglosc od osi w strone srodka otworu */
+  const leaf=(sg,W,active)=>{const g=new THREE.Group();g.position.set(sg*SX,0,-VH);fg.add(g);DOOR.gs.push({g,sg});
+   const L=(d0,d1,z0,z1,v0,v1,m,cs)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(d1-d0,z1-z0,v1-v0),m);me.position.set(-sg*(d0+d1)/2,(z0+z1)/2,-((v0+v1)/2-VH));me.castShadow=cs!==false;g.add(me);return me};
+   const cyl=(r,len,ax,d,z,v,m)=>{const me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,18),m);me.position.set(-sg*d,z,-(v-VH));if(ax==='v')me.rotation.x=Math.PI/2;if(ax==='d')me.rotation.z=Math.PI/2;me.castShadow=true;g.add(me);return me};
+   const d0=.006,d1=.006+W,pw=.026;
+   L(d0,d1,ZB,ZT,.002,.010,gl,false);   /* szyba 8 mm */
+   /* aplikacja GLASS 03: dwa slupki pionowe (164 mm od krawedzi zamka, 175 mm od krawedzi zawiasow) + dwie poziome 164 mm od gory i dołu */
+   [d0+.175,d1-.164].forEach(c=>L(c-pw/2,c+pw/2,ZB,ZT,.0015,.002,pn,false));
+   [ZB+.164,ZT-.164].forEach(z=>L(d0,d1,z-pw/2,z+pw/2,.0015,.002,pn,false));
+   /* zawiasy DORMA: lufa przy ościeżnicy + dwie plytki zaciskowe po obu stronach szyby */
+   [1.795,.301].forEach(z=>{L(0,.095,z-.0225,z+.0225,-.006,.002,hw);L(0,.095,z-.0225,z+.0225,.010,.018,hw);cyl(.008,.095,'y',0,z,VH,hw)});
+   if(active){/* zamek oszczednosciowy z klamka (RONDO): plytki zaciskowe 205 x 70 mm, szyjka i dzwignia z obu stron */
+    L(d1-.205,d1+.004,1.03,1.10,-.007,.002,hw);L(d1-.205,d1+.004,1.03,1.10,.010,.019,hw);
+    [-1,1].forEach(s=>{const vo=s<0?-.007:.019,vt=s<0?-.040:.052;cyl(.007,Math.abs(vt-vo),'v',d1-.045,1.065,(vo+vt)/2,hw);cyl(.008,.14,'d',d1-.045-.065,1.065,vt,hw)})}
+   else{/* ryglowany przeciwzamek na krawedzi skrzydla biernego */
+    L(d1-.07,d1+.004,1.03,1.10,-.007,.002,hw);L(d1-.07,d1+.004,1.03,1.10,.010,.019,hw)}
+   return g};
+  leaf(1,Wp,false);leaf(-1,Wa,true);
+  DOOR.g=DOOR.gs[0].g;DOOR.apply();
+  /* obrysy w planie (x, y) do kolizji: otwor (zamkniete drzwi) i dwa skrzydla otwarte */
+  DOOR.nr=[CX-.755,CY-T,CX+.755,CY];
+  const hy=CY-VH,seg=(hx,dx,W)=>{const tx=hx+dx*W*Math.cos(ANG),ty=hy+W*Math.sin(ANG);return[Math.min(hx,tx)-.03,Math.min(hy,ty)-.03,Math.max(hx,tx)+.03,Math.max(hy,ty)+.03]};
+  DOOR.lr=seg(CX-SX,1,Wp);DOOR.lr2=seg(CX+SX,-1,Wa);
+  BDS.push(DOOR);window.BDW=DOOR}
  const sync=()=>{const n=BDS.filter(b=>b.t).length;all.classList.toggle('on',n===BDS.length)};
  BDS.forEach((b,i)=>{const e=document.getElementById(ids[i]);e.onclick=()=>{b.t=b.t?0:1;e.classList.toggle('on',!!b.t);sync()}});
  all.onclick=()=>{const v=BDS.every(b=>b.t)?0:1;BDS.forEach((b,i)=>{b.t=v;document.getElementById(ids[i]).classList.toggle('on',!!v)});sync()}}
@@ -3364,7 +3402,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
  blocked=(x,y)=>{const q=WT(x,y);for(const L of [[15.7,-1.47],[6.83,-4.9],[10.82,-2.90]])if(Math.hypot(x-L[0],y-L[1])<.3+PR)return true;   /* lampy-kule fi 60 cm (l11, l12, l13) */for(const G of (window.GARB||[]))if(Math.hypot(x-G[0],y-G[1])<G[2]+PR*.5)return true;for(const T of [[11.75,-5.6,.5],[17.25,-.75,.4]])if(Math.hypot(x-T[0],y-T[1])<T[2])return true;   /* rosliny ogrodu, magnolia, akacja */if(y>-8.2&&y<-6.5&&!gap(x,y))for(const r of FW)if(drect(x,y,r)<PR)return true;if(q[0]>-.5&&q[0]<7.3&&q[1]>-.6&&q[1]<1.2&&!gap(x,y))for(const r of SK)if(drect(q[0],q[1],r)<PR)return true;if(q[0]>1&&q[0]<5.7&&q[1]>-.5&&q[1]<2.5)for(const r of wiWalls())if(drect(q[0],q[1],r)<PR)return true;
   if(!gap(x,y)){if(dpoly(x,y,PLY)<PR+.05)return true;if(!pip(x,y,PLY)&&!outOk(x,y))return true}
   if(window.HOUSE&&HOUSE.blocked(x,y,PR))return true;for(const P of (window.FOOT||[]))if(!P.wiata&&!P.dom&&(pip(x,y,P)||dpoly(x,y,P)<PR))return true;
-  for(const r of RECT)if(drect(x,y,r)<PR)return true;for(const c of CIR)if(Math.hypot(x-c[0],y-c[1])<c[2]+PR)return true;if(CAR&&drect(x,y,CAR)<PR)return true;if(window.WDS)for(const S of WDS)if(S.tb>.04&&drect(x,y,S.lr)<PR)return true;if(window.BDS)for(const D of BDS)if(D.p<.97){if(drect(x,y,D.nr)<PR)return true}else if(drect(x,y,D.lr)<PR)return true;   /* drzwi wewnetrzne: zamkniete / w ruchu blokuja otwor, otwarte - tylko skrzydlo przy scianie */return false},
+  for(const r of RECT)if(drect(x,y,r)<PR)return true;for(const c of CIR)if(Math.hypot(x-c[0],y-c[1])<c[2]+PR)return true;if(CAR&&drect(x,y,CAR)<PR)return true;if(window.WDS)for(const S of WDS)if(S.tb>.04&&drect(x,y,S.lr)<PR)return true;if(window.BDS)for(const D of BDS)if(D.p<.97){if(drect(x,y,D.nr)<PR)return true}else if(drect(x,y,D.lr)<PR||(D.lr2&&drect(x,y,D.lr2)<PR))return true;   /* drzwi wewnetrzne: zamkniete / w ruchu blokuja otwor, otwarte - tylko skrzydlo przy scianie */return false},
  gh=(x,y)=>{if(window.HOUSE){const f=HOUSE.floorAt(x,y);if(f!==null)return f}if(!pip(x,y,PLY)){const w=WT(x,y);if(w[0]>1.3&&w[0]<5.4&&w[1]>-.1&&w[1]<2.1)return -.30;return window.RDW&&pip(x,y,RDW)?-.38:-.34}if(pip(x,y,DECK))return 0;for(const r of STEPS)if(inr(x,y,r))return -.166;
   if(x>=7.25&&x<=10.05){if(y>=-.4&&y<=2.5)return 0;if(y>=-.8&&y<-.4)return -.15}
   if(x>=.87&&x<=6.45&&y>=-5&&y<=0)return -.30+.05*(y+5)/5;return -.30},
