@@ -1384,14 +1384,28 @@ const PF=[[0,-.035],[0,.032],[.003,.035],[.038,.035],[.041,.032],[.041,-.015],[.
  PS=[[0,-.0175],[0,-.003],[.003,0],[.0715,0],[.080,-.024],[.059,-.024],[.059,-.055],[.080,-.055],[.080,-.064],[.077,-.0675],[.020,-.0675],[.020,-.0175]],
  PB=[[0,.029],[0,.035],[.003,.037],[.011,.037],[.016,.029]];
 /* wspolne bryly klamki okiennej/HS (typ Tokyo): szyld owalny 36 x 120 mm (sfazowany), piasta Ø22 x 34 mm, dzwignia - wyoblony loft z osia wygieta lukiem; os klamki = z (na zewnatrz skrzydla), dzwignia w dol (-y) */
-const hRos=(()=>{const w=.018,h=.060,sh=new THREE.Shape();sh.moveTo(-w,-h+w);sh.absarc(0,-h+w,w,Math.PI,2*Math.PI,false);sh.lineTo(w,h-w);sh.absarc(0,h-w,w,0,Math.PI,false);sh.lineTo(-w,-h+w);return new THREE.ExtrudeGeometry(sh,{depth:.0045,bevelEnabled:true,bevelThickness:.0015,bevelSize:.0015,bevelSegments:2})})(),
- hHub=new THREE.CylinderGeometry(.011,.011,.034,24),
- hLev=(()=>{const N=26,MM=28,rings=[];for(let i=0;i<=N;i++){const t=i/N;rings.push([.033+.013*Math.sin(Math.PI*t*.95),-.132*t,.0105-.0030*t,.0105-.0050*t,1])}
-  for(let k=1;k<=5;k++){const a=k/5*Math.PI/2,L=rings[N];rings.push([L[0],L[1]-.0065*Math.sin(a),L[2],L[3],Math.cos(a)])}
-  const pos=[],idx=[];rings.forEach((r,i)=>{const p0=rings[Math.max(i-1,0)],p1=rings[Math.min(i+1,rings.length-1)];let ty=p1[1]-p0[1],tz=p1[0]-p0[0];const tl=Math.hypot(ty,tz)||1;ty/=tl;tz/=tl;const ny=-tz,nz=ty;
-   for(let j=0;j<MM;j++){const f=j/MM*2*Math.PI,cx=Math.cos(f)*r[2]*r[4],cn=Math.sin(f)*r[3]*r[4];pos.push(cx,r[1]+ny*cn,r[0]+nz*cn)}});
-  for(let i=0;i<rings.length-1;i++)for(let j=0;j<MM;j++){const a0=i*MM+j,a1=i*MM+(j+1)%MM,b0=(i+1)*MM+j,b1=(i+1)*MM+(j+1)%MM;idx.push(a0,b0,a1,a1,b0,b1)}
+/* KLAMKA OKIENNA wg rysunku technicznego (wymiary w mm; os klamki = z, dzwignia w dol -y): szyld owalny 68 x 29 x 11,2 (podstawa 7,6 + wyzszy panel 3,6, sfazowane krawedzie), szyjka O 19,8 w szyldzie, piasta O 24,4 (od 1,5 mm nad szyldem) plynnie przechodzaca w dzwignie lukowa 113 mm od osi (przekroj ok. 20 x 10, wygiecie na zewnatrz do 50,6 mm od lica szyldu); wrzeciono 7 mm, rozstaw srub 43 mm. Dzwignia = jedna bryla: przekroje (superelipsy) wzdluz lamanej, obrys boczny odwzorowany z rysunku (krzywa zewn. i wewn.), zaokraglony koniec, gladkie normalne.
+   wiersz: [x, t, nx, nt, polowa grubosci po stronie zewn., po stronie wewn., polowa szerokosci, wykladnik superelipsy] */
+const hRows=[[1.5,0,0,-1,12.2,12.2,12.2,2],[3.68,0.28,0.12,-0.99,11.94,11.99,12.2,2],[5.87,0.55,0.12,-0.99,11.9,11.95,12.2,2],[8.05,0.8,0.11,-0.99,11.86,11.92,12.2,2],[10.24,1.04,0.11,-0.99,11.78,11.83,12.2,2],[12.43,1.27,0.11,-0.99,11.68,11.74,12.2,2],[14.62,1.5,0.11,-0.99,11.59,11.64,12.2,2],[16.81,1.72,0.11,-0.99,11.5,11.53,12.2,2],[18.99,1.96,0.12,-0.99,11.43,11.44,12.2,2],[21.18,2.22,0.15,-0.99,11.4,11.37,12.2,2],[23.36,2.53,0.23,-0.97,11.39,11.37,12.2,2],[25.52,2.93,0.35,-0.94,10.9,11.49,12.18,2.01],[27.6,3.65,0.49,-0.87,10.26,11.52,12.13,2.04],[29.35,4.96,0.62,-0.78,9.53,11.23,12.04,2.09],[30.73,6.67,0.72,-0.69,8.7,10.71,11.93,2.15],[32.04,8.44,0.79,-0.62,7.77,9.99,11.79,2.22],[33.35,10.2,0.82,-0.57,7.24,9.03,11.64,2.31],[34.61,12.01,0.84,-0.55,6.78,8.04,11.47,2.4],[35.8,13.86,0.86,-0.51,6.32,7.24,11.3,2.49],[36.89,15.77,0.88,-0.47,5.93,6.57,11.12,2.59],[37.87,17.74,0.9,-0.43,5.62,6.02,10.94,2.69],[38.75,19.76,0.92,-0.39,5.38,5.58,10.76,2.79],[39.56,21.81,0.94,-0.35,5.21,5.26,10.59,2.88],[40.29,23.88,0.95,-0.31,5.12,5.08,10.43,2.96],[40.94,25.98,0.96,-0.28,5.06,5,10.3,3.04],[41.5,28.11,0.97,-0.26,5.03,4.99,10.18,3.1],[42.01,30.25,0.97,-0.24,5.04,5,10.09,3.15],[42.51,32.39,0.98,-0.22,5.06,5.02,10.03,3.19],[42.98,34.54,0.98,-0.2,5.07,5.04,10,3.2],[43.42,36.7,0.98,-0.19,5.09,5.05,10,3.2],[43.82,38.87,0.98,-0.17,5.1,5.05,10,3.2],[44.17,41.04,0.99,-0.16,5.1,5.05,10,3.2],[44.51,43.21,0.99,-0.14,5.1,5.06,10,3.2],[44.82,45.39,0.99,-0.13,5.12,5.07,10,3.2],[45.08,47.58,0.99,-0.11,5.14,5.08,10,3.2],[45.29,49.77,1,-0.09,5.12,5.07,10,3.2],[45.46,51.96,1,-0.07,5.08,5.03,10,3.2],[45.58,54.16,1,-0.05,5.03,5,10,3.2],[45.68,56.36,1,-0.04,5.01,4.97,10,3.2],[45.74,58.56,1,-0.02,4.98,4.94,10,3.2],[45.76,60.76,1,-0.01,4.96,4.93,10,3.2],[45.76,62.96,1,0.01,4.95,4.93,10,3.2],[45.73,65.16,1,0.02,4.97,4.94,10,3.2],[45.68,67.36,1,0.03,4.98,4.94,10,3.2],[45.61,69.56,1,0.05,4.99,4.94,10,3.2],[45.51,71.76,1,0.07,5.02,4.96,10,3.2],[45.34,73.95,1,0.09,5.03,4.97,10,3.2],[45.12,76.14,0.99,0.11,5.03,4.99,10,3.2],[44.85,78.32,0.99,0.12,5.03,4.99,10,3.2],[44.56,80.5,0.99,0.14,5.04,5,10,3.2],[44.25,82.68,0.99,0.15,5.06,5.01,10,3.2],[43.91,84.86,0.99,0.17,5.09,5.03,10,3.2],[43.52,87.02,0.98,0.19,5.08,5.05,10,3.2],[43.07,89.18,0.98,0.2,5.07,5.04,10,3.2],[42.6,91.33,0.98,0.21,5.07,5.04,10,3.2],[42.12,93.47,0.97,0.23,5.07,5.03,10,3.2],[41.63,95.62,0.97,0.24,5.05,5.01,10,3.2],[41.09,97.75,0.97,0.26,5.06,5.01,10,3.2],[40.49,99.87,0.96,0.27,5.06,5.03,10,3.2],[39.83,101.97,0.96,0.28,5.01,5.06,10,3.2],[39.22,104.08,0.96,0.29,4.94,5.08,10,3.2],[38.61,106.2,0.96,0.29,4.91,5.1,10,3.2],[37.97,108.3,0.96,0.29,4.86,5.12,10,3.2],[37,110.85,0.87,0.49,4.37,4.37,10,3.2]],hOU=[-0.492,0.87];
+const hLevG=(()=>{const MM=44,K=.001,rw=hRows.map(r=>r.slice()),E=hRows[hRows.length-1],rf=2.2,ST=5;
+  for(let j=1;j<=ST;j++){const f=j/ST*Math.PI/2,sh=rf*Math.sin(f),dk=rf*(1-Math.cos(f));rw.push([E[0]+hOU[0]*sh,E[1]+hOU[1]*sh,E[2],E[3],E[4]-dk,E[5]-dk,E[6]-dk,E[7]])}
+  const pos=[],idx=[],pt=(r,j)=>{const f=j/MM*2*Math.PI,ca=Math.cos(f),sa=Math.sin(f),p=2/r[7],u=Math.sign(ca)*Math.pow(Math.abs(ca),p),v=Math.sign(sa)*Math.pow(Math.abs(sa),p),ip=u*(u>=0?r[4]:r[5]);return[v*r[6]*K,-(r[1]+r[3]*ip)*K,(r[0]+r[2]*ip)*K]};
+  rw.forEach(r=>{for(let j=0;j<MM;j++)pos.push(...pt(r,j))});
+  for(let i=0;i<rw.length-1;i++)for(let j=0;j<MM;j++){const a0=i*MM+j,a1=i*MM+(j+1)%MM,b0=(i+1)*MM+j,b1=(i+1)*MM+(j+1)%MM;idx.push(a0,a1,b0,a1,b1,b0)}
+  /* dna (osobne wierzcholki = plaskie normalne): przy piascie i na koncu dzwigni */
+  const cap=(ri,fl)=>{const r=rw[ri],b=pos.length/3;for(let j=0;j<MM;j++)pos.push(...pt(r,j));pos.push(0,-r[1]*K,r[0]*K);for(let j=0;j<MM;j++){const a=b+j,c=b+(j+1)%MM;fl?idx.push(a,c,b+MM):idx.push(c,a,b+MM)}};
+  cap(0,false);cap(rw.length-1,true);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g})();
+const hStad=(w,l,bt,bs,dep)=>{const W=(w-2*bs)/2,L=(l-2*bs)/2,sh=new THREE.Shape();sh.moveTo(-W,-L+W);sh.absarc(0,-L+W,W,Math.PI,2*Math.PI,false);sh.lineTo(W,L-W);sh.absarc(0,L-W,W,0,Math.PI,false);sh.lineTo(-W,-L+W);const g=new THREE.ExtrudeGeometry(sh,{depth:dep-2*bt,bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:3,curveSegments:20});g.translate(0,0,bt);return g},
+ hBase=hStad(.029,.068,.0007,.0007,.0076),hTop=(()=>{const g=hStad(.0274,.0664,.001,.0009,.0036);g.translate(0,0,.0076);return g})(),
+ hNeck=(()=>{const g=new THREE.CylinderGeometry(.0099,.0099,.0075,28);g.rotateX(Math.PI/2);g.translate(0,0,-.0022);return g})(),
+ hSpin=new THREE.BoxGeometry(.007,.007,.036),hScr=new THREE.CylinderGeometry(.0025,.0025,.030,12);
+/* skladniki klamki: st = czesc stala (szyld + sruby), rot = czesc obrotowa (szyjka, piasta + dzwignia, wrzeciono); poczatek rot na licu szyldu (z = 11,2 mm) */
+const mkHandle=(mat)=>{const st=new THREE.Group(),rot=new THREE.Group();
+  [hBase,hTop].forEach(g=>{const m=new THREE.Mesh(g,mat);m.castShadow=true;st.add(m)});
+  [-.0215,.0215].forEach(y=>{const s=new THREE.Mesh(hScr,mat);s.rotation.x=Math.PI/2;s.position.set(0,y,-.015);st.add(s)});
+  rot.add(new THREE.Mesh(hNeck,mat));const lv=new THREE.Mesh(hLevG,mat);lv.castShadow=true;lv.userData.tag='wh';rot.add(lv);
+  const sp=new THREE.Mesh(hSpin,mat);sp.position.set(0,0,-.0112-.018);rot.add(sp);rot.position.z=.0112;return{st,rot}};
 const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,eF=.030,eS=.020,mw=.08,ov=.028,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.053,PH=o.pa||Math.PI/2,TH=10*Math.PI/180,
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
@@ -1409,11 +1423,9 @@ const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,eF=.030,eS=.020,mw=.08,ov=.028
    bxm(wg,.004,L,.03,xh-hs*.005,yb+ym,.010,hwM);
    bxm(gO,.004,L,.03,-hs*.018,ym,.010-VP,hwM)});
   /* zawiasy ukryte (okucia obwodowe w przylgach) - na ramach nie ma widocznych zawiasow */
-  const hx=ef*(Ws/2-.036),hy=Hs*.45,hg=new THREE.Group();hg.position.set(hx,hy,.006);gT.add(hg);
+  const hx=ef*(Ws/2-.036),hy=Hs*.45,hg=new THREE.Group();hg.position.set(hx,hy,.0112);gT.add(hg);
   /* klamka okienna jak ze zdjecia (typ Tokyo): owalny szyld, cylindryczna piasta, dzwignia wygieta lukiem, satyna (matowe srebro) */
-  {const ro=new THREE.Mesh(hRos,hwM);ro.position.set(hx,hy-.03,0);ro.castShadow=true;gT.add(ro);
-   const hub=new THREE.Mesh(hHub,hwM);hub.rotation.x=Math.PI/2;hub.position.z=.017;hub.castShadow=true;hg.add(hub);
-   const lv=new THREE.Mesh(hLev,hwM);lv.castShadow=true;lv.userData.tag='wh';hg.add(lv)}
+  {const H=mkHandle(hwM);H.st.position.set(hx,hy,0);gT.add(H.st);while(H.rot.children.length)hg.add(H.rot.children[0])}
   const nm=n==1?'Skrzydło':(xs<0?'Skrzydło lewe':'Skrzydło prawe');
   const S={nm,mode:0,ta:0,tb:0,apply(){const eb=this.tb*this.tb*(3-2*this.tb),ea=this.ta*this.ta*(3-2*this.ta);gO.rotation.y=hs*PH*eb;gT.rotation.x=TH*ea;hg.rotation.z=hs*(PH*eb+Math.PI*ea)},
    step(dt){const k=.9*dt,mv=(v,t)=>{const d=t-v;return Math.abs(d)<=k?t:v+Math.sign(d)*k};let ta=this.ta,tb=this.tb;
@@ -1500,7 +1512,7 @@ U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.
   sash(grp,xi0,xm+.03,TO,.055,1);   /* czesc stala: ramka skrzydla, szyba zespolona; profil srodkowy przy skrzydle */
   sash(sl,xm-.03,xi1,TI,.055,0);   /* skrzydlo przesuwne (po stronie wnetrza) */
   {const fz=TI-.025,hx=xm-.03+.0275,hy=z+1.05,hh=new THREE.Group();hh.position.set(hx,hy,Z(fz));hh.rotation.y=o.s==1?0:Math.PI;hh.scale.set(1.1,1.1,1.1);sl.add(hh);   /* klamka HS na slupku skrzydla od wnetrza (czarna, ta sama bryla co okienna): szyld przylega do lica skrzydla */
-   const ro=new THREE.Mesh(hRos,bkM);ro.position.y=-.03;hh.add(ro);const hub=new THREE.Mesh(hHub,bkM);hub.rotation.x=Math.PI/2;hub.position.z=.017;hh.add(hub);hh.add(new THREE.Mesh(hLev,bkM));
+   {const H=mkHandle(bkM);hh.add(H.st,H.rot)}
    hb(sl,xi1-.03,(yb+yt)/2,.03,.5,.012,fz-.006,alM)}   /* zaczep przy ramie, na licu skrzydla */
   const S=(xm-.03)-xi0-.02;scene.add(grp,sl);
   window.HS={p:0,t:0,S,sl,apply(){const e=this.p*this.p*(3-2*this.p);this.sl.position.x=-this.S*e}};HS.apply();
