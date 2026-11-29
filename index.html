@@ -2921,7 +2921,7 @@ hoseHook(0,.66,-1.05,-Math.PI/2);hoseHook(1,.66,-20.3,-Math.PI/2);
  on(8*Math.PI/180,c=>{const y=.94,mk=(r,h,m,x)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40),m);q.rotation.z=Math.PI/2;q.position.set(x,y,0);q.castShadow=true;c.add(q)};
   mk(.031,.014,stM,R+.007);mk(.0265,.002,M(0xf2f2ef,{roughness:.5}),R+.0145);
   const nd=new THREE.Mesh(new THREE.BoxGeometry(.001,.02,.0016),M(0xc1272d,{roughness:.5}));nd.position.set(R+.0158,y+.006,-.003);nd.rotation.x=.5;c.add(nd)});
- g.rotation.y=Math.PI/2;g.position.set(.84,-.25,-7.01);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.TANK_CWU=g}   /* front (termometr, logo, pokrywa otworu rewizyjnego) do wnetrza pomieszczenia (+y), przylacza h1-h7 od strony sciany garazu */
+ g.rotation.y=0;g.position.set(.84,-.25,-7.01);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.TANK_CWU=g}   /* front (termometr, logo, pokrywa otworu rewizyjnego) w strone +x (do drzwi i bufora), przylacza h1-h7 od strony sciany zewnetrznej (x 0,45) */
 // BUFOR GALMET SG(B) 60 (kat. 70-067000), wiszacy, pionowy: D 460 mm, L 680 mm; w miejscu PCI z rzutu (pom. techniczne 13, przy scianie garazu, x 1,35-1,86 / y 6,59-6,93). Przylacza wg rysunku: 4 x Gw 6/4" po bokach (h1 = h2 = 175 mm, h3 = h4 = 505 mm, po lewej i prawej), od dolu Gw 6/4" na komplet GE (os) i Gw 1/2" pod oslone czujnika (140 mm od osi, 45 st.), na gorze odpowietrzenie Gw 1/2". Plyta montazowa szer. 375 mm na scianie
 {const g=new THREE.Group(),R=.23,L=.68,wh=M(0xf1f2f0,{roughness:.3,metalness:.04}),bc=M(0xe3e5e3,{roughness:.4}),bk=M(0x17181a,{roughness:.6}),st=M(0xa8aeb4,{roughness:.35,metalness:.85}),
   cy=(r0,r1,h,m,x,y,z,seg=64)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,seg),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q};
@@ -3830,7 +3830,7 @@ const D=[
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Ściana północna, róg z tarasem.',[9.86,1.4,-21.27],[.14,1.45,.14],[0,-1],{m:2.7}],
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Front (podcień), przy ścianie wiaty.',[14.5,1.4,-2.44],[.14,1.45,.14],[0,1],{m:2.7}],
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Ściana wschodnia, przy tarasie wejścia.',[14.96,1.4,-7.7],[.14,1.45,.14],[1,0],{m:2.7}],
-['hf','Zasobnik c.w.u. Galmet Tower Grand 200 (26-208107)','Pom. techniczne (13), pozycja CWU z rzutu: Ø670 × 1140 mm, wężownica do pomp ciepła; front z termometrem i otworem rewizyjnym do wnętrza pomieszczenia, przyłącza h1–h7 od strony ściany garażu.',[.84,.32,-7.01],[.67,1.14,.67],0],
+['hf','Zasobnik c.w.u. Galmet Tower Grand 200 (26-208107)','Pom. techniczne (13), pozycja CWU z rzutu: Ø670 × 1140 mm, wężownica do pomp ciepła; front z termometrem i otworem rewizyjnym w stronę drzwi i bufora, przyłącza h1–h7 od strony ściany zewnętrznej.',[.84,.32,-7.01],[.67,1.14,.67],0],
 ['hf','Bufor Galmet SG(B) 60 (70-067000), wiszący','Pom. techniczne (13), w miejscu PCI z rzutu, na ścianie garażu: Ø460 × 680 mm, 4 przyłącza 6/4″ po bokach, od dołu muf 6/4″ pod grzałkę GE i 1/2″ pod czujnik.',[1.60,.69,-6.855],[.46,.68,.46],0],
 ['hf','Przyłącza hydrauliczne pompy ciepła (2 rury Ø5/4″ w izolacji)','Z tyłu pompy Galmet Prima 8GT, wejście do ściany kotłowni; zasilanie i powrót.',[.87,.17,-10.3],[.22,.12,.12],0,{m:.5,el:[30,45]}],
 
