@@ -1401,6 +1401,11 @@ const profRing=(par,W,H,P,cx,cy,cz,mat,eb=0,sp=0,nb=false)=>{const ro=Math.rando
 /* PRZEKROJE wg rysunku systemu PCV 70 mm (zeskalowany obrys, bez komor wewnetrznych): d = odleglosc do wnetrza od zewnetrznej krawedzi elementu, z = glebokosc (wg lokalnie: -0,035 = strona zewnetrzna, +0,035 = lico od wnetrza pomieszczenia).
    RAMA: glebokosc 70, szerokosc 66 (rysunek 67): podstawa 70 x 41 mm + zewnetrzny kolnierz 20 mm gl. do d = 66, wiec od wnetrza powstaje uskok (przylga), w ktory wchodzi skrzydlo. SKRZYDLO: glebokosc 69, szerokosc 80: dolna zakladka 17,5 mm gl. wystaje przed lico ramy (d_s 0-20), pod nia komora przylgi 17 mm, dalej korpus z rowkiem na szybe (24 mm) i listwa przyszybowa ze skosem od wnetrza. */
 /* rama okna STALEGO: pelny prostokat 70 mm z prostym uskokiem pod szybe (bez skosu przylgi skrzydla) - szyba siedzi bezposrednio w ramie, od wnetrza listwa przyszybowa */
+/* OKNO FIX wg rysunku systemu (profil ramy/ostoi 70 mm, szyba zespolona 24 mm osadzona BEZPOSREDNIO w ramie): z zewnatrz plaski nadlew 58 mm z zaokraglonym koncem dociskajacy szybe, od wnetrza korpus 37 mm + listwa przyszybowa (trapez, skos ku szybie), uszczelki. Obrys (d,z) w metrach; d od zewnetrznej krawedzi ramy, z: -0,035 zewnatrz, +0,035 wnetrze. Szyba: z od -0,018 do +0,006, krawedz w d = 0,040 */
+const FX=[[0,-.035],[.053,-.035],[.057,-.032],[.058,-.027],[.057,-.024],[.052,-.020],[.048,-.018],[.040,-.018],[.040,.014],[.059,.014],[.043,.035],[0,.035]],
+ PG=[[0,.006],[0,.014],[.0175,.014],[.0175,.010],[.016,.006]],gkM=M(0x16171a,{roughness:.85});
+const mkFixCell=(par,Wd,Hd,x,y)=>{const gw=Wd-2*.0395,gh=Hd-2*.0395,g=new THREE.Mesh(new THREE.BoxGeometry(gw,gh,.024),glM);g.position.set(x,y,-.006);par.add(g);
+ profRing(par,Wd,Hd,FX,x,y,0,frM);profRing(par,gw,gh,PG,x,y,0,gkM)};
 const PX=[[0,-.035],[0,.032],[.003,.035],[.045,.035],[.045,.005],[.066,.005],[.066,-.033],[.064,-.035]],
  PBX=[[0,.029],[0,.035],[.019,.035],[.021,.033],[.021,.029]],   /* listwa przyszybowa stalej szyby: prosta, rowna z licem ramy (bez skosu) */
  PFL=[[0,-.015],[0,.005],[.021,.005],[.021,-.015]],   /* wypelnienie uskoku przylgi pod szyba stala w oknie z skrzydlami */
@@ -1434,6 +1439,7 @@ const mkHandle=(mat)=>{const st=new THREE.Group(),rot=new THREE.Group();
 const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,afx=o.op.every(c=>!c),eF=afx?0:.030,eS=.020,mw=.08,ov=.028,n=o.n,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),VP=.053,PH=o.pa||Math.PI/2,TH=10*Math.PI/180,
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(m===frM?fUV(new THREE.BoxGeometry(sx,sy,sz)):new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
+ if(afx){const Wcl=w/n;for(let i=0;i<n;i++)mkFixCell(wg,Wcl,h,fl*(-w/2+Wcl*(i+.5)),h/2);WINS.push({nm:o.nm,ss:[]});return}
  profRing(wg,w,h,afx?PX:PF,0,h/2,0,frM,eF,.02).userData.rb=[[0,.041,-.035,.035],[.041,.066,-.035,-.015]];   /* rama 70 mm gl.: zewnetrzna czesc pelna, pas przylgi (22 mm) obnizony do z=+5 mm - w nim siedzi zakladka skrzydla */
  const Wc=(w-2*fw-(n-1)*mw)/n,Ws=Wc+2*ov,Hs=h-2*fw+2*ov-eF,yb=fw-ov+eF,W={nm:o.nm,ss:[]};
  for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,.028,h-2*fw-eF,.07,fl*am,h/2+eF/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,.026,h-2*fw-eF,.02,fl*am+k*.027,h/2+eF/2,-.025,frM,1))   /* slupek 80 mm: rdzen 28 x 70 + dwa kolnierze 26 x 20 od strony zewnetrznej */}
@@ -1475,12 +1481,9 @@ const profBar=(par,L,P,eb,sp,cx,cy,cz,mat)=>{const ro=Math.random(),rv=Math.rand
 const mkDoorFr=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,eF=0,fl=o.ax=='y'?o.s:-o.s,ac=o.c-o.s*(D+.04),wg=new THREE.Group(),
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(m===frM?fUV(new THREE.BoxGeometry(sx,sy,sz)):new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
- profRing(wg,w,h,PX,0,h/2,0,frM,eF,.02,true);
- const dh=.475,mc=dh+.04,Hm=h-fw,in0=dh+.08,in1=w/2-fw,cw=in1-in0,cc=(in0+in1)/2;
- [-1,1].forEach(sg=>{const x=fl*sg*mc;bxm(wg,.028,Hm,.07,x,Hm/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,.026,Hm,.02,x+k*.027,Hm/2,-.025,frM,1));
-  const xl=fl*sg*cc,gwid=cw+.042,ghei=Hm-(fw+eF)+.042,gcy=(Hm+fw+eF)/2;
-  bxm(wg,gwid,ghei,.024,xl,gcy,.017,glM);profRing(wg,gwid,ghei,PBX,xl,gcy,0,frM);
-  profBar(wg,cw+.05,PX,eF,.02,xl,0,0,frM)})};
+ const dh=.475,cwid=w/2-dh;   /* dwie boczne szyby FIX: kazda we wlasnej ramie (profil FX, zmitrowane naroza) od krawedzi skrzydla drzwi (dh=0,475) do sciany; nadproze nad drzwiami z tego samego profilu */
+ [-1,1].forEach(sg=>mkFixCell(wg,cwid,h,fl*sg*(dh+cwid/2),h/2));
+ {const hb=profBar(wg,2*dh,FX,0,0,0,h,0,frM);hb.rotation.z=Math.PI}};
 const SILL=[];
 U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.07;
  if(z>.3){{const wp=(w+.1)/2,yb=z,yt=z+.03,P=o.ax=='y'?[[a-wp,-o.c],[a+wp,-o.c]]:[[o.c,-(a+wp)],[o.c,-(a-wp)]];{const d=.2,ox=o.ax=='y'?0:-o.s*d,oz=o.ax=='y'?o.s*d:0,xa=o.ax=='y'?a-w/2:o.c,xb=o.ax=='y'?a+w/2:o.c,za=o.ax=='y'?-o.c:-(a+w/2),zb=o.ax=='y'?-o.c:-(a-w/2);SILL.push(xa,yt,za,xa+ox,yt,za+oz,xb,yt,zb,xb+ox,yt,zb+oz)}
