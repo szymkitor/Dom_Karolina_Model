@@ -1560,8 +1560,7 @@ U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.
    hb(g,xc+(sl_-sr)/2,yc,L-sl_-sr,hh-2*pf,.024,off,glM)};   /* szyba osadzona dokladnie w swietle ramki (styk, bez nachodzenia) */
   sash(grp,xi0,xm+.03,TO,.055,1);   /* czesc stala: ramka skrzydla, szyba zespolona; profil srodkowy przy skrzydle */
   sash(sl,xm-.03,xi1,TI,.055,0);   /* skrzydlo przesuwne (po stronie wnetrza) */
-  {const fz=TI-.025,hx=xm-.03+.0275,hy=z+1.05,hh=new THREE.Group();hh.position.set(hx,hy,Z(fz));hh.rotation.y=o.s==1?0:Math.PI;hh.scale.set(1.1,1.1,1.1);sl.add(hh);   /* klamka HS na slupku skrzydla od wnetrza (czarna, ta sama bryla co okienna): szyld przylega do lica skrzydla */
-   {const H=mkHandle(bkM);hh.add(H.st,H.rot)}
+  {const fz=TI-.025;   /* klamka HS usunieta (zbedna) - zostaje tylko zaczep przy ramie */
    hb(sl,xi1-.03,(yb+yt)/2,.03,.5,.012,fz-.006,alM)}   /* zaczep przy ramie, na licu skrzydla */
   const S=(xm-.03)-xi0-.02;scene.add(grp,sl);
   window.HS={p:0,t:0,S,sl,apply(){const e=this.p*this.p*(3-2*this.p);this.sl.position.x=-this.S*e}};HS.apply();
