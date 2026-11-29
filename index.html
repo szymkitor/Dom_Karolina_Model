@@ -2894,33 +2894,53 @@ hoseHook(0,.66,-1.05,-Math.PI/2);hoseHook(1,.66,-20.3,-Math.PI/2);
  {const pts=[[0,.67,.1],[0,.58,.12],[0,.34,.2],[-.02,.1,.3],[-.1,.02,.42],[-.3,.02,.52],[-.5,.02,.4],[-.45,.02,.2],[-.25,.02,.15],[-.15,.02,.3]].map(p=>new THREE.Vector3(p[0],p[1],p[2])),hz=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),70,.0125,8,false),M(0x2f7a3c,{roughness:.55}));hz.castShadow=true;g.add(hz)}
  g.position.set(-1.87,-.28,-34.673);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)})}
 // ZASOBNIK CWU GALMET TOWER GRAND 200 (SGW(S) Tower Grand 200, kat. 26-208107; D 670 mm z izolacja, L 1140 mm, wezownica do pomp ciepla) - pom. techniczne (13), pozycja CWU z rzutu: srodek x 0,84 / y 7,01, posadzka -0,25. Rysunek producenta: wysokosci h (od posadzki): h1 130 doplyw zimnej wody 1", h2 205 powrot z wezownicy 1", h3 425 oslona czujnika 3/8", h5 655 cyrkulacja 3/4", h6 900 zasilanie wezownicy 1", h7 975 odplyw c.w.u. 1" (wszystkie Gw, po jednej stronie), otwor rewizyjny o 120/180 po stronie przeciwnej, termometr Gw 1/2", anoda magnezowa 38x400 w korku 5/4" na gorze, Gw 6/4" pod grzalke GE, nozki regulowane 25-40 mm
-{const g=new THREE.Group(),R=.335,Y0=.035,Y1=1.14,
+{const g=new THREE.Group(),R=.335,Y0=.04,Y1=1.18,
   shM=M(0xc6c8ca,{roughness:.62,metalness:.02}),capM=M(0x8d8f92,{roughness:.55,metalness:.05}),stM=M(0xa3a9af,{roughness:.32,metalness:.85}),bkM=M(0x16171a,{roughness:.6}),
   cy=(r0,r1,h,m,x,y,z,seg=64)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,seg),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q},
   rad=(phi,r0,r1,y,rr,m,seg=20)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,r1-r0,seg),m);q.rotation.z=Math.PI/2;const c=new THREE.Group();c.rotation.y=-phi;q.position.set((r0+r1)/2,y,0);c.add(q);g.add(c);q.castShadow=true;return{q,c}},
   on=(phi,f)=>{const c=new THREE.Group();c.rotation.y=-phi;g.add(c);f(c);return c};
  // plaszcz: sztuczna skora (skay/PVC) jasnoszara, matowa; gorna pokrywa z tworzywa szara, odrobine szersza od plaszcza, z lekko zaokraglona krawedzia
  cy(R,R,Y1-.06-Y0,shM,0,(Y0+Y1-.06)/2,0);
- cy(R+.006,R+.006,.05,capM,0,Y1-.035,0);cy(R+.002,R+.006,.012,capM,0,Y1-.004,0);cy(R-.008,R+.002,.01,capM,0,Y1+.002,0);
+ cy(R+.006,R+.006,.06,capM,0,Y1-.03,0);   /* pokrywa: plaski walec o pionowej krawedzi (gorna plaszczyzna = L; bez fazek, zeby narzedzie pomiarowe rozpoznawalo ja jako plaszczyzne) */
  // zamek/szew pionowy oslony skay (po stronie lewej od frontu)
  on(-100*Math.PI/180,c=>{const q=new THREE.Mesh(new THREE.BoxGeometry(.004,Y1-.06-Y0,.0035),M(0x8f9194,{roughness:.6}));q.position.set(R+.0005,(Y0+Y1-.06)/2,0);c.add(q)});
  // nozki regulowane (3 szt.) pod plaszczem - widoczna szczelina 35 mm
- [90,210,330].forEach(d=>{const a=d*Math.PI/180;cy(.016,.016,.035,bkM,.2*Math.cos(a),.0175,-.2*Math.sin(a),16)});
+ [90,210,330].forEach(d=>{const a=d*Math.PI/180;cy(.016,.016,.04,bkM,.2*Math.cos(a),.02,-.2*Math.sin(a),16)});
  // logo Galmet (tabliczka na plaszczu) nad termometrem
  {const lc=document.createElement('canvas');lc.width=256;lc.height=64;const q=lc.getContext('2d');q.clearRect(0,0,256,64);q.fillStyle='#4b4e52';q.font='bold 38px Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('Galmet',138,34);q.fillRect(30,14,6,32);
-  on(10*Math.PI/180,c=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.10,.025),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(lc),roughness:.62,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(R+.0015,1.0,0);m.rotation.y=Math.PI/2;c.add(m)})}
+  on(10*Math.PI/180,c=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.10,.025),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(lc),roughness:.62,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(R+.0015,1.04,0);m.rotation.y=Math.PI/2;c.add(m)})}
  // przylacza gwintowane Gw po stronie przeciwnej do kolnierza (phi = 180 st.): tuleje stalowe wystajace 35 mm
- [[.130,.0185],[.205,.0185],[.425,.0115],[.655,.0145],[.900,.0185],[.975,.0185]].forEach(([h,rr])=>{rad(Math.PI,R-.02,R+.035,h,rr,stM);rad(Math.PI,R+.0345,R+.0365,h,rr*.62,bkM);rad(Math.PI,R+.012,R+.016,h,rr*1.25,stM,6)});
+ [[.130,.0185],[.205,.0185],[.425,.0115],[.655,.0145],[.900,.0185],[.975,.0185]].forEach(([h0,rr])=>{const h=Y0+h0;   /* h1-h7 od spodu plaszcza (L = 1140 mm mierzone od dolu plaszcza, nozki 40 mm sa pod nim) */
+  rad(Math.PI,R-.02,R+.035,h,rr,stM);rad(Math.PI,R+.0345,R+.0365,h,rr*.62,bkM);rad(Math.PI,R+.012,R+.016,h,rr*1.25,stM,6)});
  // otwor rewizyjny o 120/180: okragla szara pokrywa z tworzywa (lekko sfazowana), w srodku mosiezny korek z czerwonym pierscieniem
- on(0,c=>{const y=.27,add2=(geo,m,x,yy,zz,rz)=>{const q=new THREE.Mesh(geo,m);q.rotation.z=Math.PI/2;q.position.set(x,yy,zz);q.castShadow=true;c.add(q);return q};
+ on(0,c=>{const y=.29,add2=(geo,m,x,yy,zz,rz)=>{const q=new THREE.Mesh(geo,m);q.rotation.z=Math.PI/2;q.position.set(x,yy,zz);q.castShadow=true;c.add(q);return q};
   add2(new THREE.CylinderGeometry(.097,.097,.014,48),capM,R+.004,y,0);add2(new THREE.CylinderGeometry(.088,.097,.012,48),capM,R+.016,y,0);add2(new THREE.CylinderGeometry(.086,.086,.004,48),M(0x7e8083,{roughness:.55}),R+.024,y,0);
   add2(new THREE.CylinderGeometry(.027,.027,.003,32),M(0xc1272d,{roughness:.45}),R+.0275,y,0);add2(new THREE.CylinderGeometry(.021,.021,.002,32),capM,R+.0295,y,0);
   add2(new THREE.CylinderGeometry(.017,.017,.016,6),M(0xb08d57,{roughness:.3,metalness:.85}),R+.036,y,0)});
  // termometr (tarcza o 62 mm, chromowana obrecz, biala tarcza) w gornej czesci, od strony kolnierza
- on(8*Math.PI/180,c=>{const y=.90,mk=(r,h,m,x)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40),m);q.rotation.z=Math.PI/2;q.position.set(x,y,0);q.castShadow=true;c.add(q)};
+ on(8*Math.PI/180,c=>{const y=.94,mk=(r,h,m,x)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40),m);q.rotation.z=Math.PI/2;q.position.set(x,y,0);q.castShadow=true;c.add(q)};
   mk(.031,.014,stM,R+.007);mk(.0265,.002,M(0xf2f2ef,{roughness:.5}),R+.0145);
   const nd=new THREE.Mesh(new THREE.BoxGeometry(.001,.02,.0016),M(0xc1272d,{roughness:.5}));nd.position.set(R+.0158,y+.006,-.003);nd.rotation.x=.5;c.add(nd)});
- g.rotation.y=Math.PI;g.position.set(.84,-.25,-7.01);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.TANK_CWU=g}
+ g.rotation.y=Math.PI/2;g.position.set(.84,-.25,-7.01);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.TANK_CWU=g}   /* front (termometr, logo, pokrywa otworu rewizyjnego) do wnetrza pomieszczenia (+y), przylacza h1-h7 od strony sciany garazu */
+// BUFOR GALMET SG(B) 60 (kat. 70-067000), wiszacy, pionowy: D 460 mm, L 680 mm; w miejscu PCI z rzutu (pom. techniczne 13, przy scianie garazu, x 1,35-1,86 / y 6,59-6,93). Przylacza wg rysunku: 4 x Gw 6/4" po bokach (h1 = h2 = 175 mm, h3 = h4 = 505 mm, po lewej i prawej), od dolu Gw 6/4" na komplet GE (os) i Gw 1/2" pod oslone czujnika (140 mm od osi, 45 st.), na gorze odpowietrzenie Gw 1/2". Plyta montazowa szer. 375 mm na scianie
+{const g=new THREE.Group(),R=.23,L=.68,wh=M(0xf1f2f0,{roughness:.3,metalness:.04}),bc=M(0xe3e5e3,{roughness:.4}),bk=M(0x17181a,{roughness:.6}),st=M(0xa8aeb4,{roughness:.35,metalness:.85}),
+  cy=(r0,r1,h,m,x,y,z,seg=64)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,seg),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q};
+ cy(R,R,L-.04,wh,0,L/2,0);cy(R-.012,R,.02,wh,0,.01+.002,0);cy(R,R-.012,.02,wh,0,L-.012,0);cy(R-.012,R-.012,.004,wh,0,L-.002,0,64);   // plaszcz z zaokraglonymi krawedziami
+ cy(R-.012,R-.012,.02,bc,0,.012,0);cy(R-.03,R-.03,.012,bc,0,.026,0);                       // dolna pokrywa wglebiona (jasna)
+ // przylacza Gw 6/4" po bokach: czarne wkladki
+ [[.175],[.505]].forEach(([h])=>[-1,1].forEach(sg=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.031,.031,.03,32),bk);q.rotation.z=Math.PI/2;q.position.set(sg*(R-.004),h,0);q.castShadow=true;g.add(q)}));
+ // od dolu: Gw 6/4" (os) i Gw 1/2" pod oslone czujnika (140 mm, 45 st. w strone frontu i lewej)
+ cy(.027,.027,.02,bk,0,.0,0,32);cy(.019,.019,.02,bk,-.099,.0,-.099,24);
+ // odpowietrzenie Gw 1/2" na gorze (przy osi), korek
+ cy(.012,.012,.012,st,0,L+.004,0,16);
+ // logo Galmet (nad dolem, z przodu)
+ {const lc=document.createElement('canvas');lc.width=256;lc.height=64;const q=lc.getContext('2d');q.clearRect(0,0,256,64);q.fillStyle='#c9cbc9';q.font='bold 40px Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('Galmet',138,34);q.fillRect(32,14,6,32);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.11,.028),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(lc),roughness:.5,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(.02,.10,-R-.0015);m.rotation.y=Math.PI;g.add(m)}
+ // plyta montazowa 375 mm przy scianie (wieszak) + 2 kolki, wspornik z tylu zbiornika
+ {const pl=new THREE.Mesh(new THREE.BoxGeometry(.375,.05,.004),st);pl.position.set(0,.56,R+.035);pl.castShadow=true;g.add(pl);
+  const hk=new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.035),st);hk.position.set(0,.56,R+.0175-.0);hk.castShadow=true;g.add(hk);
+  [-.15,.15].forEach(x=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.006,6),st);b.rotation.x=Math.PI/2;b.position.set(x,.56,R+.038);g.add(b)})}
+ g.position.set(1.60,.35,-6.855);scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.BUFOR60=g}
 // gniazdo siłowe CEE 16 A / 400 V (5-biegunowe, czerwone, IP44, natynkowe) na krótkim załamaniu ściany (kotłownia, y 8,8, x 0–1) obok pompy ciepła (K10), x 0,12, na wys. 1,0 m
 {const g=new THREE.Group(),rd=M(0xc1272d,{roughness:.5}),bk=M(0x1c1d20,{roughness:.6}),mt=M(0xd9dcdf,{roughness:.4,metalness:.6}),bx=(w,h,d,x,y,z,m,rx)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.x=rx||0;q.castShadow=true;g.add(q)};
  bx(.1,.17,.045,0,0,.0225,rd);const sk=new THREE.Mesh(new THREE.CylinderGeometry(.043,.043,.05,20),rd);sk.rotation.x=Math.PI/2-.6;sk.position.set(0,-.01,.07);sk.castShadow=true;g.add(sk);
@@ -3810,7 +3830,8 @@ const D=[
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Ściana północna, róg z tarasem.',[9.86,1.4,-21.27],[.14,1.45,.14],[0,-1],{m:2.7}],
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Front (podcień), przy ścianie wiaty.',[14.5,1.4,-2.44],[.14,1.45,.14],[0,1],{m:2.7}],
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Ściana wschodnia, przy tarasie wejścia.',[14.96,1.4,-7.7],[.14,1.45,.14],[1,0],{m:2.7}],
-['hf','Zasobnik c.w.u. Galmet Tower Grand 200 (26-208107)','Pom. techniczne (13), pozycja CWU z rzutu: Ø670 × 1140 mm, wężownica do pomp ciepła; przyłącza h1–h7 po stronie PCI, otwór rewizyjny po stronie przeciwnej.',[.84,.32,-7.01],[.67,1.14,.67],0],
+['hf','Zasobnik c.w.u. Galmet Tower Grand 200 (26-208107)','Pom. techniczne (13), pozycja CWU z rzutu: Ø670 × 1140 mm, wężownica do pomp ciepła; front z termometrem i otworem rewizyjnym do wnętrza pomieszczenia, przyłącza h1–h7 od strony ściany garażu.',[.84,.32,-7.01],[.67,1.14,.67],0],
+['hf','Bufor Galmet SG(B) 60 (70-067000), wiszący','Pom. techniczne (13), w miejscu PCI z rzutu, na ścianie garażu: Ø460 × 680 mm, 4 przyłącza 6/4″ po bokach, od dołu muf 6/4″ pod grzałkę GE i 1/2″ pod czujnik.',[1.60,.69,-6.855],[.46,.68,.46],0],
 ['hf','Przyłącza hydrauliczne pompy ciepła (2 rury Ø5/4″ w izolacji)','Z tyłu pompy Galmet Prima 8GT, wejście do ściany kotłowni; zasilanie i powrót.',[.87,.17,-10.3],[.22,.12,.12],0,{m:.5,el:[30,45]}],
 
 ['hf','Instalacja chłodnicza klimatyzacji (2 rurki Cu w izolacji + osłona zaworów)','Z boku jednostki zewnętrznej (ściana wschodnia salonu); rurki wchodzą w ścianę, zimny i gorący czynnik.',[15.03,2.2,-5.16],[.25,.22,.22],[0,1],{m:.6}],
