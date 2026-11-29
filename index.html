@@ -1441,13 +1441,14 @@ const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,afx=o.op.every(c=>!c),eF=afx?0
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(m===frM?fUV(new THREE.BoxGeometry(sx,sy,sz)):new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
  if(afx){const Wcl=w/n;for(let i=0;i<n;i++)mkFixCell(wg,Wcl,h,fl*(-w/2+Wcl*(i+.5)),h/2);WINS.push({nm:o.nm,ss:[]});return}
- profRing(wg,w,h,afx?PX:PF,0,h/2,0,frM,eF,.02).userData.rb=[[0,.041,-.035,.035],[.041,.066,-.035,-.015]];   /* rama 70 mm gl.: zewnetrzna czesc pelna, pas przylgi (22 mm) obnizony do z=+5 mm - w nim siedzi zakladka skrzydla */
- const Wc=(w-2*fw-(n-1)*mw)/n,Ws=Wc+2*ov,Hs=h-2*fw+2*ov-eF,yb=fw-ov+eF,W={nm:o.nm,ss:[]};
- for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,.028,h-2*fw-eF,.07,fl*am,h/2+eF/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,.026,h-2*fw-eF,.02,fl*am+k*.027,h/2+eF/2,-.025,frM,1))   /* slupek 80 mm: rdzen 28 x 70 + dwa kolnierze 26 x 20 od strony zewnetrznej */}
+ const Wc=(w-2*fw-(n-1)*mw)/n,nfx=o.op.filter(c=>!c).length,Wf=(w-(n-nfx)*(Wc+2*fw))/nfx,Ws=Wc+2*ov,Hs=h-2*fw+2*ov-eF,yb=fw-ov+eF,W={nm:o.nm,ss:[]};
  const body=(par,withH)=>{profRing(par,Ws,Hs,PS,0,Hs/2,0,frM,eS,.019).userData.rb=[[0,.020,-.0175,0],[.020,.080,-.0675,0]];bxm(par,Ws-.118,Hs-.118-eS,.024,0,Hs/2+eS/2,-.038,glM)};
- for(let i=0;i<n;i++){const code=o.op[i],xs=fl*(-w/2+fw+Wc*(i+.5)+mw*i);
-  if(!code){const gwid=Wc+.052,ghei=h-.082-eF,gcy=h/2+eF/2;   /* czesc stala: szyba zespolona 24 mm osadzona w uskoku ramy (przylga), dociskana od wnetrza listwa przyszybowa ze skosem; brak skrzydla */
-   bxm(wg,gwid,ghei,.024,xs,gcy,-.003,glM);profRing(wg,gwid,ghei,PBL,xs,gcy,0,frM);continue}   /* FIX w oknie z skrzydlami: szyba 24 mm lezy na zewn. nadlewie ramy/slupkow (z=-0,015) i opiera sie krawedzia o scianke uskoku; od wnetrza listwa trapezowa */
+ if(!nfx){profRing(wg,w,h,PF,0,h/2,0,frM,eF,.02).userData.rb=[[0,.041,-.035,.035],[.041,.066,-.035,-.015]];   /* okno bez FIXu: jedna rama + slupki 80 mm */
+  for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,.028,h-2*fw-eF,.07,fl*am,h/2+eF/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,.026,h-2*fw-eF,.02,fl*am+k*.027,h/2+eF/2,-.025,frM,1))}}
+ let cx0=-w/2;   /* okno z skrzydlami i FIXEM: kazda sekcja we wlasnej ramie, sasiednie sekcje stykaja sie plaszczyznami (FIX: profil FX, skrzydla: profil PF) */
+ for(let i=0;i<n;i++){const code=o.op[i],sw=code?Wc+2*fw:Wf,xs=nfx?fl*(cx0+sw/2):fl*(-w/2+fw+Wc*(i+.5)+mw*i);cx0+=sw;
+  if(code&&nfx)profRing(wg,sw,h,PF,xs,h/2,0,frM,eF,.02).userData.rb=[[0,.041,-.035,.035],[.041,.066,-.035,-.015]];
+  if(!code){mkFixCell(wg,sw,h,xs,h/2);continue}
   const hs=code=='L'?-fl:fl,ef=-hs,xh=xs+hs*Ws/2,gO=new THREE.Group(),gT=new THREE.Group();   /* hs: strona zawiasow (znak x), ef: kierunek od zawiasow do wolnej krawedzi */
   gO.position.set(xh,yb,VP);gT.position.set(xs-xh,0,0);gO.add(gT);wg.add(gO);body(gT);
   /* zawiasy ukryte (wewnetrzne, w komorze przylgi miedzy uskokiem ramy a spodem skrzydla): dwa na krawedzi zawiasowej - plytka na uskoku ramy (stala) i plytka pod skrzydlem (rusza sie z nim); widoczne dopiero po otwarciu */
