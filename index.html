@@ -207,9 +207,9 @@ body.walking #wkt{display:flex}
   <h4>Szopa</h4><div class="chips elg"><button id="l8">Wnętrze</button><button id="l6">Światło zewnętrzne</button></div>
   <h4>Wiata śmietnikowa</h4><div class="chips elg"><button id="l9">Wnętrze</button></div>
   <h4>Wnętrze domu</h4><div class="chips elg"><button id="r_all" title="Wszystkie lampy sufitowe w domu">Wszystkie pokoje</button></div>
-  <h5 class="sub">Część dzienna</h5><div class="chips elg"><button id="r_wia">Wiatrołap (12)</button><button id="r_kor">Korytarz (11)</button><button id="r_sal">Salon z jadalnią (1)</button><button id="r_ane">Aneks kuchenny (2)</button></div>
-  <h5 class="sub">Część nocna</h5><div class="chips elg"><button id="r_p3">Sypialnia (3)</button><button id="r_p4">Pokój (4)</button><button id="r_p5">Pokój (5)</button><button id="r_p6">Pokój (6)</button><button id="r_gar">Garderoba (7)</button><button id="r_l8">Łazienka (8)</button><button id="r_l9">Łazienka (9)</button></div>
-  <h5 class="sub">Gospodarcze</h5><div class="chips elg"><button id="r_sp">Spiżarnia (10)</button><button id="r_tech">Pom. techniczne (13)</button><button id="r_garaz">Garaż (14)</button></div>
+  <h5 class="sub">Część dzienna</h5><div class="chips elg"><button id="r_wia">Wiatrołap (12)</button><button id="r_kor">Korytarz (11)</button><button id="r_sal">Salon (1)</button><button id="r_ane">Aneks kuchenny (2)</button></div>
+  <h5 class="sub">Część nocna</h5><div class="chips elg"><button id="r_p3">Sypialnia (3)</button><button id="r_p4">Pokój (4)</button><button id="r_p5">Pokój (5)</button><button id="r_p6">Gabinet (6)</button><button id="r_gar">Garderoba (7)</button><button id="r_l8">Łazienka sypialnia (8)</button><button id="r_l9">Łazienka główna (9)</button></div>
+  <h5 class="sub">Gospodarcze</h5><div class="chips elg"><button id="r_sp">Spiżarnia (10)</button><button id="r_tech">Kotłownia (13)</button><button id="r_garaz">Garaż (14)</button></div>
   <h4>Tunel foliowy</h4><div class="chips elg"><button id="l10">Żarówka</button></div>
   <h4>Ogród</h4><div class="chips elg"><button id="l11">Lampa kula – narożnik</button><button id="l12">Lampa kula – podjazd</button><button id="l13">Lampa kula – trawnik</button></div>
   <h4>Dom</h4><div class="chips elg"><button id="l2">Wejście</button><button id="l3">Światło tarasowe</button><button id="l5f">Kinkiety – front</button><button id="l5s">Kinkiety – boczne</button><button id="l5t">Kinkiety – taras</button><button id="l7">Pompa ciepła</button><button id="l4">Nad garażem</button><button id="l1">Trawnik</button></div></section></div>
@@ -221,7 +221,7 @@ body.walking #wkt{display:flex}
  <section class="fold"><h3>Drzwi wewnętrzne</h3>
   <div class="chips elg"><button id="bda" class="all" title="Otwórz / zamknij wszystkie drzwi wewnętrzne">Wszystkie drzwi wewnętrzne</button></div>
   <h5 class="sub">Część nocna</h5>
-  <div class="chips elg"><button id="bd" title="Otwórz / zamknij">Sypialnia (3)</button><button id="bd5" title="Otwórz / zamknij">Pokój (4)</button><button id="bd8" title="Otwórz / zamknij">Pokój (5)</button><button id="bd4" title="Otwórz / zamknij">Pokój (6)</button><button id="bd7" title="Otwórz / zamknij">Garderoba (7)</button><button id="bd6" title="Otwórz / zamknij">Łazienka (8)</button><button id="bd3" title="Otwórz / zamknij">Łazienka (9)</button></div>
+  <div class="chips elg"><button id="bd" title="Otwórz / zamknij">Sypialnia (3)</button><button id="bd5" title="Otwórz / zamknij">Pokój (4)</button><button id="bd8" title="Otwórz / zamknij">Pokój (5)</button><button id="bd4" title="Otwórz / zamknij">Gabinet (6)</button><button id="bd7" title="Otwórz / zamknij">Garderoba (7)</button><button id="bd6" title="Otwórz / zamknij">Łazienka sypialnia (8)</button><button id="bd3" title="Otwórz / zamknij">Łazienka główna (9)</button></div>
   <h5 class="sub">Część dzienna</h5>
   <div class="chips elg"><button id="bdw" title="Otwórz / zamknij">Salon – wiatrołap</button></div>
   <h5 class="sub">Garaż i technika</h5>
@@ -1172,7 +1172,7 @@ const BD=[['y',0,-1,0,7.25],['x',7.25,1,0,2.5],['y',2.5,-1,6.8,14.9],['x',14.9,1
 const U=[],u=(ax,c,s,ctr,w,sill,h,o={})=>U.push(Object.assign({ax,c,s,ctr,w,sill,h,n:1},o));
 u('y',2.5,-1,12.3,3.1,.6,1.75,{n:3,op:['L',0,'R'],nm:'Salon (1) – okno 3-częściowe'});u('y',2.5,-1,8.35,2,0,2.1,{kind:'door'});
 u('x',9.8,1,19.14,1.8,.85,1.54,{n:2,op:['L','R'],nm:'Sypialnia (3) – okno wschodnie'});u('x',9.8,1,15.42,1.8,.85,1.54,{n:2,op:['L','R'],nm:'Pokój (5)'});u('x',9.8,1,12.05,1.5,.85,1.54,{op:['R'],nm:'Aneks kuchenny (2) – okno na taras'});
-u('x',1,-1,18.37,1,1.25,1.14,{op:['R'],nm:'Łazienka (8)'});u('x',1,-1,14.58,1.8,.85,1.54,{n:2,op:['L','R'],nm:'Pokój (4)'});u('x',1,-1,12.16,1,.85,1.54,{op:['R'],nm:'Pokój (6)'});u('x',1,-1,10.08,.6,1.25,1.14,{op:['R'],nm:'Łazienka (9)',pa:1.40});
+u('x',1,-1,18.37,1,1.25,1.14,{op:['R'],nm:'Łazienka sypialnia (8)'});u('x',1,-1,14.58,1.8,.85,1.54,{n:2,op:['L','R'],nm:'Pokój (4)'});u('x',1,-1,12.16,1,.85,1.54,{op:['R'],nm:'Gabinet (6)'});u('x',1,-1,10.08,.6,1.25,1.14,{op:['R'],nm:'Łazienka główna (9)',pa:1.40});
 u('y',21.35,1,5.4,1,.85,1.54,{op:['L'],nm:'Sypialnia (3) – okno tylne'});u('x',0,-1,4.4,1.6,1.15,1.2,{kind:'lux'});u('y',0,-1,3.66,5,-.25,2.25,{kind:'garage'});
 u('x',14.9,1,9.75,2.4,0,2.39,{n:2,op:[0,0],nm:'Salon – przeszklenie stałe',cut:[8.55,11.3]});u('y',11.3,1,12.94,3.2,0,2.39,{n:2,cut:[11.34,14.9],kind:'hs'});   // przeszklenia salonu z slupkiem narozn. 20x20 w rogu
 const WB=[],wbox=(x0,x1,y0,y1,z0,z1)=>{if(x1-x0>1e-4&&y1-y0>1e-4&&z1-z0>1e-4)WB.push([x0,x1,y0,y1,z0,z1])};   /* czesci bryly scian (prostopadloscienne, osie rownolegle do osi swiata): po zebraniu lacza sie w jedna bryle (wallSolid) */
@@ -1252,7 +1252,7 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
  wallSolid(C1,window.CEILM=M(0xfefefe,{roughness:.95}),'strop','CEIL');   /* spod stropu: lekka emisja (dzien), zeby nie zielenial od swiatla odbitego od trawnika */wallSolid(C2,M(0xcfc9be,{roughness:.9}),'podloga_pietra','UPFLOOR');
 /* ===== POMIESZCZENIA wg rzutu parteru A-1 (zestawienie pomieszczen): podzial podlog i sufitow na pokoje; pole w trybie pomiaru powierzchni = pole z projektu =====
    Podzial liczony z geometrii scian dzialowych (flood-fill na siatce 3 cm; otwory drzwiowe zamkniete nadprozami). Przestrzen otwarta (salon + aneks + korytarz) dzielona prostymi: salon = x >= 9,35 (lico sciany nad salonem), aneks = x >= 5,95 i y >= 8,83 (dobrane tak, by pola zgadzaly sie z tabela), korytarz = reszta. */
-window.ROOMS={1:['Pokój dzienny z jadalnią',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'terakota'],3:['Pokój',15.67,'panele','15,62'],4:['Pokój',11.83,'panele'],5:['Pokój',14.15,'panele'],6:['Pokój',7.57,'panele'],7:['Garderoba',4.35,'panele'],8:['Łazienka',5.37,'terakota'],9:['Łazienka',4.99,'terakota'],10:['Spiżarka',1.40,'terakota'],11:['Korytarz',21.74,'terakota','21,79'],12:['Wiatrołap',8.66,'terakota'],13:['Pomieszczenie techniczne',6.28,'terakota'],14:['Garaż',37.02,'terakota']};
+window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'terakota'],3:['Pokój',15.67,'panele','15,62'],4:['Pokój',11.83,'panele'],5:['Pokój',14.15,'panele'],6:['Gabinet',7.57,'panele'],7:['Garderoba',4.35,'panele'],8:['Łazienka sypialnia',5.37,'terakota'],9:['Łazienka główna',4.99,'terakota'],10:['Spiżarka',1.40,'terakota'],11:['Korytarz',21.74,'terakota','21,79'],12:['Wiatrołap',8.66,'terakota'],13:['Kotłownia',6.28,'terakota'],14:['Garaż',37.02,'terakota']};
 {const R=.01,NX=Math.ceil(15/R),NY=Math.ceil(21.5/R);let RM=null;
  const build=()=>{const N=NX*NY,fr=new Uint8Array(N),fl=(r,v)=>{const x0=Math.round(r[0]/R),x1=Math.round(r[1]/R),y0=Math.round(r[2]/R),y1=Math.round(r[3]/R);for(let i=x0;i<x1;i++)for(let j=y0;j<y1;j++)fr[i*NY+j]=v};
   INN.forEach(r=>fl(r,1));IW.concat(window.NADP).forEach(r=>fl(r,0));
@@ -3916,8 +3916,8 @@ const D=[
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Ściana północna, róg z tarasem.',[9.86,1.4,-21.27],[.14,1.45,.14],[0,-1],{m:2.7}],
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Front (podcień), przy ścianie wiaty.',[14.5,1.4,-2.44],[.14,1.45,.14],[0,1],{m:2.7}],
 ['hf','Rura spustowa Ø90 z wylotem na grunt','Ściana wschodnia, przy tarasie wejścia.',[14.96,1.4,-7.7],[.14,1.45,.14],[1,0],{m:2.7}],
-['hf','Zasobnik c.w.u. Galmet Tower Grand 200 (26-208107)','Pom. techniczne (13), pozycja CWU z rzutu: Ø670 × 1140 mm, wężownica do pomp ciepła; front z termometrem i otworem rewizyjnym w stronę drzwi i bufora, przyłącza h1–h7 od strony ściany zewnętrznej.',[.84,.32,-7.01],[.67,1.14,.67],0],
-['hf','Bufor Galmet SG(B) 60 (70-067000), wiszący','Pom. techniczne (13), na ścianie zewnętrznej (x 0,45), na prawo od CWU i wyżej (dolna krawędź 0,8 m nad posadzką): Ø460 × 680 mm, 4 przyłącza 6/4″ po bokach, od dołu muf 6/4″ pod grzałkę GE i 1/2″ pod czujnik.',[.72,.89,-7.70],[.46,.68,.46],0],
+['hf','Zasobnik c.w.u. Galmet Tower Grand 200 (26-208107)','Kotłownia (13), pozycja CWU z rzutu: Ø670 × 1140 mm, wężownica do pomp ciepła; front z termometrem i otworem rewizyjnym w stronę drzwi i bufora, przyłącza h1–h7 od strony ściany zewnętrznej.',[.84,.32,-7.01],[.67,1.14,.67],0],
+['hf','Bufor Galmet SG(B) 60 (70-067000), wiszący','Kotłownia (13), na ścianie zewnętrznej (x 0,45), na prawo od CWU i wyżej (dolna krawędź 0,8 m nad posadzką): Ø460 × 680 mm, 4 przyłącza 6/4″ po bokach, od dołu muf 6/4″ pod grzałkę GE i 1/2″ pod czujnik.',[.72,.89,-7.70],[.46,.68,.46],0],
 ['hf','Przyłącza hydrauliczne pompy ciepła (2 rury Ø5/4″ w izolacji)','Z tyłu pompy Galmet Prima 8GT, wejście do ściany kotłowni; zasilanie i powrót.',[.87,.17,-10.3],[.22,.12,.12],0,{m:.5,el:[30,45]}],
 
 ['hf','Instalacja chłodnicza klimatyzacji (2 rurki Cu w izolacji + osłona zaworów)','Z boku jednostki zewnętrznej (ściana wschodnia salonu); rurki wchodzą w ścianę, zimny i gorący czynnik.',[15.03,2.2,-5.16],[.25,.22,.22],[0,1],{m:.6}],
