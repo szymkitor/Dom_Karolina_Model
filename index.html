@@ -226,6 +226,9 @@ body.walking #wkt{display:flex}
   <div class="chips elg"><button id="bdw" title="Otwórz / zamknij">Salon – wiatrołap</button></div>
   <h5 class="sub">Garaż i technika</h5>
   <div class="chips elg"><button id="bd2" title="Otwórz / zamknij">Garaż – wiatrołap</button><button id="bd9" title="Otwórz / zamknij">Garaż – kotłownia</button></div>
+  <h5 class="sub">Wyłaz na strych</h5>
+  <div class="chips elg"><button id="hch" title="Otwórz / zamknij (napęd elektryczny)">Wyłaz strychowy – automat</button></div>
+  <small class="hint">Wyłaz izolowany 120 × 80 cm w stropie garażu (rzut A-1): klapa z rdzeniem z wełny, drabina 3-sekcyjna składana, siłownik elektryczny. W trybie spaceru przy wyłazie pojawiają się przyciski otwierania i wejścia na strych.</small>
   <small class="hint">Drzwi do kotłowni (EI30, stalowe) mają samozamykacz z ramieniem przegubowym, które porusza się razem ze skrzydłem.</small></section>
  <section class="fold" id="secWin"><h3>Okna i rolety</h3>
   <h5 class="sub" style="margin-top:0">Roleta</h5>
@@ -1239,7 +1242,7 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
  {const HPR=[[0,7.25,0,8.8],[1,9.8,8.8,21.35],[7.25,14.9,2.5,11.3]];
   INN.forEach(r=>{const e=[r[0]-.3,r[1]+.3,r[2]-.3,r[3]+.3];HPR.forEach(h=>{const q=isc(e,h);if(q)sub(q,INN.concat([[1.16,6.16,0,.45]])).forEach(z=>WB.push(bx(z,ZB,-.1)))})})}
  const NADPR=[[1.99,2.89,6.35,6.59],[6.92,7.04,2.95,3.85],[4.35,4.59,9.03,9.93],[4.35,4.59,11.76,12.66],[4.35,4.59,13.68,14.58],[4.35,4.59,17.93,18.83],[4.35,4.59,19.40,20.30],[5.82,5.94,14.53,15.43],[6.87,6.99,9.54,10.34],[7.595,9.105,6.35,6.59],[4.755,5.655,16.94,17.06]];
- INN.forEach(r=>{sub(r,LX.concat(STEP,IW)).forEach(q=>FB.push(bx(q,ZB,0)));STEP.forEach(l=>{const q=isc(r,l);if(q)FB.push(bx(q,ZB,-.125))});LX.forEach(l=>{const q=isc(r,l);if(q)sub(q,IW).forEach(p=>FB.push(bx(p,ZB,ZG)))});   /* posadzka garazu/kotlowni tez nie wchodzi pod sciany dzialowe (krawedz styku sciana-podloga) */sub(r,IW.concat(NADPR)).forEach(q=>C1.push(bx(q,ZC,ZS)));C2.push(bx(r,ZS,ZU))});   /* posadzka i spod stropu NIE przechodza pod scianami dzialowymi (sciana wypelnia ten obszar) - dzieki temu na styku sciana-podloga i sciana-sufit sa krawedzie (linie w trybie liniowym) */
+ INN.forEach(r=>{sub(r,LX.concat(STEP,IW)).forEach(q=>FB.push(bx(q,ZB,0)));STEP.forEach(l=>{const q=isc(r,l);if(q)FB.push(bx(q,ZB,-.125))});LX.forEach(l=>{const q=isc(r,l);if(q)sub(q,IW).forEach(p=>FB.push(bx(p,ZB,ZG)))});   /* posadzka garazu/kotlowni tez nie wchodzi pod sciany dzialowe (krawedz styku sciana-podloga) */sub(r,IW.concat(NADPR,[[3.38,4.58,5.05,5.85]])).forEach(q=>C1.push(bx(q,ZC,ZS)));C2.push(bx(r,ZS,ZU))});   /* posadzka i spod stropu NIE przechodza pod scianami dzialowymi (sciana wypelnia ten obszar) - dzieki temu na styku sciana-podloga i sciana-sufit sa krawedzie (linie w trybie liniowym) */
  FB.push([1.16,6.16,ZB,ZG,-.45,-.24]);
  /* nadproza nad drzwiami wewnetrznymi (wg rzutu: otwory w murze 90x210, 80x210, 150x210 cm; wysokosc od podlogi) - lita czesc sciany od gory otworu do stropu, w jednej bryle ze scianami dzialowymi */
  (window.NADP=[[1.99,2.89,6.35,6.59,1.85],[6.92,7.04,2.95,3.85,2.10],[4.35,4.59,9.03,9.93,2.10],[4.35,4.59,11.76,12.66,2.10],[4.35,4.59,13.68,14.58,2.10],[4.35,4.59,17.93,18.83,2.10],[4.35,4.59,19.40,20.30,2.10],[5.82,5.94,14.53,15.43,2.10],[6.87,6.99,9.54,10.34,2.10],[7.595,9.105,6.35,6.59,2.055],[4.755,5.655,16.94,17.06,2.10]]).forEach(d=>PW.push(bx(d.slice(0,4),d[4],ZS)));
@@ -1300,7 +1303,7 @@ window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'t
  U.forEach(o=>{const l=o.cut||[o.ctr-o.w/2,o.ctr+o.w/2],b=[o.c-o.s*T_,o.c].sort((p,q)=>p-q),r=o.ax=='y'?[l[0],b[0],l[1],b[1]]:[b[0],l[0],b[1],l[1]];
   if(o.kind=='door'){ext.push([r[0],r[1],o.ctr-.47,r[3]],[o.ctr+.47,r[1],r[2],r[3]]);dor.push([o.ctr-.47,r[1],o.ctr+.47,r[3]])}else if(o.kind=='garage')gar.push(r);else if(o.kind=='hs'){ext.push([r[0],r[1],o.ctr,r[3]],[14.54,r[1],r[2],r[3]]);hsd.push([o.ctr,r[1],14.54,r[3]])}else ext.push(r)});
  const inn=IW.map(w=>[w[0],w[2],w[1],w[3]]),ins=(x,y,r)=>x>=r[0]&&x<=r[1]&&y>=r[2]&&y<=r[3];
- window.HOUSE={blocked(x,y,pr){if(window.ATTIC){for(const r of ext)if(dd(x,y,r)<pr)return true;if(zAt(x,y)-.37-ZU<1.85)return true;for(const q of (window.__POSTXY||[]))if(Math.abs(q[0]-x)<.07+pr&&Math.abs(q[1]-y)<.07+pr)return true;return false}for(const r of ext)if(dd(x,y,r)<pr)return true;for(const r of inn)if(dd(x,y,r)<pr)return true;
+ window.HOUSE={blocked(x,y,pr){if(window.ATTIC){for(const r of ext)if(dd(x,y,r)<pr)return true;if(zAt(x,y)-.37-ZU<1.85)return true;for(const q of (window.__POSTXY||[]))if(Math.abs(q[0]-x)<.07+pr&&Math.abs(q[1]-y)<.07+pr)return true;{const r=window.__HATCH&&__HATCH.rect;if(r&&dd(x,y,r)<pr)return true}return false}{const Hh=window.__HATCH;if(Hh&&Hh.foot&&Hh.open>.3&&dd(x,y,[Hh.foot[0]-.12,5.12,4.6,5.78])<pr)return true}for(const r of ext)if(dd(x,y,r)<pr)return true;for(const r of inn)if(dd(x,y,r)<pr)return true;
    const D=window.DR,G=window.GD;if(!D||D.p<.55)for(const r of dor)if(dd(x,y,r)<pr)return true;if(!G||G.p<.6)for(const r of gar)if(dd(x,y,r)<pr)return true;{const Hs=window.HS;if(!Hs||Hs.p<.5)for(const r of hsd)if(dd(x,y,r)<pr)return true}return false},
   floorAt(x,y){if(window.ATTIC){return zAt(x,y)>0?ZU:null}if(x>=1.16&&x<=6.16&&y>=0&&y<=.45)return -.25;for(const r of dor)if(x>=r[0]&&x<=r[2]&&y>=2.3&&y<=r[3]+.01)return 0;
    if(STEP.some(l=>ins(x,y,l)))return -.125;
@@ -2062,7 +2065,7 @@ window.__BRC=0;BRP.forEach(([u,v,ds])=>{const[px,py]=toM([u,v]);const q=POSTS.re
  ds.forEach(Ls3=>{const Ls=[Ls3[0],Ls3[1],0],O=[-Ls[1],Ls[0],0],pt=[x,y,0],c0=[x,y,3.50],nz=nrm3([-Ls[0],-Ls[1],1]),ax=nrm3([Ls[0],Ls[1],1]);
   const PL=[[O[0],O[1],0,dot3(O,pt)+.07],[-O[0],-O[1],0,-(dot3(O,pt)-.07)],[nz[0],nz[1],nz[2],dot3(nz,c0)+.07],[-nz[0],-nz[1],-nz[2],-(dot3(nz,c0)-.07)],[-Ls[0],-Ls[1],0,-(dot3(Ls,pt)+.07)],[0,0,1,PBz]];pushM(TIM,PL,ax,[]);window.__BRC++})});
 /* podloga strychu: jedna lita bryla (strop +2,88, welna 25 cm i plytowanie 2x15 mm do +3,16 wg A-A), z otworami dokladnie na slupy - bez przenikania brył */
-{const F=window.__F,holes=POSTS.map(([x,y])=>[x-.07,x+.07,y-.07,y+.07]),C2=[];F.INN.concat(window.__FLX.rects,window.__FLX.cut).forEach(q=>F.sub(q,holes.concat(window.__FLX.para)).forEach(z=>C2.push(F.bx(z,F.ZS,F.ZU))));wallSolid(C2,M(0xcfc9be,{roughness:.9}),'podloga_pietra','UPFLOOR')}
+{const F=window.__F,holes=POSTS.map(([x,y])=>[x-.07,x+.07,y-.07,y+.07]),C2=[];F.INN.concat(window.__FLX.rects,window.__FLX.cut).forEach(q=>F.sub(q,holes.concat(window.__FLX.para,[[3.38,4.58,5.05,5.85]])).forEach(z=>C2.push(F.bx(z,F.ZS,F.ZU))));wallSolid(C2,M(0xcfc9be,{roughness:.9}),'podloga_pietra','UPFLOOR')}
 window.__POSTS=POSTS.length;window.__POSTXY=POSTS;window.__POSTDROP=DROP;
 /* ---------- wykonanie (z odejmowaniem murlat/platwi od krokwi: zacios prosty) ---------- */
 const SUPPORT=[].concat(MB,KAL.map(k=>k.kal.box),PUR.map(p=>p.pc.latY?BOXP(p.c-PW/2,p.c+PW/2,p.lo,p.hi,PBz,PTz):BOXP(p.lo,p.hi,p.c-PW/2,p.c+PW/2,PBz,PTz)));
@@ -3098,7 +3101,7 @@ const ROOMLAMPS=[
  ['r_l9',[[2.88,9.3]],[2.88,9.3],4],
  ['r_sp',[[6.4,9.58]],[6.4,9.58],3.2],
  ['r_tech',[[2.02,7.58]],[2.02,7.58],4.5],
- ['r_garaz',[[3.66,5.3]],[3.66,5.3],8]];
+ ['r_garaz',[[3.66,4.15]],[3.66,4.15],8]];
 {const bd=M(0xf3f2ee,{roughness:.55}),rim=M(0xd9d8d3,{roughness:.4,metalness:.3}),CY=2.70;
  ROOMLAMPS.forEach(([id,fx,pl,dist])=>{const bulbs=[];
   fx.forEach(([x,y])=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.035,32),bd);a.position.set(x,CY-.0175,-y);scene.add(a);statics.push(a);
@@ -3654,7 +3657,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
   if(!gap(x,y)){if(dpoly(x,y,PLY)<PR+.05)return true;if(!pip(x,y,PLY)&&!outOk(x,y))return true}
   if(window.HOUSE&&HOUSE.blocked(x,y,PR))return true;for(const P of (window.FOOT||[]))if(!P.wiata&&!P.dom&&(pip(x,y,P)||dpoly(x,y,P)<PR))return true;
   for(const r of RECT)if(drect(x,y,r)<PR)return true;for(const c of CIR)if(Math.hypot(x-c[0],y-c[1])<c[2]+PR)return true;if(CAR&&drect(x,y,CAR)<PR)return true;if(window.WDS)for(const S of WDS)if(S.tb>.04&&drect(x,y,S.lr)<PR)return true;if(window.BDS)for(const D of BDS)if(D.p<.97){if(drect(x,y,D.nr)<PR)return true}else if(drect(x,y,D.lr)<PR||(D.lr2&&drect(x,y,D.lr2)<PR))return true;   /* drzwi wewnetrzne: zamkniete / w ruchu blokuja otwor, otwarte - tylko skrzydlo przy scianie */return false},
- gh=(x,y)=>{if(window.HOUSE){const f=HOUSE.floorAt(x,y);if(f!==null)return f}if(!pip(x,y,PLY)){const w=WT(x,y);if(w[0]>1.3&&w[0]<5.4&&w[1]>-.1&&w[1]<2.1)return -.30;return window.RDW&&pip(x,y,RDW)?-.38:-.34}if(pip(x,y,DECK))return 0;for(const r of STEPS)if(inr(x,y,r))return -.166;
+ gh=(x,y)=>{if(window.__climbH!=null)return window.__climbH;if(window.HOUSE){const f=HOUSE.floorAt(x,y);if(f!==null)return f}if(!pip(x,y,PLY)){const w=WT(x,y);if(w[0]>1.3&&w[0]<5.4&&w[1]>-.1&&w[1]<2.1)return -.30;return window.RDW&&pip(x,y,RDW)?-.38:-.34}if(pip(x,y,DECK))return 0;for(const r of STEPS)if(inr(x,y,r))return -.166;
   if(x>=7.25&&x<=10.05){if(y>=-.4&&y<=2.5)return 0;if(y>=-.8&&y<-.4)return -.15}
   if(x>=.87&&x<=6.45&&y>=-5&&y<=0)return -.30+.05*(y+5)/5;return -.30},
  ex=document.createElement('button'),ht=document.createElement('div');
@@ -3741,6 +3744,120 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
   else{window.__walkLast={x:W.x,z:W.z,yaw:W.yaw,pit:W.pit};W.on=false;if(window.IL)IL.intensity=0;document.body.classList.remove('walking');window.__walkJoyReset();if(window.__walkMenu)window.__walkMenu(false);if(window.__fabLayout)window.__fabLayout();ht.classList.remove('show');cam.rotation.order='XYZ';cam.fov=S.fov;cam.near=S.near;cam.updateProjectionMatrix();cam.position.copy(S.p);ctl.target.copy(S.t);ctl.enabled=true;ctl.update()}
   if(fb)fb.classList.toggle('act',W.on);dirty=true};
  ex.addEventListener('click',()=>window.__walkToggle(false))}
+
+/* ===== WYLAZ STRYCHOWY (garaz -> strych): otwor 120 x 80 cm w stropie wg rzutu A-1 (293 cm od lica sciany zachodniej, 50 cm od lica sciany tylnej), klapa izolowana, drabina 3-sekcyjna skladana, napęd elektryczny (silownik liniowy) ===== */
+(()=>{
+const X0=3.38,X1=4.58,Y0=5.05,Y1=5.85,ZC=2.70,ZS=2.88,ZU=3.16,ZG=-.25,CX=(X0+X1)/2,CY=(Y0+Y1)/2;
+window.__HATCH={rect:[X0,Y0,X1,Y1],open:0,target:0};
+const mt=(c,o)=>M(c,Object.assign({roughness:.6},o||{})),pine=mt(0xd7ae74,{roughness:.7}),white=mt(0xf4f4f1,{roughness:.55}),wool=mt(0xe6cf7a,{roughness:.95}),steel=mt(0x4a4d51,{roughness:.4,metalness:.7}),dark=mt(0x15171a,{roughness:.6}),rub=mt(0x0c0c0d,{roughness:.9}),led=new THREE.MeshBasicMaterial({color:0x2fdc6a}),ledR=new THREE.MeshBasicMaterial({color:0xdc3a2f});
+const G=new THREE.Group();G.name='wylaz_strychowy';scene.add(G);
+const box=(par,x0,x1,y0,y1,z0,z1,m,nm)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);me.castShadow=me.receiveShadow=true;if(nm)me.name=nm;par.add(me);return me};
+/* plan (x,y) -> swiat (x,.,-y) */
+const pb=(par,x0,x1,py0,py1,z0,z1,m,nm)=>box(par,x0,x1,z0,z1,-py1,-py0,m,nm);
+/* --- oscieznica izolowana: obudowa 6 cm w calej grubosci stropu i warstw podlogi (+2,70...+3,16), wypelnienie welna miedzy oscieznica a murem; listwa maskujaca 5 cm pod stropem --- */
+const T=.06,e=.001;
+pb(G,X0+e,X1-e,Y0+e,Y0+T,ZC,ZU,pine,'oscieznica');pb(G,X0+e,X1-e,Y1-T,Y1-e,ZC,ZU,pine,'oscieznica');
+pb(G,X0+e,X0+T,Y0+T,Y1-T,ZC,ZU,pine,'oscieznica');pb(G,X1-T,X1-e,Y0+T,Y1-T,ZC,ZU,pine,'oscieznica');
+/* przylga klapy (listwa 2 cm na wewnetrznym licu, uszczelka EPDM) */
+const IX0=X0+T,IX1=X1-T,IY0=Y0+T,IY1=Y1-T;
+pb(G,IX0,IX1,IY0,IY0+.02,ZC+.14,ZC+.16,white,'przylga');pb(G,IX0,IX1,IY1-.02,IY1,ZC+.14,ZC+.16,white,'przylga');pb(G,IX0,IX0+.02,IY0+.02,IY1-.02,ZC+.14,ZC+.16,white,'przylga');pb(G,IX1-.02,IX1,IY0+.02,IY1-.02,ZC+.14,ZC+.16,white,'przylga');
+/* opaska maskujaca na stropie od strony garazu */
+pb(G,X0-.05,X1+.05,Y0-.05,Y0,ZC-.012,ZC,white,'opaska');pb(G,X0-.05,X1+.05,Y1,Y1+.05,ZC-.012,ZC,white,'opaska');pb(G,X0-.05,X0,Y0,Y1,ZC-.012,ZC,white,'opaska');pb(G,X1,X1+.05,Y0,Y1,ZC-.012,ZC,white,'opaska');
+/* --- klapa: panel izolowany 1,07 x 0,67 x 0,14 m (poszycie biale, rdzen z welny/PIR), zawias fortepianowy przy tylnej krawedzi, os na gorze klapy --- */
+const LW=IX1-IX0-.01,LD=IY1-IY0-.01,LT=.14,HZ=ZC+LT;   /* os zawiasu: gorna tylna krawedz klapy */
+const lid=new THREE.Group();lid.position.set(CX,HZ,-(IY1-.005));G.add(lid);
+box(lid,-LW/2,LW/2,-LT,0,0,LD,white,'klapa');box(lid,-LW/2+.02,LW/2-.02,-LT+.012,-.002,.02,LD-.02,wool,'klapa_rdzen');
+box(lid,-LW/2,LW/2,-.003,.0,0,LD,white);
+box(lid,-.05,.05,-.012,.0,LD-.06,LD-.01,steel);    /* uchwyt/zaczep ciagnika przy krawedzi czolowej */
+box(lid,-LW/2,LW/2,-.03,.0,-.01,.008,steel,'zawias');
+/* --- drabina: 3 sekcje po 1,00 m + stopa teleskopowa 0,60 m; szerokosc 0,46 m; oś obrotu przy tylnej scianie ramy, 3,8 cm od prawej krawedzi (x = 4,49) --- */
+const AX=4.49,AZ=ZC+LT+.02,LL=1.0,WID=.46,SW=.045,ST=.07,OFF=.075;
+const sect=(nm)=>{const g=new THREE.Group();g.name=nm;box(g,-LL,0,-ST/2,ST/2,-WID/2,-WID/2+SW,pine);box(g,-LL,0,-ST/2,ST/2,WID/2-SW,WID/2,pine);
+ for(let i=0;i<4;i++){const x=-.125-i*.25;box(g,x-.015,x+.015,-.014,.014,-WID/2+SW,WID/2-SW,pine)}   /* szczeble 30 mm co 25 cm */
+ box(g,-.03,0,-ST/2-.004,ST/2+.004,-WID/2-.004,WID/2+.004,steel);return g};
+const g1=new THREE.Group();g1.position.set(AX,AZ,-CY);G.add(g1);g1.add(sect('drabina_1'));
+const g2=new THREE.Group();g1.add(g2);g2.add(sect('drabina_2'));g2.position.set(-LL,0,0);
+const g3=new THREE.Group();g2.add(g3);g3.add(sect('drabina_3'));g3.position.set(-LL,0,0);
+const FL=.7,foot=new THREE.Group();g3.add(foot);   /* stopa: dwa wsuwane ceowniki + stopki gumowe */
+box(foot,-FL,0,-.017,.017,-WID/2-.05,-WID/2-.005,steel);box(foot,-FL,0,-.017,.017,WID/2+.005,WID/2+.05,steel);
+box(foot,-FL-.02,-FL+.05,-.02,.02,-WID/2-.06,-WID/2+.0,rub);box(foot,-FL-.02,-FL+.05,-.02,.02,WID/2-.0,WID/2+.06,rub);
+box(foot,-FL+.12,-FL+.15,-.012,.012,-WID/2-.005,WID/2+.005,steel);
+/* kat spoczynkowy: stopa na posadzce garazu */
+const EXT=.6,TOT=3*LL+EXT,ALPHA=Math.asin((AZ-ZG-.02)/TOT);
+window.__HATCH.alpha=ALPHA;window.__HATCH.foot=[AX-(TOT)*Math.cos(ALPHA),CY];window.__HATCH.top=[AX,CY,AZ];
+/* --- napęd: silownik liniowy 24 V (korpus + trzpien) miedzy tylna sciana ramy a klapa; sterownik z diodami w obudowie na ramie --- */
+const MP=new THREE.Vector3(CX-.38,ZC+.31,-(IY1-.012));   /* mocowanie silownika (wspornik na ramie) */
+box(G,MP.x-.03,MP.x+.03,MP.y-.03,MP.y+.03,-(IY1-.0),-(IY1-.03),steel,'wspornik');
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.26,16),dark),rod=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,1,12),steel);body.castShadow=rod.castShadow=true;G.add(body,rod);
+box(G,CX+.38,CX+.50,-(IY1-.0),-(IY1-.03),ZC+.17,ZC+.30,white,'sterownik');
+box(G,CX+.40,CX+.43,-(IY1-.03),-(IY1-.034),ZC+.27,ZC+.285,led,'dioda');
+const upv=new THREE.Vector3(0,1,0);
+const QL=new THREE.Vector3(-.38,.006,.28);   /* punkt zaczepu na klapie (lokalnie) */
+/* --- wlacznik scienny w garazu przy wyłazie: panel z dwoma przyciskami i dioda stanu --- */
+const sw=new THREE.Group();sw.name='wlacznik_wylazu';G.add(sw);
+{const sx=4.95,sy=6.35-.0,zc=1.25;box(sw,sx-.045,sx+.045,zc-.075,zc+.075,-(sy-.012),-(sy+.0),white,'wl_plyta');
+ box(sw,sx-.03,sx+.03,zc+.015,zc+.055,-(sy-.016),-(sy-.012),mt(0x9aa0a6),'wl_gora');box(sw,sx-.03,sx+.03,zc-.055,zc-.015,-(sy-.016),-(sy-.012),mt(0x9aa0a6),'wl_dol');
+ window.__HATCH.ledM=box(sw,sx+.032,sx+.040,zc-.004,zc+.004,-(sy-.018),-(sy-.012),led,'wl_dioda')}
+/* --- animacja --- */
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),seg=(p,a,b)=>ease((p-a)/(b-a)),H=window.__HATCH;
+H.apply=()=>{const p=H.open;
+ const wl=seg(p,0,.22);lid.rotation.x=wl*Math.PI/2*1.0;   /* klapa opada do pionu (zwisa przy tylnej scianie ramy) */
+ const a1=seg(p,.22,.46),a1b=seg(p,.80,1.0);let th1=a1*Math.PI/2;th1=th1+(ALPHA-Math.PI/2)*a1b;g1.rotation.z=th1;
+ const th2=Math.PI*(1-seg(p,.40,.66)),th3=Math.PI*(1-seg(p,.58,.80));
+ g2.rotation.z=th2;g2.position.y=OFF*th2/Math.PI;g3.rotation.z=th3;g3.position.y=OFF*th3/Math.PI*Math.cos(th2);
+ const ex=seg(p,.74,.98);
+ foot.position.x=-.3-EXT*ex;   /* stopa wsunieta w ostatnia sekcje (schowana) -> wysunieta o 0,6 m */
+ /* silownik */lid.updateMatrixWorld(true);const Q=QL.clone();lid.localToWorld(Q);const d=Q.clone().sub(MP),L=d.length();d.normalize();
+ const q=new THREE.Quaternion().setFromUnitVectors(upv,d);body.quaternion.copy(q);body.position.copy(MP).addScaledVector(d,.13);
+ const rl=Math.max(.02,L-.26);rod.scale.set(1,rl,1);rod.quaternion.copy(q);rod.position.copy(MP).addScaledVector(d,.26+rl/2);
+ if(H.ledM)H.ledM.material=p>.5?led:ledR;dirty=true};
+H.apply();
+/* sterowanie: chip w menu + przyciski w trybie spaceru; naped ~7 s (otwieranie) / ~6 s (zamykanie) */
+let last=performance.now();
+(function tick(t){requestAnimationFrame(tick);const dt=Math.min(.1,(t-last)/1000);last=t;if(Math.abs(H.open-H.target)>1e-4){const sp=H.target>H.open?1/7:1/6;H.open+=Math.sign(H.target-H.open)*Math.min(Math.abs(H.target-H.open),sp*dt);H.apply();const c=document.getElementById('hch');if(c)c.classList.toggle('on',H.target>.5)}})(last);
+H.toggle=()=>{H.target=H.target>.5?0:1;const c=document.getElementById('hch');if(c)c.classList.toggle('on',H.target>.5)};
+window.__hatchToggle=H.toggle;
+document.addEventListener('DOMContentLoaded',()=>{});
+const chip=document.getElementById('hch');if(chip)chip.onclick=()=>H.toggle();
+
+/* ---- tryb spaceru: przyciski kontekstowe i wejscie/zejscie po drabinie ---- */
+const W=window.WALK;
+if(W){
+ const box2=document.createElement('div');box2.id='wkc';box2.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:41;display:none;gap:8px;flex-direction:column;align-items:center';
+ const mk=()=>{const b=document.createElement('button');b.type='button';b.style.cssText='padding:9px 18px;border-radius:22px;font:600 13px system-ui,sans-serif;color:#fff;cursor:pointer;background:var(--lg-tint),var(--lg-bg);border:1px solid var(--lg-bd);box-shadow:var(--lg-sh);-webkit-backdrop-filter:var(--lg-f);backdrop-filter:var(--lg-f);text-shadow:0 1px 6px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;display:none';['pointerdown','pointerup','touchstart'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation()));box2.appendChild(b);return b};
+ const b1=mk(),b2=mk();document.body.appendChild(box2);
+ const CL={on:false,dir:1,t:0,D:6.2,sx:0,sz:0,sy:0,syaw:0},ALPHAt=Math.tan(ALPHA),xlad=h=>AX-(AZ-h)/ALPHAt,EXIT=[4.97,CY],ang=(a,b)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return a+d};
+ const FOOT=()=>H.foot;
+ const lerp=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
+ const path=(u)=>{   /* po drabinie w gore: pozycja planu (x,y), wysokosc stop h, yaw */
+  const xf=FOOT()[0]-.5,hb=ZG;
+  if(u<.18){const k=sm(u/.18);return{x:lerp(CL.sx,xf,k),y:lerp(CL.sy,CY,k),h:ZG,yaw:ang(CL.syaw,Math.PI/2)*k+CL.syaw*(1-k)}}
+  if(u<.78){const s=(u-.18)/.6,h=lerp(ZG,AZ,s);return{x:xlad(h)-.5,y:CY,h:h,yaw:Math.PI/2}}
+  const k=sm((u-.78)/.22);return{x:lerp(xlad(AZ)-.5,EXIT[0],k),y:CY,h:lerp(AZ,ZU,k),yaw:Math.PI/2}};
+ const start=dir=>{if(CL.on)return;CL.on=true;CL.dir=dir;CL.t=0;CL.D=dir>0?6.4:6.0;CL.sx=W.x;CL.sy=-W.z;CL.syaw=W.yaw;window.__climbH=null;if(dir<0){CL.sx=W.x;CL.sy=-W.z}};
+ const os=window.__walkStep;
+ window.__walkStep=dt=>{if(CL.on){dt=Math.min(dt||0,.1);CL.t+=dt/CL.D;const u=Math.min(1,CL.t),uu=CL.dir>0?u:1-u;let P;
+   if(CL.dir>0)P=path(uu);else{ /* w dol: trasa odwrocona, start = pozycja przy wylazie */
+    const xf=FOOT()[0]-.5;const s=uu;if(s<.18){const k=sm(s/.18);P={x:lerp(xf,xf-.15,0),y:CY,h:ZG,yaw:Math.PI/2};P.x=lerp(xf,xf-.0,k)} else P=path(uu);
+    if(uu>.78){}}
+   W.jx=W.jy=W.lx=W.ly=0;W.keys={};W.vx=W.vz=0;W.x=P.x;W.z=-P.y;{const tg=ang(CL.syaw,Math.PI/2);W.yaw=lerp(CL.syaw,tg,sm(Math.min(1,u*4)))}W.pit=lerp(W.pit,.18,Math.min(1,dt*3));window.__climbH=P.h;
+   if(CL.dir>0&&uu>.78)window.ATTIC=true;if(CL.dir<0&&uu<.78)window.ATTIC=false;
+   if(u>=1){CL.on=false;window.__climbH=null;window.ATTIC=CL.dir>0;if(CL.dir<0){W.x=FOOT()[0]-.62;W.z=-CY;W.yaw=ang(W.yaw,-Math.PI/2)}W.y=null}}
+  return os(dt)};
+ const dist=(x,y,px,py)=>Math.hypot(x-px,y-py);
+ const refresh=()=>{const on=W.on&&!CL.on;box2.style.display='flex';let s1='',s2='',a1=null,a2=null;
+  if(!W.on||CL.on){box2.style.display='none';return}
+  const x=W.x,y=-W.z,att=!!window.ATTIC,p=H.open,moving=Math.abs(H.open-H.target)>1e-3;
+  const nearH=att?dist(x,y,CX,CY)<2.6:(x>.45&&x<6.8&&y>.45&&y<6.4&&dist(x,y,CX,CY)<3.4),nearF=!att&&dist(x,y,FOOT()[0]-.5,CY)<1.5,nearE=att&&dist(x,y,EXIT[0],EXIT[1])<1.6;
+  if(moving){if(nearH||nearF||nearE){s1=H.target>.5?'Wyłaz otwiera się…':'Wyłaz zamyka się…';a1=null}}
+  else if(nearF&&p>.97){s1='Wejdź po drabinie na strych';a1=()=>start(1);s2='Zamknij wyłaz (drabina się złoży)';a2=()=>H.toggle()}
+  else if(nearE&&p>.97){s1='Zejdź po drabinie do garażu';a1=()=>start(-1);s2='Zamknij wyłaz';a2=()=>H.toggle()}
+  else if(nearH&&p<.03){s1='Otwórz wyłaz strychowy';a1=()=>H.toggle()}
+  else if(nearH&&p>.97){s1='Zamknij wyłaz strychowy';a1=()=>H.toggle()}
+  const set=(b,t,f)=>{b.style.display=t?'block':'none';b.textContent=t;b.onclick=f?(e=>{e.stopPropagation();f()}):null;b.style.opacity=f?1:.75};set(b1,s1,a1);set(b2,s2,a2);box2.style.display=(s1||s2)?'flex':'none'};
+ setInterval(refresh,150);
+}
+})();
 
 (function loop(t){requestAnimationFrame(loop);
  /* gdy otwarta jest nakladka renderu (ray tracing), caly raster, animacje i odtwarzanie czasu sa wstrzymane - inaczej co klatke rysowany jest ciezki widok pod nakladka i path tracer nie dostaje GPU (0 probek) */
