@@ -1985,12 +1985,10 @@ const fillM=[];murFill.forEach(b=>fillM.push(b));
 /* platwie posrednie */
 PUR.forEach(p=>pushM(TIM,p.PL,p.pc.latY?[0,1,0]:[1,0,0],[]));
 /* platwie kalenicowe */
-KAL.forEach(s=>{const a=[s.A[0],s.A[2]],b=[s.B[0],s.B[2]],len=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/len,(b[1]-a[1])/len],nn=[-u[1],u[0]],zt=s.A[1]-SV,zb=zt-.25,h=.07,
- PL=[[nn[0],nn[1],0,nn[0]*a[0]+nn[1]*a[1]+h],[-nn[0],-nn[1],0,-(nn[0]*a[0]+nn[1]*a[1]-h)],[u[0],u[1],0,u[0]*b[0]+u[1]*b[1]],[-u[0],-u[1],0,-(u[0]*a[0]+u[1]*a[1])],[0,0,-1,-zb]];
- /* kalenicowa 14/25: gora scieta po plaszczyznach krokwi (rowno z grzbietem krokwi), krokwie opieraja sie na jej bokach przez zacios pionowy */
- const seen=[];PCS.forEach(pc=>{if(Math.abs(planeZ(pc,a[0],a[1])-s.A[1])>2e-3||Math.abs(planeZ(pc,b[0],b[1])-s.A[1])>2e-3)return;const key=pc.pl.map(v=>v.toFixed(4)).join();if(seen.includes(key))return;seen.push(key);const[A1,B1,C1]=pc.pl,nl=Math.hypot(A1,B1,1);PL.push([-A1/nl,-B1/nl,1/nl,(C1-SV)/nl])});
- if(seen.length<2)PL.push([0,0,1,zt]);
- s.kal={a,b,u,nn,zt,zb,len};pushM(TIM,PL,[u[0],u[1],0],[])});
+KAL.forEach(s=>{const a=[s.A[0],s.A[2]],b=[s.B[0],s.B[2]],len=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/len,(b[1]-a[1])/len],nn=[-u[1],u[0]],zt=kalTop(s),zb=zt-.14,h=.07,
+ PL=[[nn[0],nn[1],0,nn[0]*a[0]+nn[1]*a[1]+h],[-nn[0],-nn[1],0,-(nn[0]*a[0]+nn[1]*a[1]-h)],[u[0],u[1],0,u[0]*b[0]+u[1]*b[1]],[-u[0],-u[1],0,-(u[0]*a[0]+u[1]*a[1])],[0,0,1,zt],[0,0,-1,-zb]];
+ /* K-4a: platew kalenicowa 14/14 pod krokwiami; krokwie schodza sie na osi kalenicy (ciecie pionowe) i opieraja na gornej krawedzi platwi przez zacios (wkret stozkowy 8x250) */
+ s.kal={a,b,u,nn,zt,zb,len};s.kal.box=Math.abs(u[0])>.5?BOXP(Math.min(a[0],b[0]),Math.max(a[0],b[0]),a[1]-h,a[1]+h,zb,zt):BOXP(a[0]-h,a[0]+h,Math.min(a[1],b[1]),Math.max(a[1],b[1]),zb,zt);pushM(TIM,PL,[u[0],u[1],0],[])});
 /* krokwie narozne (10/22) i koszowe */
 const edgeNear=(pt)=>PCS.filter(pc=>edgesOf(pc).some(e=>{const t=((pt[0]-e.p[0])*(e.q[0]-e.p[0])+(pt[1]-e.p[1])*(e.q[1]-e.p[1]))/(e.L*e.L);if(t<-.02||t>1.02)return false;return Math.hypot(pt[0]-e.p[0]-t*(e.q[0]-e.p[0]),pt[1]-e.p[1]-t*(e.q[1]-e.p[1]))<.02}));
 const EVedges=EV.map((p,i)=>{const q=EV[(i+1)%EV.length],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);return{p,q,L,no:[dy/L,-dx/L]}});
@@ -2015,7 +2013,7 @@ PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;
  winz.forEach(w=>{axes.push(w.c-TRIM,w.c+TRIM)});
  const lateral=(c,h)=>latY?[[0,1,0,c+h],[0,-1,0,-(c-h)]]:[[1,0,0,c+h],[-1,0,0,-(c-h)]];
  axes.forEach(c=>{const x0=latY?cm:c,y0=latY?c:cm,p0=[x0,y0,planeZ(pc,x0,y0)-SV],d0=dot3(b,p0);
-  pushM(TIM,lateral(c,RWd/2).concat([[b[0],b[1],b[2],d0],[-b[0],-b[1],-b[2],-(d0-RHt)]],polyPL(pc,.07,.05,false,false),[[0,0,-1,-SOF]]),tax,[],true);
+  pushM(TIM,lateral(c,RWd/2).concat([[b[0],b[1],b[2],d0],[-b[0],-b[1],-b[2],-(d0-RHt)]],polyPL(pc,0,.05,false,false),[[0,0,-1,-SOF]]),tax,[],true);
   /* kontrlata 40x50 na grzbiecie krokwi, skrocona przy narozach i kalenicy */
   pushM(TIM2,lateral(c,.02).concat([[b[0],b[1],b[2],d0+.05],[-b[0],-b[1],-b[2],-d0]],polyPL(pc,.12,.09,false,false)),tax,[])});
  /* wymiany przy oknach: dwa podciagi 8/18 miedzy podwojnymi krokwiami */
@@ -2052,7 +2050,7 @@ PDFSQ.forEach(q=>{let[x,y]=toM(q),top=null,pur=null;const SN=.2;
    pushM(TIM,PL,ax,[])})}});
 window.__POSTS=POSTS.length;window.__POSTXY=POSTS;window.__POSTDROP=DROP;
 /* ---------- wykonanie (z odejmowaniem murlat/platwi od krokwi: zacios prosty) ---------- */
-const SUPPORT=[].concat(MB,PUR.map(p=>p.pc.latY?BOXP(p.c-PW/2,p.c+PW/2,p.lo,p.hi,PBz,PTz):BOXP(p.lo,p.hi,p.c-PW/2,p.c+PW/2,PBz,PTz)));
+const SUPPORT=[].concat(MB,KAL.map(k=>k.kal.box),PUR.map(p=>p.pc.latY?BOXP(p.c-PW/2,p.c+PW/2,p.lo,p.hi,PBz,PTz):BOXP(p.lo,p.hi,p.c-PW/2,p.c+PW/2,PBz,PTz)));
 let nMem=0;
 LIST.forEach(m=>{let parts=[m.PL];if(m.sup)SUPPORT.forEach(sb=>{parts=minusBox(parts,sb)});m.subs.forEach(sb=>{parts=minusBox(parts,sb)});emitAll(m.k,parts,m.tax);nMem++});
 /* membrana (folia wstepnego krycia): na krokwiach, z otworami na okna dachowe */
