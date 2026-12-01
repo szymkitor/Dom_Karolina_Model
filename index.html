@@ -227,7 +227,7 @@ body.walking #wkt{display:flex}
   <h5 class="sub">Garaż i technika</h5>
   <div class="chips elg"><button id="bd2" title="Otwórz / zamknij">Garaż – wiatrołap</button><button id="bd9" title="Otwórz / zamknij">Garaż – kotłownia</button></div>
   <h5 class="sub">Wyłaz na strych</h5>
-  <div class="chips elg"><button id="hch" title="Otwórz / zamknij (napęd elektryczny)">Wyłaz strychowy – automat</button></div>
+  <div class="chips elg"><button id="hch" title="Otwórz / zamknij (napęd elektryczny)">Wyłaz strychowy</button></div>
   <small class="hint">Wyłaz izolowany 120 × 80 cm w stropie garażu (rzut A-1): klapa z rdzeniem z wełny, drabina 3-sekcyjna składana, siłownik elektryczny. W trybie spaceru przy wyłazie pojawiają się przyciski otwierania i wejścia na strych.</small>
   <small class="hint">Drzwi do kotłowni (EI30, stalowe) mają samozamykacz z ramieniem przegubowym, które porusza się razem ze skrzydłem.</small></section>
  <section class="fold" id="secWin"><h3>Okna i rolety</h3>
@@ -272,7 +272,7 @@ const ins=(()=>{const d=document.createElement('div');d.style.cssText='position:
 const W=()=>document.documentElement.clientWidth,H=()=>Math.min(document.documentElement.clientHeight,innerHeight,(window.visualViewport&&visualViewport.height)||1e9);
 let mx=0,my=0,menu=false,cur=-1;const TP=subs.map(()=>[0,0]);
 /* menu radialne: bąbelki podrzędne układają się na łuku (lub kilku łukach) wokół głównego, w stronę wnętrza ekranu */
-const blk=()=>{const r=[];if(document.body.classList.contains('walking'))['wkj','wkl','wkx','wkt'].forEach(id=>{const e=document.getElementById(id);if(e&&e.offsetWidth){const b=e.getBoundingClientRect();r.push([b.left,b.top,b.right,b.bottom])}});return r};
+const blk=()=>{const r=[];if(document.body.classList.contains('walking'))['wkj','wkl','wkx','wkt','wkc'].forEach(id=>{const e=document.getElementById(id);if(e&&e.offsetWidth){const b=e.getBoundingClientRect();r.push([b.left,b.top,b.right,b.bottom])}});return r};
 function arcOf(cx,cy,R){const w=W(),h=H(),m=SS/2+8,bk=blk(),bm=SS/2+6,x0=ins.l+m,x1=w-ins.r-m,y0=ins.t+m,y1=h-ins.b-m,N=72,st=Math.PI*2/N,ok=[];for(let i=0;i<N;i++){const a=i*st,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);ok.push(x>=x0&&x<=x1&&y>=y0&&y<=y1&&!bk.some(b=>x>b[0]-bm&&x<b[2]+bm&&y>b[1]-bm&&y<b[3]+bm))}
  if(ok.every(v=>v))return{start:-Math.PI/2,len:st*(N-1)};let best={start:0,len:0};
  for(let s=0;s<N;s++){if(!ok[s]||ok[(s-1+N)%N])continue;let L=0;while(L<N&&ok[(s+L)%N])L++;if((L-1)*st>best.len)best={start:s*st,len:(L-1)*st}}return best}
@@ -3101,7 +3101,7 @@ const ROOMLAMPS=[
  ['r_l9',[[2.88,9.3]],[2.88,9.3],4],
  ['r_sp',[[6.4,9.58]],[6.4,9.58],3.2],
  ['r_tech',[[2.02,7.58]],[2.02,7.58],4.5],
- ['r_garaz',[[3.66,4.15]],[3.66,4.15],8]];
+ ['r_garaz',[[3.66,4.65]],[3.66,4.65],8]];
 {const bd=M(0xf3f2ee,{roughness:.55}),rim=M(0xd9d8d3,{roughness:.4,metalness:.3}),CY=2.70;
  ROOMLAMPS.forEach(([id,fx,pl,dist])=>{const bulbs=[];
   fx.forEach(([x,y])=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.035,32),bd);a.position.set(x,CY-.0175,-y);scene.add(a);statics.push(a);
@@ -3661,7 +3661,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
   if(x>=7.25&&x<=10.05){if(y>=-.4&&y<=2.5)return 0;if(y>=-.8&&y<-.4)return -.15}
   if(x>=.87&&x<=6.45&&y>=-5&&y<=0)return -.30+.05*(y+5)/5;return -.30},
  ex=document.createElement('button'),ht=document.createElement('div');
- ex.id='wkx';ex.textContent='Wyjdź ze spaceru';ht.id='wkh';const DT=ht.textContent='Lewy joystick: chodzenie · prawy joystick lub przeciąganie po ekranie: rozglądanie';
+ ex.id='wkx';ex.textContent='Wyjdź ze spaceru';ht.id='wkh';const DT=ht.textContent='Lewy joystick: chodzenie · prawy joystick lub przeciąganie po ekranie: rozglądanie · przy obiekcie pojawia się przycisk (klawisz E: najbliższy)';
  const JP=(()=>{try{return JSON.parse(localStorage.getItem('walkJ2')||'{}')}catch(e){return{}}})(),JS=id=>{try{localStorage.setItem('walkJ2',JSON.stringify(JP))}catch(e){}},
   mn=document.createElement('div'),MI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   let mT=null,mFor=null,EDIT=null;mn.id='wkm';mn.innerHTML=MI;
@@ -3823,39 +3823,65 @@ const chip=document.getElementById('hch');if(chip)chip.onclick=()=>H.toggle();
 /* ---- tryb spaceru: przyciski kontekstowe i wejscie/zejscie po drabinie ---- */
 const W=window.WALK;
 if(W){
- const box2=document.createElement('div');box2.id='wkc';box2.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:41;display:none;gap:8px;flex-direction:column;align-items:center';
- const mk=()=>{const b=document.createElement('button');b.type='button';b.style.cssText='padding:9px 18px;border-radius:22px;font:600 13px system-ui,sans-serif;color:#fff;cursor:pointer;background:var(--lg-tint),var(--lg-bg);border:1px solid var(--lg-bd);box-shadow:var(--lg-sh);-webkit-backdrop-filter:var(--lg-f);backdrop-filter:var(--lg-f);text-shadow:0 1px 6px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;display:none';['pointerdown','pointerup','touchstart'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation()));box2.appendChild(b);return b};
+ const box2=document.createElement('div');box2.id='wkc';box2.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:210px;max-width:calc(100vw - 24px);z-index:41;display:none;gap:7px;flex-direction:column;align-items:center';
+ const mk=()=>{const b=document.createElement('button');b.type='button';b.style.cssText='padding:8px 16px;border-radius:20px;font:600 13px/1.25 system-ui,sans-serif;max-width:100%;text-align:center;color:#fff;cursor:pointer;background:var(--lg-tint),var(--lg-bg);border:1px solid var(--lg-bd);box-shadow:var(--lg-sh);-webkit-backdrop-filter:var(--lg-f);backdrop-filter:var(--lg-f);text-shadow:0 1px 6px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;display:none';['pointerdown','pointerup','touchstart'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation()));box2.appendChild(b);return b};
  const b1=mk(),b2=mk();document.body.appendChild(box2);
  const CL={on:false,dir:1,t:0,D:6.2,sx:0,sz:0,sy:0,syaw:0},ALPHAt=Math.tan(ALPHA),xlad=h=>AX-(AZ-h)/ALPHAt,EXIT=[4.97,CY],ang=(a,b)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return a+d};
  const FOOT=()=>H.foot;
  const lerp=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
- const path=(u)=>{   /* po drabinie w gore: pozycja planu (x,y), wysokosc stop h, yaw */
-  const xf=FOOT()[0]-.5,hb=ZG;
-  if(u<.18){const k=sm(u/.18);return{x:lerp(CL.sx,xf,k),y:lerp(CL.sy,CY,k),h:ZG,yaw:ang(CL.syaw,Math.PI/2)*k+CL.syaw*(1-k)}}
-  if(u<.78){const s=(u-.18)/.6,h=lerp(ZG,AZ,s);return{x:xlad(h)-.5,y:CY,h:h,yaw:Math.PI/2}}
-  const k=sm((u-.78)/.22);return{x:lerp(xlad(AZ)-.5,EXIT[0],k),y:CY,h:lerp(AZ,ZU,k),yaw:Math.PI/2}};
- const start=dir=>{if(CL.on)return;CL.on=true;CL.dir=dir;CL.t=0;CL.D=dir>0?6.4:6.0;CL.sx=W.x;CL.sy=-W.z;CL.syaw=W.yaw;window.__climbH=null;if(dir<0){CL.sx=W.x;CL.sy=-W.z}};
+
+ /* trasa kamery (x, wysokosc oczu, pochylenie): pod stropem dochodzi do otworu, przechodzi przez niego PIONOWO miedzy licami oscieznicy (x 3,50-4,45, y 5,45), dopiero nad podloga poddasza idzie na przod - kamera nigdy nie przecina stropu */
+ const EYE=1.62,WP=[[null,ZG+EYE,0],[2.55,2.05,.15],[3.50,2.42,.35],[3.80,2.78,.55],[3.95,3.25,.55],[4.10,3.75,.35],[4.40,4.30,.2],[EXIT[0],ZU+EYE,.15]];
+ const segL=[];let tot=0;for(let i=1;i<WP.length;i++){const a=WP[i-1],b=WP[i],ax=a[0]===null?FOOT()[0]-.5:a[0];segL.push(Math.hypot(b[0]-ax,b[1]-a[1]));tot+=segL[i-1]}
+ const path=s=>{   /* s 0..1 wzdluz trasy; zwraca x, y(plan), wysokosc stop h, pochylenie */
+  const w0=WP[0];w0[0]=FOOT()[0]-.5;let d=Math.min(1,Math.max(0,s))*tot,i=0;while(i<segL.length-1&&d>segL[i]){d-=segL[i];i++}
+  const a=WP[i],b=WP[i+1],k=segL[i]>0?Math.min(1,d/segL[i]):1;return{x:lerp(a[0],b[0],k),y:CY,h:lerp(a[1],b[1],k)-EYE,pit:lerp(a[2],b[2],k),eye:lerp(a[1],b[1],k)}};
+ const start=dir=>{if(CL.on)return;CL.on=true;CL.dir=dir;CL.t=0;CL.D=dir>0?7.0:6.5;CL.sx=W.x;CL.sy=-W.z;CL.syaw=W.yaw;CL.sh=W.y!=null?W.y:(dir>0?ZG+EYE:ZU+EYE);window.__climbH=null};
  const os=window.__walkStep;
- window.__walkStep=dt=>{if(CL.on){dt=Math.min(dt||0,.1);CL.t+=dt/CL.D;const u=Math.min(1,CL.t),uu=CL.dir>0?u:1-u;let P;
-   if(CL.dir>0)P=path(uu);else{ /* w dol: trasa odwrocona, start = pozycja przy wylazie */
-    const xf=FOOT()[0]-.5;const s=uu;if(s<.18){const k=sm(s/.18);P={x:lerp(xf,xf-.15,0),y:CY,h:ZG,yaw:Math.PI/2};P.x=lerp(xf,xf-.0,k)} else P=path(uu);
-    if(uu>.78){}}
-   W.jx=W.jy=W.lx=W.ly=0;W.keys={};W.vx=W.vz=0;W.x=P.x;W.z=-P.y;{const tg=ang(CL.syaw,Math.PI/2);W.yaw=lerp(CL.syaw,tg,sm(Math.min(1,u*4)))}W.pit=lerp(W.pit,.18,Math.min(1,dt*3));window.__climbH=P.h;
-   if(CL.dir>0&&uu>.78)window.ATTIC=true;if(CL.dir<0&&uu<.78)window.ATTIC=false;
+ window.__walkStep=dt=>{if(CL.on){dt=Math.min(dt||0,.1);CL.t+=dt/CL.D;const u=Math.min(1,CL.t),ap=.14;let P;
+   if(CL.dir>0){if(u<ap){const k=sm(u/ap),p0=path(0);P={x:lerp(CL.sx,p0.x,k),y:lerp(CL.sy,CY,k),h:lerp(CL.sh-EYE,p0.h,k),pit:p0.pit}}else{const k=sm((u-ap)/(1-ap));P=path(k)}}
+   else{if(u<ap){const k=sm(u/ap),p1=path(1);P={x:lerp(CL.sx,p1.x,k),y:lerp(CL.sy,CY,k),h:lerp(CL.sh-EYE,p1.h,k),pit:p1.pit}}else{const k=sm((u-ap)/(1-ap));P=path(1-k)}}
+   W.jx=W.jy=W.lx=W.ly=0;W.keys={};W.vx=W.vz=0;W.x=P.x;W.z=-P.y;{const tg=ang(CL.syaw,Math.PI/2);W.yaw=lerp(CL.syaw,tg,sm(Math.min(1,u*4)))}W.pit=lerp(W.pit,P.pit,Math.min(1,dt*6));window.__climbH=P.h;
+   window.ATTIC=P.h+EYE>ZU+.45;
    if(u>=1){CL.on=false;window.__climbH=null;window.ATTIC=CL.dir>0;if(CL.dir<0){W.x=FOOT()[0]-.62;W.z=-CY;W.yaw=ang(W.yaw,-Math.PI/2)}W.y=null}}
   return os(dt)};
+
+ /* ---- interakcje z obiektami w trybie spaceru: te same przelaczniki co w panelu Elementy (klik w odpowiedni chip), strefy = prostokat obiektu w planie + zasieg ---- */
+ const rdist=(x,y,r)=>Math.hypot(Math.max(r[0]-x,0,x-r[2]),Math.max(r[1]-y,0,y-r[3]));
+ const IT=[   /* id chipa, rodzaj, nazwa, prostokat obiektu [x0,y0,x1,y1], zasieg [m], warunek polozenia (opcjonalny) */
+  ['bd','door','Sypialnia (3)',[4.75,16.94,5.66,17.06],1.3],['bd2','door','Garaż – wiatrołap',[6.92,2.95,7.04,3.85],1.3],['bd3','door','Łazienka główna (9)',[4.35,9.03,4.59,9.93],1.3],
+  ['bd4','door','Gabinet (6)',[4.35,11.76,4.59,12.66],1.3],['bd5','door','Pokój (4)',[4.35,13.68,4.59,14.58],1.3],['bd6','door','Łazienka sypialnia (8)',[4.35,17.93,4.59,18.83],1.3],
+  ['bd7','door','Garderoba (7)',[4.35,19.4,4.59,20.3],1.3],['bd8','door','Pokój (5)',[5.82,14.53,5.94,15.43],1.3],['bd9','door','Garaż – kotłownia',[1.99,6.35,2.89,6.59],1.3],['bdw','door','Salon – wiatrołap',[7.595,6.35,9.105,6.59],1.4],
+  ['dd','door','wejściowe',[7.86,2.56,8.84,2.84],1.6,'ext'],['hs0','door','tarasowe (HS)',[12.91,10.99,14.46,11.05],1.7,'ext'],
+  ['gd','gate','garażowa',[1.16,0,6.16,.45],2.3,'gate'],['gt','gate','wjazdowa',[1,-7.04,8.3,-6.94],2.6,'gate'],['fk0','gate','furtka',[8.75,-7.37,9.91,-7.23],1.8,'gate'],
+  ['sdf','shed','Wiata – strona ulicy',[16.51,-5.63,17.62,-4.52],2.2],['sdr','shed','Wiata – strona ogrodu',[15.21,-4.33,16.32,-3.22],2.2],
+  ['rl0','blind','Sypialnia (3)',[4.92,21.2,5.88,21.4],1.9,null,(x,y)=>y<21.25&&y>19.4&&!window.ATTIC]   /* roleta tylko od wewnatrz domu (z pokoju) */
+ ];
+ const verb=(k,on,nm)=>k=='door'?(on?'Zamknij':'Otwórz')+' drzwi – '+nm:k=='gate'?(on?'Zamknij':'Otwórz')+(nm=='furtka'?' furtkę':' bramę '+nm):k=='shed'?(on?'Zamknij':'Otwórz')+' drzwi: '+nm:(on?'Podnieś':'Opuść')+' roletę – '+nm;
  const dist=(x,y,px,py)=>Math.hypot(x-px,y-py);
- const refresh=()=>{const on=W.on&&!CL.on;box2.style.display='flex';let s1='',s2='',a1=null,a2=null;
-  if(!W.on||CL.on){box2.style.display='none';return}
-  const x=W.x,y=-W.z,att=!!window.ATTIC,p=H.open,moving=Math.abs(H.open-H.target)>1e-3;
+ let ACT=[];
+ const layout=()=>{const j=['wkj','wkl'].map(id=>document.getElementById(id)).filter(e=>e&&e.offsetWidth).map(e=>e.getBoundingClientRect().top),top=j.length?Math.min(...j):innerHeight-190;box2.style.bottom=Math.max(70,innerHeight-top+10)+'px'};   /* przyciski stoja nad joystickami, nigdy na nich */
+ const refresh=()=>{
+  if(!W.on||CL.on){box2.style.display='none';ACT=[];return}
+  const x=W.x,y=-W.z,att=!!window.ATTIC,p=H.open,moving=Math.abs(H.open-H.target)>1e-3,L=[];
   const nearH=att?dist(x,y,CX,CY)<2.6:(x>.45&&x<6.8&&y>.45&&y<6.4&&dist(x,y,CX,CY)<3.4),nearF=!att&&dist(x,y,FOOT()[0]-.5,CY)<1.5,nearE=att&&dist(x,y,EXIT[0],EXIT[1])<1.6;
-  if(moving){if(nearH||nearF||nearE){s1=H.target>.5?'Wyłaz otwiera się…':'Wyłaz zamyka się…';a1=null}}
-  else if(nearF&&p>.97){s1='Wejdź po drabinie na strych';a1=()=>start(1);s2='Zamknij wyłaz (drabina się złoży)';a2=()=>H.toggle()}
-  else if(nearE&&p>.97){s1='Zejdź po drabinie do garażu';a1=()=>start(-1);s2='Zamknij wyłaz';a2=()=>H.toggle()}
-  else if(nearH&&p<.03){s1='Otwórz wyłaz strychowy';a1=()=>H.toggle()}
-  else if(nearH&&p>.97){s1='Zamknij wyłaz strychowy';a1=()=>H.toggle()}
-  const set=(b,t,f)=>{b.style.display=t?'block':'none';b.textContent=t;b.onclick=f?(e=>{e.stopPropagation();f()}):null;b.style.opacity=f?1:.75};set(b1,s1,a1);set(b2,s2,a2);box2.style.display=(s1||s2)?'flex':'none'};
+  const hd=nearF?dist(x,y,FOOT()[0]-.5,CY):nearE?dist(x,y,EXIT[0],EXIT[1]):dist(x,y,CX,CY);
+  if(nearH||nearF||nearE){
+   if(moving)L.push({d:hd-5,t:H.target>.5?'Wyłaz otwiera się…':'Wyłaz zamyka się…'});
+   else{
+    if(nearF&&p>.97)L.push({d:hd-5,t:'Wejdź po drabinie na strych',f:()=>start(1)});
+    if(nearE&&p>.97)L.push({d:hd-5,t:'Zejdź po drabinie do garażu',f:()=>start(-1)});
+    if(p>.97)L.push({d:hd-4,t:'Zamknij wyłaz strychowy',f:()=>H.toggle()});else if(p<.03)L.push({d:hd-4,t:'Otwórz wyłaz strychowy',f:()=>H.toggle()});}}
+  IT.forEach(([id,k,nm,r,rg,sd,cond])=>{const d=rdist(x,y,r);if(d>rg||att)return;if(cond&&!cond(x,y))return;
+   if(id=='gd'||id=='gt'||id=='fk0'){}   /* brama i furtka: zasieg tez z zewnatrz (ulica) */
+   const c=document.getElementById(id);if(!c)return;const on=c.classList.contains('on');L.push({d:d,t:verb(k,on,nm),f:()=>c.click(),dis:c.disabled})});
+  L.sort((a,b)=>a.d-b.d);ACT=L.slice(0,3);
+  while(btns.length<3)btns.push(mk());
+  btns.forEach((b,i)=>{const a=ACT[i];if(!a){b.style.display='none';return}b.style.display='block';b.textContent=a.t;b.style.opacity=a.f&&!a.dis?1:.55;b.onclick=a.f&&!a.dis?(e=>{e.stopPropagation();a.f()}):null});
+  layout();box2.style.display=ACT.length?'flex':'none'};
+ const btns=[b1,b2];
  setInterval(refresh,150);
+ addEventListener('keydown',e=>{if((e.key=='e'||e.key=='E')&&W.on&&!CL.on&&ACT[0]&&ACT[0].f&&!ACT[0].dis&&!/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||'')){ACT[0].f();setTimeout(refresh,60)}});
 }
 })();
 
