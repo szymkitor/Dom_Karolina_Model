@@ -1943,7 +1943,9 @@ R.forEach((r,k)=>{const[x0,y0,x1,y1]=r,pl=PSd(r);for(let s=0;s<4;s++){const P=pl
   pieces.forEach(pc=>{if(pc.length<3||Math.abs(areaP(pc))<1e-4)return;if(areaP(pc)<0)pc=pc.slice().reverse();PCS.push({k,s,pl:P,fall:FALL[s],poly:pc,latY:s<2})})}});
 const edgesOf=pc=>pc.poly.map((p,i)=>{const q=pc.poly[(i+1)%pc.poly.length],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);return{p,q,L,no:[dy/L,-dx/L]}}).filter(e=>e.L>1e-6);
 /* pionowe polprzestrzenie wieloboku; inset zalezy od rodzaju krawedzi: okap 0, kalenica dr, narozne/koszowe dh */
-function polyPL(pc,dr,dh,skipEave,skipRidge){const PL=[];edgesOf(pc).forEach(e=>{const dt=e.no[0]*pc.fall[0]+e.no[1]*pc.fall[1];let d;if(dt>.9){if(skipEave)return;d=0}else if(dt<-.9){if(skipRidge)return;d=dr}else d=dh;PL.push([e.no[0],e.no[1],0,e.no[0]*e.p[0]+e.no[1]*e.p[1]-d])});return PL}
+const sameP=(p,q)=>Math.abs(p.pl[0]-q.pl[0])<1e-6&&Math.abs(p.pl[1]-q.pl[1])<1e-6&&Math.abs(p.pl[2]-q.pl[2])<1e-6;
+const seam=(pc,e)=>{const mx=(e.p[0]+e.q[0])/2+e.no[0]*.03,my=(e.p[1]+e.q[1])/2+e.no[1]*.03;return PCS.some(o=>o!==pc&&sameP(o,pc)&&pip(mx,my,o.poly))};
+function polyPL(pc,dr,dh,skipEave,skipRidge){const PL=[];edgesOf(pc).forEach(e=>{if(seam(pc,e)){PL.push([e.no[0],e.no[1],0,e.no[0]*e.p[0]+e.no[1]*e.p[1]+.0]);return}const dt=e.no[0]*pc.fall[0]+e.no[1]*pc.fall[1];let d;if(dt>.9){if(skipEave)return;d=0}else if(dt<-.9){if(skipRidge)return;d=dr}else d=dh;PL.push([e.no[0],e.no[1],0,e.no[0]*e.p[0]+e.no[1]*e.p[1]-d])});return PL}
 const planeZ=(pc,x,y)=>pc.pl[0]*x+pc.pl[1]*y+pc.pl[2];
 const topPL=(pc,x,y,off,h)=>{const A=pc.pl[0],B=pc.pl[1],b=nrm3([-A,-B,1]),p0=[x,y,planeZ(pc,x,y)-off],d=dot3(b,p0);return[[b[0],b[1],b[2],d],[-b[0],-b[1],-b[2],-(d-h)]]};
 const WIN=RW.map(([x,y,d])=>{const o=Math.round(((d%360)+360)%360/90)%4,f=[[0,-1],[1,0],[0,1],[-1,0]][o],lat=Math.abs(f[0])>0?'y':'x';return{x,y,d,f,lat,c:lat=='y'?y:x,a:lat=='y'?x:y}});
