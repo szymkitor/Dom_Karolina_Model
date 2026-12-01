@@ -3732,7 +3732,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
    for(let i=0;i<n;i++){const nx=W.x+vx/n,nz=W.z+vz/n;if(!blocked(nx,-nz)){W.x=nx;W.z=nz}else if(!blocked(nx,-W.z))W.x=nx;else if(!blocked(W.x,-nz))W.z=nz}}
   const mv=dt>0?Math.hypot(W.x-ox,W.z-oz)/dt:0,run=mv>2.6;W.am=(W.am||0)+(Math.min(1,mv/2.1)-(W.am||0))*Math.min(1,dt*8);W.ph=(W.ph||0)+mv*dt*4.5;
   const A=W.am*(run?1.35:1);W.bob=Math.cos(2*W.ph)*.016*A;W.sw=Math.sin(W.ph)*.015*A;W.rl=Math.sin(W.ph)*.0045*A;W.bp=Math.sin(2*W.ph)*.0035*A;W.fx=(W.fx||0)+((run?4:0)-(W.fx||0))*Math.min(1,dt*4);
-  if(window.IL&&window.HOUSE){IL.intensity=window.ATTIC?1.1:0;IL.position.set(W.x,window.ATTIC?(W.y||EYE)+.5:Math.min(2.4,(W.y||EYE)+.6),W.z)}
+  if(window.IL&&window.HOUSE){IL.intensity=0;IL.position.set(W.x,Math.min(2.4,(W.y||EYE)+.6),W.z)}
   const ty=gh(W.x,-W.z)+EYE;W.y+=(ty-W.y)*Math.min(1,dt*10);fitFov();place();dirty=true};
  window.__walkToggle=(on)=>{if(on===undefined)on=!W.on;if(on===W.on)return;const fb=document.querySelector('.fab.sub[data-k=walk]');
   if(on){const ob=document.getElementById('orth');if(ORTHO&&ob)ob.click();
@@ -3751,7 +3751,7 @@ const X0=3.38,X1=4.58,Y0=5.05,Y1=5.85,ZC=2.70,ZS=2.88,ZU=3.16,ZG=-.25,CX=(X0+X1)
 window.__HATCH={rect:[X0,Y0,X1,Y1],open:0,target:0};
 const mt=(c,o)=>M(c,Object.assign({roughness:.6},o||{})),pine=mt(0xd7ae74,{roughness:.7}),white=mt(0xf4f4f1,{roughness:.55}),wool=mt(0xe6cf7a,{roughness:.95}),steel=mt(0x4a4d51,{roughness:.4,metalness:.7}),dark=mt(0x15171a,{roughness:.6}),rub=mt(0x0c0c0d,{roughness:.9}),led=new THREE.MeshBasicMaterial({color:0x2fdc6a}),ledR=new THREE.MeshBasicMaterial({color:0xdc3a2f});
 const G=new THREE.Group();G.name='wylaz_strychowy';scene.add(G);
-const box=(par,x0,x1,y0,y1,z0,z1,m,nm)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);me.castShadow=me.receiveShadow=true;if(nm)me.name=nm;par.add(me);return me};
+const box=(par,x0,x1,y0,y1,z0,z1,m,nm)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);me.receiveShadow=true;me.castShadow=Math.min(x1-x0,y1-y0,z1-z0)>.02;if(nm)me.name=nm;par.add(me);return me};
 /* plan (x,y) -> swiat (x,.,-y) */
 const pb=(par,x0,x1,py0,py1,z0,z1,m,nm)=>box(par,x0,x1,z0,z1,-py1,-py0,m,nm);
 /* --- oscieznica izolowana: obudowa 6 cm w calej grubosci stropu i warstw podlogi (+2,70...+3,16), wypelnienie welna miedzy oscieznica a murem; listwa maskujaca 5 cm pod stropem --- */
@@ -3768,7 +3768,11 @@ const LW=IX1-IX0-.01,LD=IY1-IY0-.01,LT=.14,HZ=ZC+LT;   /* os zawiasu: gorna tyln
 const lid=new THREE.Group();lid.position.set(CX,HZ,-(IY1-.005));G.add(lid);
 box(lid,-LW/2,LW/2,-LT,0,0,LD,white,'klapa');box(lid,-LW/2+.02,LW/2-.02,-LT+.012,-.002,.02,LD-.02,wool,'klapa_rdzen');
 box(lid,-LW/2,LW/2,-.003,.0,0,LD,white);
-box(lid,-.05,.05,-.012,.0,LD-.06,LD-.01,steel);    /* uchwyt/zaczep ciagnika przy krawedzi czolowej */
+{const zl=LD-.09;   /* zamek rygla na spodzie klapy (od strony garazu), przy krawedzi czolowej */
+ box(lid,-.045,.045,-LT-.006,-LT,zl-.03,zl+.03,mt(0xb8bcc2,{metalness:0,roughness:.35}),'zamek_plyta');
+ const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.008,20),dark);cyl.position.set(0,-LT-.010,zl);cyl.castShadow=false;lid.add(cyl);
+ box(lid,-.003,.003,-LT-.0125,-LT-.0105,zl-.009,zl+.009,mt(0x222222),'zamek_szczelina');
+ box(lid,-.06,.06,-LT+.02,-LT+.05,LD-.004,LD+.0,mt(0xb8bcc2,{metalness:0}),'ryg_czolo');}   /* przeciw-rygiel w czole klapy */
 box(lid,-LW/2,LW/2,-.03,.0,-.01,.008,steel,'zawias');
 /* --- drabina: 3 sekcje po 1,00 m + stopa teleskopowa 0,60 m; szerokosc 0,46 m; oś obrotu przy tylnej scianie ramy, 3,8 cm od prawej krawedzi (x = 4,49) --- */
 const AX=4.49,AZ=ZC+LT+.02,LL=1.0,WID=.46,SW=.045,ST=.07,OFF=.075;
@@ -3795,9 +3799,11 @@ const upv=new THREE.Vector3(0,1,0);
 const QL=new THREE.Vector3(-.38,.006,.28);   /* punkt zaczepu na klapie (lokalnie) */
 /* --- wlacznik scienny w garazu przy wyłazie: panel z dwoma przyciskami i dioda stanu --- */
 const sw=new THREE.Group();sw.name='wlacznik_wylazu';G.add(sw);
-{const sx=4.95,sy=6.35-.0,zc=1.25;box(sw,sx-.045,sx+.045,zc-.075,zc+.075,-(sy-.012),-(sy+.0),white,'wl_plyta');
- box(sw,sx-.03,sx+.03,zc+.015,zc+.055,-(sy-.016),-(sy-.012),mt(0x9aa0a6),'wl_gora');box(sw,sx-.03,sx+.03,zc-.055,zc-.015,-(sy-.016),-(sy-.012),mt(0x9aa0a6),'wl_dol');
- window.__HATCH.ledM=box(sw,sx+.032,sx+.040,zc-.004,zc+.004,-(sy-.018),-(sy-.012),led,'wl_dioda')}
+{const sx=3.12,sy=6.35,zc=1.25,T0=.012;   /* przy drzwiach do kotlowni (futryna do x=2.89), plyta przylega do licа sciany y=6.35 */
+ const fz=(d0,d1)=>[-(sy-d0),-(sy-d1)];   /* glebokosc od sciany -> z (z0<z1) */
+ let q=fz(0,T0);box(sw,sx-.045,sx+.045,zc-.075,zc+.075,q[0],q[1],white,'wl_plyta');
+ q=fz(T0,T0+.004);box(sw,sx-.032,sx+.032,zc+.012,zc+.058,q[0],q[1],mt(0x9aa0a6,{metalness:0}),'wl_gora');box(sw,sx-.032,sx+.032,zc-.058,zc-.012,q[0],q[1],mt(0x9aa0a6,{metalness:0}),'wl_dol');
+ q=fz(T0,T0+.003);window.__HATCH.ledM=box(sw,sx+.030,sx+.038,zc-.004,zc+.004,q[0],q[1],led,'wl_dioda')}
 /* --- animacja --- */
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),seg=(p,a,b)=>ease((p-a)/(b-a)),H=window.__HATCH;
 H.apply=()=>{const p=H.open;
@@ -3880,6 +3886,9 @@ if(W){
   btns.forEach((b,i)=>{const a=ACT[i];if(!a){b.style.display='none';return}b.style.display='block';b.textContent=a.t;b.style.opacity=a.f&&!a.dis?1:.55;b.onclick=a.f&&!a.dis?(e=>{e.stopPropagation();a.f()}):null});
   layout();box2.style.display=ACT.length?'flex':'none'};
  const btns=[b1,b2];
+ /* stale oswietlenie strychu: zarowka w kalenicy nad wylazem (nie jedzie za graczem) */
+ const AL=new THREE.PointLight(0xfff0d8,0,16,1.6);AL.position.set(4.0,ZU+1.7,-5.45);scene.add(AL);
+ setInterval(()=>{AL.intensity=(W.on&&window.ATTIC)?1.3:0},150);
  setInterval(refresh,150);
  addEventListener('keydown',e=>{if((e.key=='e'||e.key=='E')&&W.on&&!CL.on&&ACT[0]&&ACT[0].f&&!ACT[0].dis&&!/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||'')){ACT[0].f();setTimeout(refresh,60)}});
 }
