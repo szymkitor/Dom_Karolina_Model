@@ -1985,8 +1985,12 @@ const fillM=[];murFill.forEach(b=>fillM.push(b));
 /* platwie posrednie */
 PUR.forEach(p=>pushM(TIM,p.PL,p.pc.latY?[0,1,0]:[1,0,0],[]));
 /* platwie kalenicowe */
-KAL.forEach(s=>{const a=[s.A[0],s.A[2]],b=[s.B[0],s.B[2]],len=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/len,(b[1]-a[1])/len],nn=[-u[1],u[0]],zt=kalTop(s),h=.07,
- PL=[[nn[0],nn[1],0,nn[0]*a[0]+nn[1]*a[1]+h],[-nn[0],-nn[1],0,-(nn[0]*a[0]+nn[1]*a[1]-h)],[u[0],u[1],0,u[0]*b[0]+u[1]*b[1]],[-u[0],-u[1],0,-(u[0]*a[0]+u[1]*a[1])],[0,0,1,zt],[0,0,-1,-(zt-.14)]];s.kal={a,b,u,nn,zt,zb:zt-.14,len};pushM(TIM,PL,[u[0],u[1],0],[])});
+KAL.forEach(s=>{const a=[s.A[0],s.A[2]],b=[s.B[0],s.B[2]],len=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/len,(b[1]-a[1])/len],nn=[-u[1],u[0]],zt=s.A[1]-SV,zb=zt-.25,h=.07,
+ PL=[[nn[0],nn[1],0,nn[0]*a[0]+nn[1]*a[1]+h],[-nn[0],-nn[1],0,-(nn[0]*a[0]+nn[1]*a[1]-h)],[u[0],u[1],0,u[0]*b[0]+u[1]*b[1]],[-u[0],-u[1],0,-(u[0]*a[0]+u[1]*a[1])],[0,0,-1,-zb]];
+ /* kalenicowa 14/25: gora scieta po plaszczyznach krokwi (rowno z grzbietem krokwi), krokwie opieraja sie na jej bokach przez zacios pionowy */
+ const seen=[];PCS.forEach(pc=>{if(Math.abs(planeZ(pc,a[0],a[1])-s.A[1])>2e-3||Math.abs(planeZ(pc,b[0],b[1])-s.A[1])>2e-3)return;const key=pc.pl.map(v=>v.toFixed(4)).join();if(seen.includes(key))return;seen.push(key);const[A1,B1,C1]=pc.pl,nl=Math.hypot(A1,B1,1);PL.push([-A1/nl,-B1/nl,1/nl,(C1-SV)/nl])});
+ if(seen.length<2)PL.push([0,0,1,zt]);
+ s.kal={a,b,u,nn,zt,zb,len};pushM(TIM,PL,[u[0],u[1],0],[])});
 /* krokwie narozne (10/22) i koszowe */
 const edgeNear=(pt)=>PCS.filter(pc=>edgesOf(pc).some(e=>{const t=((pt[0]-e.p[0])*(e.q[0]-e.p[0])+(pt[1]-e.p[1])*(e.q[1]-e.p[1]))/(e.L*e.L);if(t<-.02||t>1.02)return false;return Math.hypot(pt[0]-e.p[0]-t*(e.q[0]-e.p[0]),pt[1]-e.p[1]-t*(e.q[1]-e.p[1]))<.02}));
 const EVedges=EV.map((p,i)=>{const q=EV[(i+1)%EV.length],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);return{p,q,L,no:[dy/L,-dx/L]}});
