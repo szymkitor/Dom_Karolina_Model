@@ -1195,6 +1195,8 @@ BD.forEach(([ax,c,s,a0,a1])=>{const ops=U.filter(o=>o.ax==ax&&o.c==c&&o.s==s&&o.
 // podcień wejścia wg elewacji frontowej i rzutu: strop podcienia (spód +2,63) i zamurowana część nad nim aż do okapu (+3,22); bez podbitki PCV nad wejściem; x 7,25–9,90, y -0,17–2,5
 function FLX_PARA(){window.__FLX.para.forEach(q=>wbox(q[0],q[1],2.88,E,-q[3],-q[2]))}
 window.__FLX={rects:[[7.25,9.9,0,2.5],[9.8,14.9,11.3,13.3]],para:[],cut:[[10.25,14.45,10.85,11.3],[7.7,9.45,2.5,2.95],[9.35,9.8,11.3,13.3],[9.35,10.25,10.85,11.3],[6.8,7.25,.45,2.5],[6.8,7.7,2.5,2.95],[9.45,13.85,2.5,2.95]]};
+/* wnetrze w swietle wienca (lico wewnetrzne wienca 24 cm = os murlaty 1,035 + 7 + 8 cm od okapu): sciany wyzej niz strop (+2,88) sa tu scinane, podloga (plyta OSB) wypelnia cale wnetrze */
+(()=>{const L=[[-.9,-.9],[10.5,-.9],[10.5,1.6],[15.65,1.6],[15.65,14],[10.5,14],[10.5,22.1],[.1,22.1],[.1,9.5],[-.9,9.5]],n=L.length,nm=L.map((q,i)=>{const r=L[(i+1)%n],dx=r[0]-q[0],dy=r[1]-q[1],l=Math.hypot(dx,dy);return[dy/l,-dx/l]}),D=1.035+.07+.08,P=L.map((q,i)=>{const a=nm[(i+n-1)%n],b=nm[i],k=1/(1+a[0]*b[0]+a[1]*b[1]);return[q[0]-(a[0]+b[0])*k*D,q[1]-(a[1]+b[1])*k*D]}),inP=(x,y)=>{let c=false;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c},xs=[...new Set(P.map(q=>+q[0].toFixed(4)))].sort((a,b)=>a-b),ys=[...new Set(P.map(q=>+q[1].toFixed(4)))].sort((a,b)=>a-b);for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++)if(inP((xs[i]+xs[i+1])/2,(ys[j]+ys[j+1])/2))window.__FLX.cut.push([xs[i],xs[i+1],ys[j],ys[j+1]])})();
 wbox(7.25,9.9,2.35,2.88,-2.5,0);
 // zadaszony taras tylny (x 9,8–14,9: bok wschodni w licu ściany wschodniej, do okapu 15,65 zostaje przerwa; południowy w licu elewacji y=11,3; y 11,3–14,0): strop na +2,63 i zamurowana część nad nim do okapu (+3,22), bez podbitki PCV na pełnej wysokości
 wbox(9.8,14.9,2.39,2.88,-13.3,-11.3);FLX_PARA();   // strop zadaszonego tarasu z zamurowana czescia (ten sam tynk)
@@ -1217,7 +1219,7 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
 /* ===== WNETRZE DOMU wg rzutu parteru A-1 i przekrojow A-A, B-B (bez wyposazenia, framug, drzwi i parapetow) =====
    posadzka parteru 0,00 (warstwy PG1: spod -0,22 pod terakota), garaz i pom. techniczne (13) -0,25 (PG2, spod -0,48); strop zelbetowy: spod +2,63, gora +2,88; na nim ocieplenie i podloga strychu (poziom 0 pietra +3,16 wg przekroju); otwor pod schody (2) zalepiony plyta GK = lita czesc stropu;
    sciany dzialowe: SW1 24 cm (bloczek 24 + tynki), SW2 12 cm - wspolrzedne z wektorowego rzutu (os x = plan x w dol rysunku, os y = w prawo), kazda sciana dochodzi do stropu (+2,63). Sciany zewnetrzne 45 cm (juz powyzej) maja lico wewnetrzne 45 cm od obrysu. */
-{const ZG=-.25,ZB=-.5,ZC=2.70,ZS=2.88,ZU=2.88,
+{const ZG=-.25,ZB=-.5,ZC=2.70,ZS=2.88,ZU=3.16,
  INN=[[.45,1.45,.45,8.35],[1.45,6.8,.45,20.9],[6.8,9.35,2.95,20.9],[9.35,14.45,2.95,10.85]],   /* obrys w swietle scian zewnetrznych (obrys domu - 45 cm) rozlozony na prostokaty [x0,x1,y0,y1] */
  LOW=[[.45,6.58,.45,6.35],[6.58,6.8,.45,2.95],[.45,2.89,6.35,6.59],[.45,3.89,6.59,8.06],[.45,2.89,8.06,8.35],[1.45,2.89,8.35,8.71]],   /* garaz (14) i pom. techniczne (13): podloga -0,25 */
  IW=[[.45,1.99,6.35,6.59],[2.89,7.595,6.35,6.59],[3.89,4.13,6.59,8.83],[4.13,4.59,8.59,8.83],[4.35,4.59,8.83,9.03],[2.89,3.13,8.06,8.83],[3.13,3.89,8.06,8.18],[1.45,2.89,8.71,8.83],
@@ -1965,9 +1967,13 @@ const MB=[],mur=[],murFill=[];
  window.__MUR={zt,zb};
  for(let i=0;i<n;i++){const a=Pc[i],b=Pc[(i+1)%n],h=PW/2,hor=Math.abs(a[1]-b[1])<1e-9;
   const bx=hor?[Math.min(a[0],b[0])-h,Math.max(a[0],b[0])+h,a[1]-h,a[1]+h]:[a[0]-h,a[0]+h,Math.min(a[1],b[1])-h,Math.max(a[1],b[1])+h];
-  mur.push(BOXP(bx[0],bx[1],bx[2],bx[3],zb,zt));MB.push(BOXP(bx[0],bx[1],bx[2],bx[3],zb,zt));{const o=nm[i],fb=bx.slice();   /* wieniec 24 cm (K-4a: 2 cm na zewnatrz, 8 cm do wewnatrz od murlaty), gora +3,38 */
-  if(hor){if(o[1]>0){fb[3]+=.02;fb[2]-=.08}else{fb[2]-=.02;fb[3]+=.08}}else{if(o[0]>0){fb[1]+=.02;fb[0]-=.08}else{fb[0]-=.02;fb[1]+=.08}}
-  murFill.push(BOXP(fb[0],fb[1],fb[2],fb[3],2.88,zb))}}}
+  const bm=hor?bx.slice():[bx[0],bx[1],bx[2]+h,bx[3]-h];   /* narozniki 90 st.: odcinek poziomy biegnie przez naroznik (+-h), pionowy konczy sie na jego licu - brak przenikania */
+  if(bm[3]-bm[2]>1e-6&&bm[1]-bm[0]>1e-6){mur.push(BOXP(bm[0],bm[1],bm[2],bm[3],zb,zt));MB.push(BOXP(bm[0],bm[1],bm[2],bm[3],zb,zt))}
+  {const o=nm[i],fb=bx.slice();   /* wieniec 24 cm (K-4a: 2 cm na zewnatrz, 8 cm do wewnatrz od murlaty), gora +3,38 */
+   if(hor){if(o[1]>0){fb[3]+=.02;fb[2]-=.0805}else{fb[2]-=.02;fb[3]+=.0805}}else{if(o[0]>0){fb[1]+=.02;fb[0]-=.0805}else{fb[0]-=.02;fb[1]+=.0805}}
+   murFill.push(BOXP(fb[0],fb[1],fb[2],fb[3],2.88,zb))}}
+ for(let i=0;i<n;i++){const a=nm[(i+n-1)%n],b=nm[i],v=Math.abs(a[0])>.5?a:b,hz=Math.abs(a[1])>.5?a:b,h=PW/2,P=Pc[i];   /* kwadrat naroznika wienca: zewn. 2 cm, wewn. 8 cm wg normalnych obu odcinkow */
+  const x0=P[0]-h-(v[0]>0?.0805:.02),x1=P[0]+h+(v[0]>0?.02:.0805),y0=P[1]-h-(hz[1]>0?.0805:.02),y1=P[1]+h+(hz[1]>0?.02:.0805);murFill.push(BOXP(x0,x1,y0,y1,2.88,zb))}}
 /* ---------- platwie posrednie ---------- */
 const PTz=4.48,PBz=4.30,PUR=[];   /* platew posrednia: dol +4,30, gora +4,48 (K-4, K-4a) */
 PCS.forEach(pc=>{const r=R[pc.k],s=pc.s,c=s==0?r[0]+DP:s==1?r[2]-DP:s==2?r[1]+DP:r[3]-DP,h=PW/2;
@@ -2056,7 +2062,7 @@ window.__BRC=0;BRP.forEach(([u,v,ds])=>{const[px,py]=toM([u,v]);const q=POSTS.re
  ds.forEach(Ls3=>{const Ls=[Ls3[0],Ls3[1],0],O=[-Ls[1],Ls[0],0],pt=[x,y,0],c0=[x,y,3.50],nz=nrm3([-Ls[0],-Ls[1],1]),ax=nrm3([Ls[0],Ls[1],1]);
   const PL=[[O[0],O[1],0,dot3(O,pt)+.07],[-O[0],-O[1],0,-(dot3(O,pt)-.07)],[nz[0],nz[1],nz[2],dot3(nz,c0)+.07],[-nz[0],-nz[1],-nz[2],-(dot3(nz,c0)-.07)],[-Ls[0],-Ls[1],0,-(dot3(Ls,pt)+.07)],[0,0,1,PBz]];pushM(TIM,PL,ax,[]);window.__BRC++})});
 /* podloga strychu: jedna lita bryla (strop +2,88, welna 25 cm i plytowanie 2x15 mm do +3,16 wg A-A), z otworami dokladnie na slupy - bez przenikania brył */
-{const F=window.__F,holes=POSTS.map(([x,y])=>[x-.07,x+.07,y-.07,y+.07]),C2=[];F.INN.concat(window.__FLX.rects,window.__FLX.cut).forEach(q=>F.sub(q,holes.concat(window.__FLX.para)).forEach(z=>C2.push(F.bx(z,F.ZS-.01,F.ZS))));wallSolid(C2,M(0xcfc9be,{roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),'podloga_pietra','UPFLOOR')}
+{const F=window.__F,holes=POSTS.map(([x,y])=>[x-.07,x+.07,y-.07,y+.07]),C2=[];F.INN.concat(window.__FLX.rects,window.__FLX.cut).forEach(q=>F.sub(q,holes.concat(window.__FLX.para)).forEach(z=>C2.push(F.bx(z,F.ZS,F.ZU))));wallSolid(C2,M(0xcfc9be,{roughness:.9}),'podloga_pietra','UPFLOOR')}
 window.__POSTS=POSTS.length;window.__POSTXY=POSTS;window.__POSTDROP=DROP;
 /* ---------- wykonanie (z odejmowaniem murlat/platwi od krokwi: zacios prosty) ---------- */
 const SUPPORT=[].concat(MB,KAL.map(k=>k.kal.box),PUR.map(p=>p.pc.latY?BOXP(p.c-PW/2,p.c+PW/2,p.lo,p.hi,PBz,PTz):BOXP(p.lo,p.hi,p.c-PW/2,p.c+PW/2,PBz,PTz)));
