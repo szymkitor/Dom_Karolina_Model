@@ -1965,7 +1965,9 @@ const MB=[],mur=[],murFill=[];
  window.__MUR={zt,zb};
  for(let i=0;i<n;i++){const a=Pc[i],b=Pc[(i+1)%n],h=PW/2,hor=Math.abs(a[1]-b[1])<1e-9;
   const bx=hor?[Math.min(a[0],b[0])-h,Math.max(a[0],b[0])+h,a[1]-h,a[1]+h]:[a[0]-h,a[0]+h,Math.min(a[1],b[1])-h,Math.max(a[1],b[1])+h];
-  mur.push(BOXP(bx[0],bx[1],bx[2],bx[3],zb,zt));MB.push(BOXP(bx[0],bx[1],bx[2],bx[3],zb,zt));murFill.push(BOXP(bx[0],bx[1],bx[2],bx[3],3.16,zb))}}
+  mur.push(BOXP(bx[0],bx[1],bx[2],bx[3],zb,zt));MB.push(BOXP(bx[0],bx[1],bx[2],bx[3],zb,zt));{const o=nm[i],fb=bx.slice();   /* wieniec 24 cm (K-4a: 2 cm na zewnatrz, 8 cm do wewnatrz od murlaty), gora +3,38 */
+  if(hor){if(o[1]>0){fb[3]+=.02;fb[2]-=.08}else{fb[2]-=.02;fb[3]+=.08}}else{if(o[0]>0){fb[1]+=.02;fb[0]-=.08}else{fb[0]-=.02;fb[1]+=.08}}
+  murFill.push(BOXP(fb[0],fb[1],fb[2],fb[3],3.16,zb))}}}
 /* ---------- platwie posrednie ---------- */
 const PTz=4.48,PBz=4.30,PUR=[];   /* platew posrednia: dol +4,30, gora +4,48 (K-4, K-4a) */
 PCS.forEach(pc=>{const r=R[pc.k],s=pc.s,c=s==0?r[0]+DP:s==1?r[2]-DP:s==2?r[1]+DP:r[3]-DP,h=PW/2;
