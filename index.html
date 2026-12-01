@@ -1252,7 +1252,7 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
   g.setAttribute('color',new THREE.BufferAttribute(col,3));const m2=me.material.clone();m2.color.set(0xffffff);m2.roughness=.951;m2.vertexColors=true;m2.needsUpdate=true;me.material=m2}   /* jedna bryla domu: sciany zewnetrzne + pas przy posadzce (po zebraniu wszystkich czesci) */   /* prog w otworze bramy garazowej (od konca pochylni do lica sciany wewnetrznej) */
  wallSolid(PW,M(0xffffff,{roughness:.95}),'sciany_dzialowe','INTWALLS');wallSolid(FB,M(0xa9a49b,{roughness:.9}),'podlogi','FLOORS');window.IL=new THREE.PointLight(0xfff3e0,0,9,2);scene.add(IL);   /* latarka wnetrza: slabe swiatlo przy kamerze w trybie spaceru, tylko gdy stoimy w domu (daje cieniowanie scian bez swiatla slonecznego) */
  
- wallSolid(C1,window.CEILM=M(0xfefefe,{roughness:.95}),'strop','CEIL');   /* spod stropu: lekka emisja (dzien), zeby nie zielenial od swiatla odbitego od trawnika */wallSolid(C2,M(0xcfc9be,{roughness:.9}),'podloga_pietra','UPFLOOR');
+ wallSolid(C1,window.CEILM=M(0xfefefe,{roughness:.95}),'strop','CEIL');   /* spod stropu: lekka emisja (dzien), zeby nie zielenial od swiatla odbitego od trawnika */window.__F={C2,INN,sub,bx,ZS,ZU};
 /* ===== POMIESZCZENIA wg rzutu parteru A-1 (zestawienie pomieszczen): podzial podlog i sufitow na pokoje; pole w trybie pomiaru powierzchni = pole z projektu =====
    Podzial liczony z geometrii scian dzialowych (flood-fill na siatce 3 cm; otwory drzwiowe zamkniete nadprozami). Przestrzen otwarta (salon + aneks + korytarz) dzielona prostymi: salon = x >= 9,35 (lico sciany nad salonem), aneks = x >= 5,95 i y >= 8,83 (dobrane tak, by pola zgadzaly sie z tabela), korytarz = reszta. */
 window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'terakota'],3:['Pokój',15.67,'panele','15,62'],4:['Pokój',11.83,'panele'],5:['Pokój',14.15,'panele'],6:['Gabinet',7.57,'panele'],7:['Garderoba',4.35,'panele'],8:['Łazienka sypialnia',5.37,'terakota'],9:['Łazienka główna',4.99,'terakota'],10:['Spiżarka',1.40,'terakota'],11:['Korytarz',21.74,'terakota','21,79'],12:['Wiatrołap',8.66,'terakota'],13:['Kotłownia',6.28,'terakota'],14:['Garaż',37.02,'terakota']};
@@ -1295,9 +1295,9 @@ window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'t
  U.forEach(o=>{const l=o.cut||[o.ctr-o.w/2,o.ctr+o.w/2],b=[o.c-o.s*T_,o.c].sort((p,q)=>p-q),r=o.ax=='y'?[l[0],b[0],l[1],b[1]]:[b[0],l[0],b[1],l[1]];
   if(o.kind=='door'){ext.push([r[0],r[1],o.ctr-.47,r[3]],[o.ctr+.47,r[1],r[2],r[3]]);dor.push([o.ctr-.47,r[1],o.ctr+.47,r[3]])}else if(o.kind=='garage')gar.push(r);else if(o.kind=='hs'){ext.push([r[0],r[1],o.ctr,r[3]],[14.54,r[1],r[2],r[3]]);hsd.push([o.ctr,r[1],14.54,r[3]])}else ext.push(r)});
  const inn=IW.map(w=>[w[0],w[2],w[1],w[3]]),ins=(x,y,r)=>x>=r[0]&&x<=r[1]&&y>=r[2]&&y<=r[3];
- window.HOUSE={blocked(x,y,pr){if(window.ATTIC){for(const r of ext)if(dd(x,y,r)<pr)return true;const zf=LOW.some(l=>ins(x,y,l))?2.70:2.88;if(zAt(x,y)-.37-zf<1.85)return true;for(const q of (window.__POSTXY||[]))if(Math.abs(q[0]-x)<.07+pr&&Math.abs(q[1]-y)<.07+pr)return true;return false}for(const r of ext)if(dd(x,y,r)<pr)return true;for(const r of inn)if(dd(x,y,r)<pr)return true;
+ window.HOUSE={blocked(x,y,pr){if(window.ATTIC){for(const r of ext)if(dd(x,y,r)<pr)return true;if(zAt(x,y)-.37-ZU<1.85)return true;for(const q of (window.__POSTXY||[]))if(Math.abs(q[0]-x)<.07+pr&&Math.abs(q[1]-y)<.07+pr)return true;return false}for(const r of ext)if(dd(x,y,r)<pr)return true;for(const r of inn)if(dd(x,y,r)<pr)return true;
    const D=window.DR,G=window.GD;if(!D||D.p<.55)for(const r of dor)if(dd(x,y,r)<pr)return true;if(!G||G.p<.6)for(const r of gar)if(dd(x,y,r)<pr)return true;{const Hs=window.HS;if(!Hs||Hs.p<.5)for(const r of hsd)if(dd(x,y,r)<pr)return true}return false},
-  floorAt(x,y){if(window.ATTIC){return zAt(x,y)>0?(LOW.some(l=>ins(x,y,l))?2.70:2.88):null}if(x>=1.16&&x<=6.16&&y>=0&&y<=.45)return -.25;for(const r of dor)if(x>=r[0]&&x<=r[2]&&y>=2.3&&y<=r[3]+.01)return 0;
+  floorAt(x,y){if(window.ATTIC){return zAt(x,y)>0?ZU:null}if(x>=1.16&&x<=6.16&&y>=0&&y<=.45)return -.25;for(const r of dor)if(x>=r[0]&&x<=r[2]&&y>=2.3&&y<=r[3]+.01)return 0;
    if(STEP.some(l=>ins(x,y,l)))return -.125;
    for(const r of INN)if(ins(x,y,r))return LOW.some(l=>ins(x,y,l))?-.25:0;return null},INN,LOW,IW}}
 // grill gazowy zamknięty (rodzinny, ok. 1,75×0,65×1,23 m z półkami), tyłem do elewacji x=9,8, środek między oknami y=15,42 i 19,14 → y=17,28; front na wschód
@@ -1890,16 +1890,16 @@ const EV=[[-.9,-.9],[10.5,-.9],[10.5,1.6],[15.65,1.6],[15.65,14],[10.5,14],[10.5
    Kazdy element to wypukla bryla (przeciecie polprzestrzeni): zacosy, scieciea i styki sa wiec dokladne (krokwie przycete pionowo do krokwi narozych i platwi kalenicowej,
    zacios prosty 4 cm na murlacie i platwiach, koncowki zastrzalow ucete na platwi i slupie). Wspolrzedne w "rzucie" (x, y, z-gora), zamiana na swiat: (x, z, -y). */
 (()=>{
-const SV=.14,                      /* pion: profil blachy 30 + lata 40 + kontrlata 50 + membrana (nad grzbietem krokwi), 12,1 cm w normalnej */
- RWd=.08,RHt=.18,HWd=.10,HHt=.22,/* krokiew 8/18, krokiew naroza 10/22 */
+const RWd=.08,RHt=.18,HWd=.10,HHt=.22,/* krokiew 8/18, krokiew naroza 10/22 (K-4a, legenda 6 i 7) */
  CS=Math.cos(Math.PI/6),RB=RHt/CS,/* pionowa grubosc krokwi 20,8 cm */
- SOF=E-.33+.004,                 /* podbitka okapu (spod przekroju ok. +2,89): krokwie nie wychodza pod nia */
- MUR_AX=.98,                     /* os murlaty 98 cm od linii okapu (K-4a: 113 cm wzdluz krokwi) */
- DP=2.79,                        /* os platwi posredniej 279 cm od okapu (K-4: ok. 276) */
- PW=.14,PH=.18,                  /* platew posrednia 14/18 */
- ZB=E-SV-RB,                     /* spod krokwi na linii okapu */
- SP=.987,                        /* rozstaw krokwi (90 + 8 cm) */
- AX_Y=12.92,AX_X=5.32;           /* osie pierwszych krokwi z K-4 (y dla polaci spadajacych wzdluz x; x dla spadajacych wzdluz y) */
+ ZB=2.923,                       /* spod krokwi przy koncu (okap): z rysunku K-4a (przy desce okapowej +2,91) */
+ SV=E-ZB-RB,                     /* pion od grzbietu krokwi do powierzchni pokrycia z modelu (membrana, kontrlata, lata, dachowka) */
+ SOF=E-.33+.004,                 /* podbitka okapu */
+ MUR_AX=1.035,                   /* os murlaty: 113 cm wzdluz krokwi od deski okapowej (K-4a) */
+ DP=2.718,                       /* os platwi posredniej: 113+193 cm wzdluz krokwi (K-4a) */
+ PW=.14,PH=.18,                  /* platew posrednia 14/18, murlata 14/14 */
+ SP=.987,                        /* rozstaw krokwi (90 + 8 cm) z K-4 */
+ AX_Y=12.92,AX_X=5.32;           /* osie pierwszych krokwi z K-4 */
 const nrm3=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]},dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const PLN=(n,p)=>{n=nrm3(n);return[n[0],n[1],n[2],dot3(n,p)]},FLP=q=>[-q[0],-q[1],-q[2],-q[3]];
 const BOXP=(x0,x1,y0,y1,z0,z1)=>[[1,0,0,x1],[-1,0,0,-x0],[0,1,0,y1],[0,-1,0,-y0],[0,0,1,z1],[0,0,-1,-z0]];
@@ -1958,13 +1958,13 @@ const MB=[],mur=[],murFill=[];
 {const n=EV.length,nm=EV.map((p,i)=>{const q=EV[(i+1)%n],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);return[dy/L,-dx/L]});   /* normalne zewnetrzne */
  const off=(i,d)=>{const a=nm[(i+n-1)%n],b=nm[i],k=1/(1+a[0]*b[0]+a[1]*b[1]);return[EV[i][0]-(a[0]+b[0])*k*d,EV[i][1]-(a[1]+b[1])*k*d]};
  const Pc=EV.map((p,i)=>off(i,MUR_AX));
- const zt=ZB+T*(MUR_AX-PW/2)+.04,zb=zt-.14;       /* zacios 4 cm: gorna plaszczyzna murlaty nad krokwia przy zewnetrznym licu */
+ const zt=3.52,zb=3.38;       /* murlata 14/14: dol +3,38 (K-4a), na wiencu */
  window.__MUR={zt,zb};
  for(let i=0;i<n;i++){const a=Pc[i],b=Pc[(i+1)%n],h=PW/2,hor=Math.abs(a[1]-b[1])<1e-9;
   const bx=hor?[Math.min(a[0],b[0])-h,Math.max(a[0],b[0])+h,a[1]-h,a[1]+h]:[a[0]-h,a[0]+h,Math.min(a[1],b[1])-h,Math.max(a[1],b[1])+h];
   mur.push(BOXP(bx[0],bx[1],bx[2],bx[3],zb,zt));MB.push(BOXP(bx[0],bx[1],bx[2],bx[3],zb,zt));murFill.push(BOXP(bx[0],bx[1],bx[2],bx[3],E-.001,zb))}}
 /* ---------- platwie posrednie ---------- */
-const PTz=ZB+T*(DP-PW/2)+.04,PBz=PTz-PH,PUR=[];
+const PTz=4.48,PBz=4.30,PUR=[];   /* platew posrednia: dol +4,30, gora +4,48 (K-4, K-4a) */
 PCS.forEach(pc=>{const r=R[pc.k],s=pc.s,c=s==0?r[0]+DP:s==1?r[2]-DP:s==2?r[1]+DP:r[3]-DP,h=PW/2;
  const PL=(pc.latY?[[1,0,0,c+h],[-1,0,0,-(c-h)]]:[[0,1,0,c+h],[0,-1,0,-(c-h)]]).concat([[0,0,1,PTz],[0,0,-1,-PBz]],polyPL(pc,.07,.05,true,true));
  const S=solid(PL);if(!S||S.vol<1e-3)return;let lo=1e9,hi=-1e9;S.V.forEach(v=>{const t=pc.latY?v[1]:v[0];lo=Math.min(lo,t);hi=Math.max(hi,t)});
@@ -1973,7 +1973,7 @@ PCS.forEach(pc=>{const r=R[pc.k],s=pc.s,c=s==0?r[0]+DP:s==1?r[2]-DP:s==2?r[1]+DP
 const SEG=roofCreases(R,E,T).filter(s=>Math.hypot(s.B[0]-s.A[0],s.B[2]-s.A[2])>.3);
 const KAL=[],HIPS=[];
 SEG.forEach(s=>{const dz=Math.abs(s.B[1]-s.A[1]);if(s.kind==='ridge'&&dz<.03)KAL.push(s);else HIPS.push(s)});
-const kalTop=s=>s.A[1]-SV-RB;
+const kalTop=s=>s.A[1]-SV-RB-T*.07;   /* gora platwi kalenicowej = spod krokwi przy jej krawedzi (krokwie na osi kalenicy, opierajace sie na platwi) */
 /* ---------- zlecenia: elementy ---------- */
 const TIM='t',TIM2='k',BAT='l',MEM='m';
 const LIST=[];                  /* {k,PL[],tax,subs:[box planes lists]} */
@@ -2015,7 +2015,7 @@ PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;
  axes.forEach(c=>{const x0=latY?cm:c,y0=latY?c:cm,p0=[x0,y0,planeZ(pc,x0,y0)-SV],d0=dot3(b,p0);
   pushM(TIM,lateral(c,RWd/2).concat([[b[0],b[1],b[2],d0],[-b[0],-b[1],-b[2],-(d0-RHt)]],polyPL(pc,0,.05,false,false),[[0,0,-1,-SOF]]),tax,[],true);
   /* kontrlata 40x50 na grzbiecie krokwi, skrocona przy narozach i kalenicy */
-  pushM(TIM2,lateral(c,.02).concat([[b[0],b[1],b[2],d0+.05],[-b[0],-b[1],-b[2],-d0]],polyPL(pc,.12,.09,false,false)),tax,[])});
+  pushM(TIM2,lateral(c,.025).concat([[b[0],b[1],b[2],d0+.03],[-b[0],-b[1],-b[2],-d0]],polyPL(pc,.12,.09,false,false)),tax,[])});
  /* wymiany przy oknach: dwa podciagi 8/18 miedzy podwojnymi krokwiami */
  winz.forEach(w=>{const op=winOpen(w),p0=[w.x,w.y,planeZ(pc,w.x,w.y)-SV],d0=dot3(b,p0);
   [-1,1].forEach(sg=>{const pos=w.lat=='y'?(sg<0?op[0]:op[2]):(sg<0?op[1]:op[3]),a0=pos+(sg<0?-.07:0),a1=pos+(sg<0?0:.07),lc0=w.c-TRIM-RWd/2,lc1=w.c+TRIM+RWd/2;
@@ -2024,7 +2024,7 @@ PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;
  /* lacy 40x50 co 35 cm po spadku (modul LOARA), przerwane w otworach okien */
  {const dsl=.35*CS,r=R[pc.k],s=pc.s,e0=s==0?r[0]:s==1?r[2]:s==2?r[1]:r[3],sgn=s==0||s==2?1:-1,hw=.025*CS;
   for(let dd=.04;dd<9;dd+=dsl){const cc=e0+sgn*dd,x0=latY?cc:cm,y0=latY?cm:cc,p0=[x0,y0,planeZ(pc,x0,y0)-SV],d0=dot3(b,p0);
-   const PL=(latY?[[1,0,0,cc+hw],[-1,0,0,-(cc-hw)]]:[[0,1,0,cc+hw],[0,-1,0,-(cc-hw)]]).concat([[b[0],b[1],b[2],d0+.09],[-b[0],-b[1],-b[2],-(d0+.05)]],polyPL(pc,.12,.04,false,false));
+   const PL=(latY?[[1,0,0,cc+hw],[-1,0,0,-(cc-hw)]]:[[0,1,0,cc+hw],[0,-1,0,-(cc-hw)]]).concat([[b[0],b[1],b[2],d0+.06],[-b[0],-b[1],-b[2],-(d0+.03)]],polyPL(pc,.12,.04,false,false));
    const S=solid(PL);if(!S||S.vol<1e-4)continue;pushM(BAT,PL,latY?[0,1,0]:[1,0,0],winz.map(w=>{const o=winOpen(w);return BOXP(o[0]-.02,o[2]+.02,o[1]-.02,o[3]+.02,-9,99)}))}}
 });
 /* ---------- jetki 8/18 przy kalenicach (obok kazdej krokwi, tuz pod kalenica) ---------- */
@@ -2038,16 +2038,20 @@ KAL.forEach(s=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1
 /* ---------- slupy 14/14 (z K-4) i zastrzaly 14/14 pod platwiami ---------- */
 const PDFSQ=[[333.8,284],[333.8,394.6],[333.8,505.7],[333.8,616.2],[471.6,284],[475.5,616.2],[475.5,712.6],[475.5,809],[475.5,905.4],[586.7,478.4],[604.8,905.4],[609.3,284],[609.3,340.7],[670.1,710.3],[718.2,478.4],[735.2,905.4],[751.7,340.7],[864.5,616.2],[864.5,712.6],[864.5,809],[864.5,905.4],[894,340.7],[1016.4,616.2],[1036.3,340.7],[1168.9,616.2],[1178.6,340.7],[1320.8,340.7],[1320.8,478.4],[1320.8,616.2]];
 const KPX=.01775,toM=([u,v])=>[5.3+(v-478.4)*KPX,7.8+(u-668.5)*KPX];
-const POSTS=[],DROP=[];const lowFloor=(x,y)=>{const L=window.HOUSE&&HOUSE.LOW;return L&&L.some(l=>x>=l[0]&&x<=l[1]&&y>=l[2]&&y<=l[3])?2.70:2.88};
+const POSTS=[],DROP=[],PURPOSTS=[];const lowFloor=()=>2.88;   /* slup opiera sie na stropie zelbetowym (+2,88) przez katowniki ABR 105, K-4a */
 PDFSQ.forEach(q=>{let[x,y]=toM(q),top=null,pur=null;const SN=.2;
  for(const k of KAL){const kk=k.kal,t=(x-kk.a[0])*kk.u[0]+(y-kk.a[1])*kk.u[1],dn=(x-kk.a[0])*kk.nn[0]+(y-kk.a[1])*kk.nn[1];if(Math.abs(dn)<SN&&t>-.25&&t<kk.len+.25){top=kk.zb;const tt=Math.max(0,Math.min(kk.len,t));x=kk.a[0]+kk.u[0]*tt;y=kk.a[1]+kk.u[1]*tt;break}}
  if(top===null)for(const p of PUR){const lat=p.pc.latY?y:x,al=p.pc.latY?x:y;if(Math.abs(p.c-al)<SN&&lat>p.lo-.15&&lat<p.hi+.15){top=PBz;pur=p;if(p.pc.latY)x=p.c;else y=p.c;break}}
  if(top===null){DROP.push(q);return}
  const z0=lowFloor(x,y),h=.07;pushM(TIM,BOXP(x-h,x+h,y-h,y+h,z0,top),[0,0,1],[]);POSTS.push([x,y]);
- if(pur){const lat=pur.pc.latY?y:x,L=pur.pc.latY?[0,1,0]:[1,0,0],O=pur.pc.latY?[1,0,0]:[0,1,0];
-  [-1,1].forEach(sg=>{if(lat+sg*.88<pur.lo+.03||lat+sg*.88>pur.hi-.03)return;const Ls=[L[0]*sg,L[1]*sg,0],pt=[x,y,0],c0=[x+Ls[0]*.07,y+Ls[1]*.07,3.535],nz=nrm3([-Ls[0],-Ls[1],1]),ax=nrm3([Ls[0],Ls[1],1]);
-   const PL=[[O[0],O[1],0,dot3(O,pt)+.07],[-O[0],-O[1],0,-(dot3(O,pt)-.07)],[nz[0],nz[1],nz[2],dot3(nz,c0)+.07],[-nz[0],-nz[1],-nz[2],-(dot3(nz,c0)-.07)],[-Ls[0],-Ls[1],0,-(dot3(Ls,pt)+.07)],[0,0,1,PBz],[Ls[0],Ls[1],0,dot3(Ls,pt)+.95]];
-   pushM(TIM,PL,ax,[])})}});
+ if(pur)PURPOSTS.push([x,y]);});
+/* zastrzaly 14/14 wg K-4a (ukl. zastrzalow): 45 st., 80 cm w poziomie i w pionie, od slupa (+3,50) do spodu platwi (+4,30); pozycje wg rzutu K-4 (oznaczenia 5 i wymiary 80) */
+const BRP=[[471.6,284,[[0,1],[0,-1]]],[1178.6,340.7,[[0,1],[0,-1]]],[1168.9,616.2,[[0,1],[0,-1]]],[333.8,505.7,[[1,0]]],[333.8,394.6,[[-1,0]]],[1320.8,478.4,[[1,0],[-1,0]]],[864.5,712.6,[[1,0],[-1,0]]],[475.5,712.6,[[1,0],[-1,0]]],[735.2,905.4,[[0,1]]],[604.8,905.4,[[0,-1]]]];
+window.__BRC=0;BRP.forEach(([u,v,ds])=>{const[px,py]=toM([u,v]);const q=POSTS.reduce((m,p)=>Math.hypot(p[0]-px,p[1]-py)<Math.hypot(m[0]-px,m[1]-py)?p:m,POSTS[0]);if(Math.hypot(q[0]-px,q[1]-py)>.3)return;const x=q[0],y=q[1];
+ ds.forEach(Ls3=>{const Ls=[Ls3[0],Ls3[1],0],O=[-Ls[1],Ls[0],0],pt=[x,y,0],c0=[x,y,3.50],nz=nrm3([-Ls[0],-Ls[1],1]),ax=nrm3([Ls[0],Ls[1],1]);
+  const PL=[[O[0],O[1],0,dot3(O,pt)+.07],[-O[0],-O[1],0,-(dot3(O,pt)-.07)],[nz[0],nz[1],nz[2],dot3(nz,c0)+.07],[-nz[0],-nz[1],-nz[2],-(dot3(nz,c0)-.07)],[-Ls[0],-Ls[1],0,-(dot3(Ls,pt)+.07)],[0,0,1,PBz]];pushM(TIM,PL,ax,[]);window.__BRC++})});
+/* podloga strychu: jedna lita bryla (strop +2,88, welna 25 cm i plytowanie 2x15 mm do +3,16 wg A-A), z otworami dokladnie na slupy - bez przenikania brył */
+{const F=window.__F,holes=POSTS.map(([x,y])=>[x-.07,x+.07,y-.07,y+.07]),C2=[];F.INN.forEach(q=>F.sub(q,holes).forEach(z=>C2.push(F.bx(z,F.ZS,F.ZU))));wallSolid(C2,M(0xcfc9be,{roughness:.9}),'podloga_pietra','UPFLOOR')}
 window.__POSTS=POSTS.length;window.__POSTXY=POSTS;window.__POSTDROP=DROP;
 /* ---------- wykonanie (z odejmowaniem murlat/platwi od krokwi: zacios prosty) ---------- */
 const SUPPORT=[].concat(MB,KAL.map(k=>k.kal.box),PUR.map(p=>p.pc.latY?BOXP(p.c-PW/2,p.c+PW/2,p.lo,p.hi,PBz,PTz):BOXP(p.lo,p.hi,p.c-PW/2,p.c+PW/2,PBz,PTz)));
