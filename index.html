@@ -756,8 +756,8 @@ const WP=[[0,0],[7.25,0],[7.25,2.5],[14.9,2.5],[14.9,11.3],[9.8,11.3],[9.8,21.35
 const wg=new THREE.ExtrudeGeometry(new THREE.Shape(WP.map(p=>new THREE.Vector2(...p))),{depth:E+.3,bevelEnabled:false});
 
 // dach: cztery połacie kopertowe (okap z nawisem), wspólny spadek 30°
-const RW=[[6.8,16.6,90],[6.8,12.8,90],[10.05,10.1,180],[10.05,5.3,0]];   /* okna dachowe: [x,y,kierunek spadku] */
-const WINR=([x,y,d])=>Math.abs(Math.sin(d*Math.PI/180))>.5?[x-.66,y-.46,x+.66,y+.46]:[x-.46,y-.66,x+.46,y+.66];   /* otwor w poszyciu (rzut): 92 cm w poprzek, 132 cm po rzucie spadku */
+const RW=[[4.8,2.56,0],[5.3,18.68,180],[9.88,10.57,180],[9.88,5.07,0]];   /* okna dachowe: [x,y,kierunek spadku] */
+const WINR=([x,y,d])=>Math.abs(Math.sin(d*Math.PI/180))>.5?[x-.66,y-.45,x+.66,y+.45]:[x-.45,y-.66,x+.45,y+.66];   /* otwor w poszyciu (rzut): 90 cm w poprzek (swiatlo miedzy dwiema sasiednimi krokwiami co 98,7 cm: 90,7 cm), 132 cm po rzucie spadku */
 const R=[[-.9,-.9,10.5,9.5],[.1,-.9,10.5,22.1],[.1,1.6,15.65,14]];   // główny grzbiet (x=5,3) biegnie prosto aż do grzbietu części frontowej (5,3; 4,3), bez załamania
 const zAt=(x,y)=>{let z=-9;for(const[a,b,c,d]of R)if(x>a&&x<c&&y>b&&y<d)z=Math.max(z,E+T*Math.min(x-a,c-x,y-b,d-y));return z};
 // każda połać jest przycięta do swojego widocznego wielokąta: współpłaszczyznowe połacie sąsiednich skrzydeł (np. zachodnie przy L9/M9) nie nakładają się, więc znika migotanie i nadmiarowe grzbiety
@@ -1963,7 +1963,7 @@ const topPL=(pc,x,y,off,h)=>{const A=pc.pl[0],B=pc.pl[1],b=nrm3([-A,-B,1]),p0=[x
 const WIN=RW.map(([x,y,d])=>{const o=Math.round(((d%360)+360)%360/90)%4,f=[[0,-1],[1,0],[0,1],[-1,0]][o],lat=Math.abs(f[0])>0?'y':'x';return{x,y,d,f,lat,c:lat=='y'?y:x,a:lat=='y'?x:y}});
 WIN.forEach(w=>{const pc=PCS.find(p=>p.fall[0]==w.f[0]&&p.fall[1]==w.f[1]&&pip(w.x,w.y,p.poly));w.pc=pc});
 function pip(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-const TRIM=.50;     /* wymian: oś podciagow 50 cm od osi okna, otwor w swietle 92 cm x 132 cm (w rzucie) */
+const TRIM=SP/2,GRID=new Map();WIN.forEach(w=>{if(w.pc)GRID.set(w.pc,w.c-SP/2)});   /* okno MIEDZY dwiema sasiednimi krokwiami (K-4): os okna w polowie rozstawu; siatka krokwi polaci przesunieta tak, by krokwie sasiadowaly z oknem (jak na rzucie), bez podwojnych krokwi */ const _T=0;     /* wymian: oś podciagow 50 cm od osi okna, otwor w swietle 92 cm x 132 cm (w rzucie) */
 const winOpen=w=>WINR([w.x,w.y,w.d]);
 /* ---------- murlata ---------- */
 const MB=[],mur=[],murFill=[];
@@ -2026,7 +2026,7 @@ window.__ROOFDBG={PCS,KAL,HIPS,PUR,WIN};
 /* ---------- krokwie zwykle, kontrlaty, lacy, wymiany ---------- */
 const nUp=pc=>nrm3([-pc.pl[0],-pc.pl[1],1]);
 PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;pc.poly.forEach(p=>{const l=latY?p[1]:p[0],a=latY?p[0]:p[1];lo=Math.min(lo,l);hi=Math.max(hi,l);al=Math.min(al,a);ah=Math.max(ah,a)});
- const c0=latY?AX_Y:AX_X,k0=Math.ceil((lo-c0)/SP-1e-9),k1=Math.floor((hi-c0)/SP+1e-9),cm=(al+ah)/2,winz=WIN.filter(w=>w.pc===pc),tax=latY?[1,0,0]:[0,1,0];
+ const c0=GRID.has(pc)?GRID.get(pc):(latY?AX_Y:AX_X),k0=Math.ceil((lo-c0)/SP-1e-9),k1=Math.floor((hi-c0)/SP+1e-9),cm=(al+ah)/2,winz=WIN.filter(w=>w.pc===pc),tax=latY?[1,0,0]:[0,1,0];
  const axes=[];for(let k=k0;k<=k1;k++){const c=c0+SP*k;if(winz.some(w=>Math.abs(c-w.c)<TRIM+.12))continue;axes.push(c)}
  winz.forEach(w=>{axes.push(w.c-TRIM,w.c+TRIM)});
  const lateral=(c,h)=>latY?[[0,1,0,c+h],[0,-1,0,-(c-h)]]:[[1,0,0,c+h],[-1,0,0,-(c-h)]];
@@ -2046,7 +2046,7 @@ PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;
    const S=solid(PL);if(!S||S.vol<1e-4)continue;pushM(BAT,PL,latY?[0,1,0]:[1,0,0],winz.map(w=>{const o=winOpen(w);return BOXP(o[0]-.02,o[2]+.02,o[1]-.02,o[3]+.02,-9,99)}))}}
 });
 /* ---------- jetki 8/18 przy kalenicach (obok kazdej krokwi, tuz pod kalenica) ---------- */
-KAL.forEach(s=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1])>.5,c0=latY?AX_Y:AX_X,ca=latY?a[1]:a[0],cb=latY?K2.b[1]:K2.b[0],lo=Math.min(ca,cb),hi=Math.max(ca,cb);
+KAL.forEach(s=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1])>.5,c0=(()=>{const mid=[(a[0]+K2.b[0])/2,(a[1]+K2.b[1])/2];for(const q of PCS)if(q.latY===latY&&GRID.has(q)&&pip(mid[0]+nn[0]*.3,mid[1]+nn[1]*.3,q.poly)||q.latY===latY&&GRID.has(q)&&pip(mid[0]-nn[0]*.3,mid[1]-nn[1]*.3,q.poly))return GRID.get(q);return latY?AX_Y:AX_X})(),ca=latY?a[1]:a[0],cb=latY?K2.b[1]:K2.b[0],lo=Math.min(ca,cb),hi=Math.max(ca,cb);
  for(let k=Math.ceil((lo+.8-c0)/SP);c0+k*SP<=hi-.8;k++){const c=c0+k*SP;if(WIN.some(w=>w.lat===(latY?'y':'x')&&Math.abs(w.c-c)<TRIM+.25))continue;
   const tpar=(c-ca)/(latY?u[1]:u[0]),P=[a[0]+u[0]*tpar,a[1]+u[1]*tpar],sides=[1,-1].map(sg=>PCS.find(pc=>pc.latY===latY&&pip(P[0]+nn[0]*sg*.3,P[1]+nn[1]*sg*.3,pc.poly))).filter(Boolean);
   if(sides.length<2)continue;const cj=c+.04+RWd/2;
