@@ -1963,7 +1963,7 @@ const topPL=(pc,x,y,off,h)=>{const A=pc.pl[0],B=pc.pl[1],b=nrm3([-A,-B,1]),p0=[x
 const WIN=RW.map(([x,y,d])=>{const o=Math.round(((d%360)+360)%360/90)%4,f=[[0,-1],[1,0],[0,1],[-1,0]][o],lat=Math.abs(f[0])>0?'y':'x';return{x,y,d,f,lat,c:lat=='y'?y:x,a:lat=='y'?x:y}});
 WIN.forEach(w=>{const pc=PCS.find(p=>p.fall[0]==w.f[0]&&p.fall[1]==w.f[1]&&pip(w.x,w.y,p.poly));w.pc=pc});
 function pip(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-const TRIM=SP/2,GRID=new Map();WIN.forEach(w=>{if(w.pc)GRID.set(w.pc,w.c-SP/2)});   /* okno MIEDZY dwiema sasiednimi krokwiami (K-4): os okna w polowie rozstawu; siatka krokwi polaci przesunieta tak, by krokwie sasiadowaly z oknem (jak na rzucie), bez podwojnych krokwi */ const _T=0;     /* wymian: oś podciagow 50 cm od osi okna, otwor w swietle 92 cm x 132 cm (w rzucie) */
+const TRIM=SP/2,GRID=new Map(),gk=pc=>pc.k+'_'+(pc.latY?1:0);WIN.forEach(w=>{if(w.pc)GRID.set(gk(w.pc),w.c-SP/2)});   /* siatka wspolna dla CALEGO bloku dachu i kierunku (wszystkie fragmenty polaci + druga strona kalenicy), zeby krokwie byly ciagle */   /* okno MIEDZY dwiema sasiednimi krokwiami (K-4): os okna w polowie rozstawu; siatka krokwi polaci przesunieta tak, by krokwie sasiadowaly z oknem (jak na rzucie), bez podwojnych krokwi */ const _T=0;     /* wymian: oś podciagow 50 cm od osi okna, otwor w swietle 92 cm x 132 cm (w rzucie) */
 const winOpen=w=>WINR([w.x,w.y,w.d]);
 /* ---------- murlata ---------- */
 const MB=[],mur=[],murFill=[];
@@ -1987,6 +1987,22 @@ PCS.forEach(pc=>{const r=R[pc.k],s=pc.s,c=s==0?r[0]+DP:s==1?r[2]-DP:s==2?r[1]+DP
  const PL=(pc.latY?[[1,0,0,c+h],[-1,0,0,-(c-h)]]:[[0,1,0,c+h],[0,-1,0,-(c-h)]]).concat([[0,0,1,PTz],[0,0,-1,-PBz]],polyPL(pc,.07,.05,true,true));
  const S=solid(PL);if(!S||S.vol<1e-3)return;let lo=1e9,hi=-1e9;S.V.forEach(v=>{const t=pc.latY?v[1]:v[0];lo=Math.min(lo,t);hi=Math.max(hi,t)});
  PUR.push({pc,c,lo,hi,PL});});
+/* poprawa laczen platwi posrednich: (1) naroza 90 st. (L): jedna platew idzie na wylot do zewnetrznego lica narozy, druga dochodzi do jej lica (bez nachodzenia i kozlow wnek, wczesniej oba konce byly ciete ukosnie wzdluz krokwi narozne i zachodzily na siebie); (2) platew na jednej osi w sasiednich fragmentach polaci: styk prosty na osi slupa zamiast nakladki */
+{const H=PW/2,ax=p=>p.pc.latY?1:0,isDiag=q=>Math.abs(Math.abs(q[0])-.7071)<.02&&Math.abs(Math.abs(q[1])-.7071)<.02&&Math.abs(q[2])<1e-6,
+ dropDiag=(p,jx,jy)=>{p.PL=p.PL.filter(q=>!(isDiag(q)&&Math.abs(q[0]*jx+q[1]*jy-q[3])<.15))},
+ along=(p,t,dir,keep)=>{/* plaszczyzna konca wzdluz osi platwi: dir=+1: t_os >= keep; dir=-1: t_os <= keep */const n=p.pc.latY?[0,1]:[1,0];p.PL.push([-dir*n[0],-dir*n[1],0,-dir*keep])};
+ for(let i=0;i<PUR.length;i++)for(let j=i+1;j<PUR.length;j++){const a=PUR[i],b=PUR[j];
+  if(ax(a)===ax(b)){ /* ta sama os, nakladka/styk fragmentow */
+   if(Math.abs(a.c-b.c)>.01||a.pc.k!==b.pc.k||a.pc.s!==b.pc.s)continue;const[p,q]=a.lo<=b.lo?[a,b]:[b,a];if(q.lo>=p.hi-1e-4||q.lo<p.hi-.5)continue;const m=(q.lo+p.hi)/2,jx=p.pc.latY?p.c:m,jy=p.pc.latY?m:p.c;
+   dropDiag(p,jx,jy);dropDiag(q,jx,jy);along(p,m,-1,m);along(q,m,1,m);p.hi=m;q.lo=m;continue}
+  const A=a.pc.latY?a:b,B=a.pc.latY?b:a;   /* A: oś wzdluz y (x=c), B: oś wzdluz x (y=c) */
+  const jx=A.c,jy=B.c,eA=Math.abs(A.lo-jy)<.1?-1:Math.abs(A.hi-jy)<.1?1:0,eB=Math.abs(B.lo-jx)<.1?-1:Math.abs(B.hi-jx)<.1?1:0;   /* ktory koniec A/B konczy sie w narozu */
+  if(!eA||!eB||A.pc.k!==B.pc.k&&Math.hypot(A.c-B.c,0)<0)continue;
+  /* przez ktora idzie: dluzsza (przy rownych - A); ona konczy sie w zewnetrznym licu, druga dochodzi do jej lica */
+  const lenA=A.hi-A.lo,lenB=B.hi-B.lo,aThrough=lenA>=lenB;
+  const daA=eA<0?1:-1,daB=eB<0?1:-1;   /* kierunek ciala belki od naroza */
+  if(aThrough){dropDiag(A,jx,jy);along(A,0,daA,jy-daA*H);if(daA>0)A.lo=jy-H;else A.hi=jy+H;along(B,0,daB,jx+daB*H);if(daB>0)B.lo=jx+H;else B.hi=jx-H}
+  else{dropDiag(B,jx,jy);along(B,0,daB,jx-daB*H);if(daB>0)B.lo=jx-H;else B.hi=jx+H;along(A,0,daA,jy+daA*H);if(daA>0)A.lo=jy+H;else A.hi=jy-H}}}
 /* ---------- platwie kalenicowe, krokwie narozne i koszowe ---------- */
 const SEG=roofCreases(R,E,T).filter(s=>Math.hypot(s.B[0]-s.A[0],s.B[2]-s.A[2])>.3);
 const KAL=[],HIPS=[];
@@ -2026,7 +2042,7 @@ window.__ROOFDBG={PCS,KAL,HIPS,PUR,WIN};
 /* ---------- krokwie zwykle, kontrlaty, lacy, wymiany ---------- */
 const nUp=pc=>nrm3([-pc.pl[0],-pc.pl[1],1]);
 PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;pc.poly.forEach(p=>{const l=latY?p[1]:p[0],a=latY?p[0]:p[1];lo=Math.min(lo,l);hi=Math.max(hi,l);al=Math.min(al,a);ah=Math.max(ah,a)});
- const c0=GRID.has(pc)?GRID.get(pc):(latY?AX_Y:AX_X),k0=Math.ceil((lo-c0)/SP-1e-9),k1=Math.floor((hi-c0)/SP+1e-9),cm=(al+ah)/2,winz=WIN.filter(w=>w.pc===pc),tax=latY?[1,0,0]:[0,1,0];
+ const c0=GRID.has(gk(pc))?GRID.get(gk(pc)):(latY?AX_Y:AX_X),k0=Math.ceil((lo-c0)/SP-1e-9),k1=Math.floor((hi-c0)/SP+1e-9),cm=(al+ah)/2,winz=WIN.filter(w=>w.pc===pc),tax=latY?[1,0,0]:[0,1,0];
  const axes=[];for(let k=k0;k<=k1;k++){const c=c0+SP*k;if(winz.some(w=>Math.abs(c-w.c)<TRIM+.12))continue;axes.push(c)}
  winz.forEach(w=>{axes.push(w.c-TRIM,w.c+TRIM)});
  const lateral=(c,h)=>latY?[[0,1,0,c+h],[0,-1,0,-(c-h)]]:[[1,0,0,c+h],[-1,0,0,-(c-h)]];
@@ -2046,13 +2062,14 @@ PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;
    const S=solid(PL);if(!S||S.vol<1e-4)continue;pushM(BAT,PL,latY?[0,1,0]:[1,0,0],winz.map(w=>{const o=winOpen(w);return BOXP(o[0]-.02,o[2]+.02,o[1]-.02,o[3]+.02,-9,99)}))}}
 });
 /* ---------- jetki 8/18 przy kalenicach (obok kazdej krokwi, tuz pod kalenica) ---------- */
-KAL.forEach(s=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1])>.5,c0=(()=>{const mid=[(a[0]+K2.b[0])/2,(a[1]+K2.b[1])/2];for(const q of PCS)if(q.latY===latY&&GRID.has(q)&&pip(mid[0]+nn[0]*.3,mid[1]+nn[1]*.3,q.poly)||q.latY===latY&&GRID.has(q)&&pip(mid[0]-nn[0]*.3,mid[1]-nn[1]*.3,q.poly))return GRID.get(q);return latY?AX_Y:AX_X})(),ca=latY?a[1]:a[0],cb=latY?K2.b[1]:K2.b[0],lo=Math.min(ca,cb),hi=Math.max(ca,cb);
+KAL.forEach(s=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1])>.5,c0=(()=>{const mid=[(a[0]+K2.b[0])/2,(a[1]+K2.b[1])/2];for(const q of PCS)if(q.latY===latY&&GRID.has(gk(q))&&(pip(mid[0]+nn[0]*.3,mid[1]+nn[1]*.3,q.poly)||pip(mid[0]-nn[0]*.3,mid[1]-nn[1]*.3,q.poly)))return GRID.get(gk(q));return latY?AX_Y:AX_X})(),ca=latY?a[1]:a[0],cb=latY?K2.b[1]:K2.b[0],lo=Math.min(ca,cb),hi=Math.max(ca,cb);
  for(let k=Math.ceil((lo+.8-c0)/SP);c0+k*SP<=hi-.8;k++){const c=c0+k*SP;if(WIN.some(w=>w.lat===(latY?'y':'x')&&Math.abs(w.c-c)<TRIM+.25))continue;
   const tpar=(c-ca)/(latY?u[1]:u[0]),P=[a[0]+u[0]*tpar,a[1]+u[1]*tpar],sides=[1,-1].map(sg=>PCS.find(pc=>pc.latY===latY&&pip(P[0]+nn[0]*sg*.3,P[1]+nn[1]*sg*.3,pc.poly))).filter(Boolean);
   if(sides.length<2)continue;const cj=c+.04+RWd/2;
-  const PL=(latY?[[0,1,0,cj+RWd/2],[0,-1,0,-(cj-RWd/2)]]:[[1,0,0,cj+RWd/2],[-1,0,0,-(cj-RWd/2)]]).concat([[0,0,1,zt],[0,0,-1,-(zt-RHt)]]);
-  sides.forEach(pc=>{const[A1,B1,C1]=pc.pl,nl=Math.hypot(A1,B1,1);PL.push([-A1/nl,-B1/nl,1/nl,(C1-SV)/nl])});
-  pushM(TIM,PL,latY?[1,0,0]:[0,1,0],[])}});
+  [zt].concat(zt>6.2?[5.75]:[]).forEach(zq=>{   /* K-4a, wiazar nad pokojem dziennym: dwie jetki - gorna (spod +6,14, przy platwi kalenicowej +6,32) i dolna (spod +5,57, rozpietosc 279 cm) */
+   const PL=(latY?[[0,1,0,cj+RWd/2],[0,-1,0,-(cj-RWd/2)]]:[[1,0,0,cj+RWd/2],[-1,0,0,-(cj-RWd/2)]]).concat([[0,0,1,zq],[0,0,-1,-(zq-RHt)]]);
+   sides.forEach(pc=>{const[A1,B1,C1]=pc.pl,nl=Math.hypot(A1,B1,1);PL.push([-A1/nl,-B1/nl,1/nl,(C1-SV)/nl])});
+   pushM(TIM,PL,latY?[1,0,0]:[0,1,0],[])})}});
 /* ---------- slupy 14/14 (z K-4) i zastrzaly 14/14 pod platwiami ---------- */
 const PDFSQ=[[333.8,284],[333.8,394.6],[333.8,505.7],[333.8,616.2],[471.6,284],[475.5,616.2],[475.5,712.6],[475.5,809],[475.5,905.4],[586.7,478.4],[604.8,905.4],[609.3,284],[609.3,340.7],[670.1,710.3],[718.2,478.4],[735.2,905.4],[751.7,340.7],[864.5,616.2],[864.5,712.6],[864.5,809],[864.5,905.4],[894,340.7],[1016.4,616.2],[1036.3,340.7],[1168.9,616.2],[1178.6,340.7],[1320.8,340.7],[1320.8,478.4],[1320.8,616.2]];
 const KPX=.01775,toM=([u,v])=>[5.3+(v-478.4)*KPX,7.8+(u-668.5)*KPX];
