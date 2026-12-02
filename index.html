@@ -2069,14 +2069,19 @@ KAL.forEach(s=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1
   [zt].concat(zt>6.2?[5.75]:[]).forEach(zq=>{   /* K-4a, wiazar nad pokojem dziennym: dwie jetki - gorna (spod +6,14, przy platwi kalenicowej +6,32) i dolna (spod +5,57, rozpietosc 279 cm) */
    const PL=(latY?[[0,1,0,cj+RWd/2],[0,-1,0,-(cj-RWd/2)]]:[[1,0,0,cj+RWd/2],[-1,0,0,-(cj-RWd/2)]]).concat([[0,0,1,zq],[0,0,-1,-(zq-RHt)]]);
    sides.forEach(pc=>{const[A1,B1,C1]=pc.pl,nl=Math.hypot(A1,B1,1);PL.push([-A1/nl,-B1/nl,1/nl,(C1-SV)/nl])});
-   pushM(TIM,PL,latY?[1,0,0]:[0,1,0],[])})}});
+   /* jetka dochodzi do krokwi narozne/koszowej (krawedz ukosna polaci): koniec ciety pionowo przy licu krokwi 10/22 (zamiast przenikac przez nia) */
+   sides.forEach(pc=>{const pg=pc.poly,n0=pg.length;for(let i=0;i<n0;i++){const e0=pg[i],e1=pg[(i+1)%n0],dx=e1[0]-e0[0],dy=e1[1]-e0[1],L=Math.hypot(dx,dy);if(L<.2||Math.abs(dx)<.05*L||Math.abs(dy)<.05*L)continue;
+    const tt=latY?(cj-e0[1])/dy:(cj-e0[0])/dx;if(tt<-.02||tt>1.02)continue;const q0=[e0[0]+dx*tt,e0[1]+dy*tt];let nx=-dy/L,ny=dx/L;if(nx*(P[0]-q0[0])+ny*(P[1]-q0[1])>0){nx=-nx;ny=-ny}
+    PL.push([nx,ny,0,nx*q0[0]+ny*q0[1]-.05-.005])}});
+   (window.__JET=window.__JET||[]).push({latY,c:cj,zq,P,sides:sides.map(p=>p.k+'_'+p.s)});pushM(TIM,PL,latY?[1,0,0]:[0,1,0],[])})}});
 /* ---------- slupy 14/14 (z K-4) i zastrzaly 14/14 pod platwiami ---------- */
 const PDFSQ=[[333.8,284],[333.8,394.6],[333.8,505.7],[333.8,616.2],[471.6,284],[475.5,616.2],[475.5,712.6],[475.5,809],[475.5,905.4],[586.7,478.4],[604.8,905.4],[609.3,284],[609.3,340.7],[670.1,710.3],[718.2,478.4],[735.2,905.4],[751.7,340.7],[864.5,616.2],[864.5,712.6],[864.5,809],[864.5,905.4],[894,340.7],[1016.4,616.2],[1036.3,340.7],[1168.9,616.2],[1178.6,340.7],[1320.8,340.7],[1320.8,478.4],[1320.8,616.2]];
 const KPX=.01775,toM=([u,v])=>[5.3+(v-478.4)*KPX,7.8+(u-668.5)*KPX];
 const POSTS=[],DROP=[],PURPOSTS=[];const lowFloor=()=>2.88;   /* slup opiera sie na stropie zelbetowym (+2,88) przez katowniki ABR 105, K-4a */
 PDFSQ.forEach(q=>{let[x,y]=toM(q),top=null,pur=null;const SN=.2;
  for(const k of KAL){const kk=k.kal,t=(x-kk.a[0])*kk.u[0]+(y-kk.a[1])*kk.u[1],dn=(x-kk.a[0])*kk.nn[0]+(y-kk.a[1])*kk.nn[1];if(Math.abs(dn)<SN&&t>-.25&&t<kk.len+.25){top=kk.zb;const tt=Math.max(0,Math.min(kk.len,t));x=kk.a[0]+kk.u[0]*tt;y=kk.a[1]+kk.u[1]*tt;break}}
- if(top===null)for(const p of PUR){const lat=p.pc.latY?y:x,al=p.pc.latY?x:y;if(Math.abs(p.c-al)<SN&&lat>p.lo-.15&&lat<p.hi+.15){top=PBz;pur=p;if(p.pc.latY)x=p.c;else y=p.c;break}}
+ if(top===null){const mt=PUR.filter(p=>{const lat=p.pc.latY?y:x,al=p.pc.latY?x:y;return Math.abs(p.c-al)<SN&&lat>p.lo-.15&&lat<p.hi+.15});
+  if(mt.length){top=PBz;pur=mt[0];const X=mt.find(p=>p.pc.latY),Y=mt.find(p=>!p.pc.latY);if(X)x=X.c;if(Y)y=Y.c}}
  if(top===null){DROP.push(q);return}
  const z0=lowFloor(x,y),h=.07;pushM(TIM,BOXP(x-h,x+h,y-h,y+h,z0,top),[0,0,1],[]);POSTS.push([x,y]);
  if(pur)PURPOSTS.push([x,y]);});
