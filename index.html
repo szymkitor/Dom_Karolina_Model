@@ -757,7 +757,7 @@ const WP=[[0,0],[7.25,0],[7.25,2.5],[14.9,2.5],[14.9,11.3],[9.8,11.3],[9.8,21.35
 const wg=new THREE.ExtrudeGeometry(new THREE.Shape(WP.map(p=>new THREE.Vector2(...p))),{depth:E+.3,bevelEnabled:false});
 
 // dach: cztery połacie kopertowe (okap z nawisem), wspólny spadek 30°
-const RW=[[4.8,2.56,0],[5.3,18.68,180],[9.88,10.57,180],[9.88,5.07,0]];   /* okna dachowe: [x,y,kierunek spadku] */
+const RW=[[4.8,2.56,0],[6.75,15.3875,90],[9.88,10.57,180],[9.88,5.07,0]];   /* okna dachowe: [x,y,kierunek spadku] */
 const WINR=([x,y,d])=>Math.abs(Math.sin(d*Math.PI/180))>.5?[x-.66,y-.45,x+.66,y+.45]:[x-.45,y-.66,x+.45,y+.66];   /* otwor w poszyciu (rzut): 90 cm w poprzek (swiatlo miedzy dwiema sasiednimi krokwiami co 98,7 cm: 90,7 cm), 132 cm po rzucie spadku */
 const R=[[-.9,-.9,10.5,9.5],[.1,-.9,10.5,22.1],[.1,1.6,15.65,14]];   // główny grzbiet (x=5,3) biegnie prosto aż do grzbietu części frontowej (5,3; 4,3), bez załamania
 const zAt=(x,y)=>{let z=-9;for(const[a,b,c,d]of R)if(x>a&&x<c&&y>b&&y<d)z=Math.max(z,E+T*Math.min(x-a,c-x,y-b,d-y));return z};
