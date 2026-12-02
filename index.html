@@ -2001,8 +2001,9 @@ PCS.forEach(pc=>{const r=R[pc.k],s=pc.s,c=s==0?r[0]+DP:s==1?r[2]-DP:s==2?r[1]+DP
   /* przez ktora idzie: dluzsza (przy rownych - A); ona konczy sie w zewnetrznym licu, druga dochodzi do jej lica */
   const lenA=A.hi-A.lo,lenB=B.hi-B.lo,aThrough=lenA>=lenB;
   const daA=eA<0?1:-1,daB=eB<0?1:-1;   /* kierunek ciala belki od naroza */
-  if(aThrough){dropDiag(A,jx,jy);along(A,0,daA,jy-daA*H);if(daA>0)A.lo=jy-H;else A.hi=jy+H;along(B,0,daB,jx+daB*H);if(daB>0)B.lo=jx+H;else B.hi=jx-H}
-  else{dropDiag(B,jx,jy);along(B,0,daB,jx-daB*H);if(daB>0)B.lo=jx-H;else B.hi=jx+H;along(A,0,daA,jy+daA*H);if(daA>0)A.lo=jy+H;else A.hi=jy-H}}}
+  dropDiag(A,jx,jy);dropDiag(B,jx,jy);
+  if(aThrough){along(A,0,daA,jy-daA*H);if(daA>0)A.lo=jy-H;else A.hi=jy+H;along(B,0,daB,jx+daB*H);if(daB>0)B.lo=jx+H;else B.hi=jx-H}
+  else{along(B,0,daB,jx-daB*H);if(daB>0)B.lo=jx-H;else B.hi=jx+H;along(A,0,daA,jy+daA*H);if(daA>0)A.lo=jy+H;else A.hi=jy-H}}}
 /* ---------- platwie kalenicowe, krokwie narozne i koszowe ---------- */
 const SEG=roofCreases(R,E,T).filter(s=>Math.hypot(s.B[0]-s.A[0],s.B[2]-s.A[2])>.3);
 const KAL=[],HIPS=[];
