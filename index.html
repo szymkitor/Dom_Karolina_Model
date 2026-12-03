@@ -2070,7 +2070,7 @@ PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;
   pushM(TIM2,lateral(c,.025).concat([[b[0],b[1],b[2],d0+.03],[-b[0],-b[1],-b[2],-d0]],polyPL(pc,.12,.09,false,false)),tax,[])});
  /* wymiany przy oknach: dwa podciagi 8/18 miedzy podwojnymi krokwiami */
  winz.forEach(w=>{const op=winOpen(w),p0=[w.x,w.y,planeZ(pc,w.x,w.y)-SV],d0=dot3(b,p0);
-  [-1,1].forEach(sg=>{const pos=w.lat=='y'?(sg<0?op[0]:op[2]):(sg<0?op[1]:op[3]),a0=pos+(sg<0?-.07:0),a1=pos+(sg<0?0:.07),lc0=w.c-TRIM-RWd/2,lc1=w.c+TRIM+RWd/2;
+  [-1,1].forEach(sg=>{const pos=w.lat=='y'?(sg<0?op[0]:op[2]):(sg<0?op[1]:op[3]),a0=pos+(sg<0?-.07:0),a1=pos+(sg<0?0:.07),lc0=w.c-TRIM+RWd/2,lc1=w.c+TRIM-RWd/2;   /* wymiana dochodzi do wewnetrznych lic podwojnych krokwi (bez przenikania) */
    const PL=(w.lat=='y'?[[1,0,0,a1],[-1,0,0,-a0],[0,1,0,lc1],[0,-1,0,-lc0]]:[[0,1,0,a1],[0,-1,0,-a0],[1,0,0,lc1],[-1,0,0,-lc0]]).concat([[b[0],b[1],b[2],d0],[-b[0],-b[1],-b[2],-(d0-RHt)]],[[0,0,-1,-SOF]]);
    pushM(TIM,PL,w.lat=='y'?[0,1,0]:[1,0,0],[])})});
  /* lacy 40x50 co 35 cm po spadku (modul LOARA), przerwane w otworach okien */
