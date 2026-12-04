@@ -2037,10 +2037,16 @@ const fillM=[];murFill.forEach(b=>fillM.push(b));
 /* platwie posrednie */
 PUR.forEach(p=>pushM(TIM,p.PL,p.pc.latY?[0,1,0]:[1,0,0],[]));
 /* platwie kalenicowe */
+const PDFSQ=[[333.8,284],[333.8,394.6],[333.8,505.7],[333.8,616.2],[471.6,284],[475.5,616.2],[475.5,712.6],[475.5,809],[475.5,905.4],[586.7,478.4],[604.8,905.4],[609.3,284],[609.3,340.7],[670.1,710.3],[718.2,478.4],[735.2,905.4],[751.7,340.7],[864.5,616.2],[864.5,712.6],[864.5,809],[864.5,905.4],[894,340.7],[1016.4,616.2],[1036.3,340.7],[1168.9,616.2],[1178.6,340.7],[1320.8,340.7],[1320.8,478.4],[1320.8,616.2]];
+const KPX=.01775,toM=([u,v])=>[5.3+(v-478.4)*KPX,7.8+(u-668.5)*KPX];
 KAL.forEach(s=>{const a=[s.A[0],s.A[2]],b=[s.B[0],s.B[2]],len=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/len,(b[1]-a[1])/len],nn=[-u[1],u[0]],zt=kalTop(s),zb=zt-.14,h=.07,
- PL=[[nn[0],nn[1],0,nn[0]*a[0]+nn[1]*a[1]+h],[-nn[0],-nn[1],0,-(nn[0]*a[0]+nn[1]*a[1]-h)],[u[0],u[1],0,u[0]*b[0]+u[1]*b[1]],[-u[0],-u[1],0,-(u[0]*a[0]+u[1]*a[1])],[0,0,1,zt],[0,0,-1,-zb]];
+ /* konce platwi kalenicowej: naroze 90 st. - lacznie doczolowe (dluzsza platew przelotowa do zewnetrznego lica, krotsza dochodzi do jej lica, bez ciec 45 st.); wolny koniec nad slupem - platew siega do zewnetrznego lica slupa (slup w calosci pod platwia) */
+ endExt=(P,sg)=>{for(const k2 of KAL){if(k2===s)continue;const a2=[k2.A[0],k2.A[2]],b2=[k2.B[0],k2.B[2]],l2=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]),u2=[(b2[0]-a2[0])/l2,(b2[1]-a2[1])/l2];if(Math.abs(u[0]*u2[0]+u[1]*u2[1])>.1)continue;if(Math.hypot(a2[0]-P[0],a2[1]-P[1])<.03||Math.hypot(b2[0]-P[0],b2[1]-P[1])<.03)return len>=l2?h:-h}
+  for(const q of PDFSQ){const m=toM(q);if(Math.hypot(m[0]-P[0],m[1]-P[1])<.12)return h}return 0},
+ ea=endExt(a,-1),eb=endExt(b,1),
+ PL=[[nn[0],nn[1],0,nn[0]*a[0]+nn[1]*a[1]+h],[-nn[0],-nn[1],0,-(nn[0]*a[0]+nn[1]*a[1]-h)],[u[0],u[1],0,u[0]*b[0]+u[1]*b[1]+eb],[-u[0],-u[1],0,-(u[0]*a[0]+u[1]*a[1])+ea],[0,0,1,zt],[0,0,-1,-zb]];
  /* K-4a: platew kalenicowa 14/14 pod krokwiami; krokwie schodza sie na osi kalenicy (ciecie pionowe) i opieraja na gornej krawedzi platwi przez zacios (wkret stozkowy 8x250) */
- s.kal={a,b,u,nn,zt,zb,len};s.kal.box=Math.abs(u[0])>.5?BOXP(Math.min(a[0],b[0]),Math.max(a[0],b[0]),a[1]-h,a[1]+h,zb,zt):BOXP(a[0]-h,a[0]+h,Math.min(a[1],b[1]),Math.max(a[1],b[1]),zb,zt);pushM(TIM,PL,[u[0],u[1],0],[])});
+ s.kal={a,b,u,nn,zt,zb,len};{const ea2=[a[0]-u[0]*ea,a[1]-u[1]*ea],eb2=[b[0]+u[0]*eb,b[1]+u[1]*eb];s.kal.box=Math.abs(u[0])>.5?BOXP(Math.min(ea2[0],eb2[0]),Math.max(ea2[0],eb2[0]),a[1]-h,a[1]+h,zb,zt):BOXP(a[0]-h,a[0]+h,Math.min(ea2[1],eb2[1]),Math.max(ea2[1],eb2[1]),zb,zt)}pushM(TIM,PL,[u[0],u[1],0],[])});
 /* krokwie narozne (10/22) i koszowe */
 const edgeNear=(pt)=>PCS.filter(pc=>edgesOf(pc).some(e=>{const t=((pt[0]-e.p[0])*(e.q[0]-e.p[0])+(pt[1]-e.p[1])*(e.q[1]-e.p[1]))/(e.L*e.L);if(t<-.02||t>1.02)return false;return Math.hypot(pt[0]-e.p[0]-t*(e.q[0]-e.p[0]),pt[1]-e.p[1]-t*(e.q[1]-e.p[1]))<.02}));
 const EVedges=EV.map((p,i)=>{const q=EV[(i+1)%EV.length],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);return{p,q,L,no:[dy/L,-dx/L]}});
@@ -2093,8 +2099,6 @@ KAL.forEach(s=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1
     PL.push([nx,ny,0,nx*q0[0]+ny*q0[1]-.05-.005])}});
    (window.__JET=window.__JET||[]).push({latY,c:cj,zq,P,sides:sides.map(p=>p.k+'_'+p.s)});pushM(TIM,PL,latY?[1,0,0]:[0,1,0],[])})}});
 /* ---------- slupy 14/14 (z K-4) i zastrzaly 14/14 pod platwiami ---------- */
-const PDFSQ=[[333.8,284],[333.8,394.6],[333.8,505.7],[333.8,616.2],[471.6,284],[475.5,616.2],[475.5,712.6],[475.5,809],[475.5,905.4],[586.7,478.4],[604.8,905.4],[609.3,284],[609.3,340.7],[670.1,710.3],[718.2,478.4],[735.2,905.4],[751.7,340.7],[864.5,616.2],[864.5,712.6],[864.5,809],[864.5,905.4],[894,340.7],[1016.4,616.2],[1036.3,340.7],[1168.9,616.2],[1178.6,340.7],[1320.8,340.7],[1320.8,478.4],[1320.8,616.2]];
-const KPX=.01775,toM=([u,v])=>[5.3+(v-478.4)*KPX,7.8+(u-668.5)*KPX];
 const POSTS=[],DROP=[],PURPOSTS=[];const lowFloor=()=>2.88;   /* slup opiera sie na stropie zelbetowym (+2,88) przez katowniki ABR 105, K-4a */
 PDFSQ.forEach(q=>{let[x,y]=toM(q),top=null,pur=null;const SN=.2;
  for(const k of KAL){const kk=k.kal,t=(x-kk.a[0])*kk.u[0]+(y-kk.a[1])*kk.u[1],dn=(x-kk.a[0])*kk.nn[0]+(y-kk.a[1])*kk.nn[1];if(Math.abs(dn)<SN&&t>-.25&&t<kk.len+.25){top=kk.zb;const tt=Math.max(0,Math.min(kk.len,t));x=kk.a[0]+kk.u[0]*tt;y=kk.a[1]+kk.u[1]*tt;break}}
@@ -3570,7 +3574,7 @@ return out}
  const G={};cm.forEach(m=>{const nv=m.pos.length/3;for(const k in m.idx){const g=G[k]=G[k]||{p:[],n:[],i:[]},o=g.p.length/3;for(let q=0;q<m.pos.length;q++){g.p.push(m.pos[q]);g.n.push(m.nor[q])}m.idx[k].forEach(v=>g.i.push(v+o))}});
  for(const k in G){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G[k].p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(G[k].n,3));g.setIndex(G[k].i);const q=new THREE.Mesh(g,MAT[k]||MAT.dark);q.castShadow=q.receiveShadow=true;car.add(q)}
  {const pt=plateTex();cm.plates.forEach(pl=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(.52,.115),new THREE.MeshStandardMaterial({map:pt,roughness:.45}));q.position.set(0,pl.y,pl.z);if(pl.dir<0)q.rotation.y=Math.PI;car.add(q)})}
- car.position.set(4.95,-.277,2.935);car.rotation.x=.01;car.userData.hl=1;scene.add(car)}
+ car.position.set(4.95,-.277,2.935);car.rotation.x=.01;car.userData.hl=1;car.userData.isCar=1;window.__CARGRP=car;scene.add(car)}
 {const sgl=window.SHED_GLASS;if(sgl)sgl.forEach(m=>{m.envMap=envMap;m.envMapIntensity=.8;m.needsUpdate=true;m.userData.b=m.envMapIntensity;CARENV.push(m)})}
 /* nawierzchnie, zwir i krawezniki odbieraja cienie (dotad dodane bez receiveShadow - cien auta nie padal na pochylnie) */{const GM=new Set([pvD,pvM,asphM,grM,grB]);statics.forEach(me=>{const m=me.material;if(!me.receiveShadow&&!Array.isArray(m)&&(GM.has(m)||(m.userData&&m.userData.lnTex==='grv')))me.receiveShadow=true})}
 /* czarna, bardzo cienka wstega z tworzywa (geowloknina/siatka pod zwirem) na kazdej krawedzi zwiru, ktora styka sie z trawnikiem; lekko wystaje ponad grunt (gora -0,29), nie ma jej tam, gdzie zwir graniczy ze sciana, kostka (z krawieznikiem), inna opaska, taras, jezdnia, ogrodzenie */
@@ -3781,7 +3785,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
  window.__walkToggle=(on)=>{if(on===undefined)on=!W.on;if(on===W.on)return;const fb=document.querySelector('.fab.sub[data-k=walk]');
   if(on){const ob=document.getElementById('orth');if(ORTHO&&ob)ob.click();
    S={p:cam.position.clone(),t:ctl.target.clone(),fov:cam.fov,near:cam.near};ctl.enabled=false;
-   const car=scene.children.find(o=>o.userData&&o.userData.hl===1);if(car){const b=new THREE.Box3().setFromObject(car);CAR=[b.min.x-.05,-b.max.z-.05,b.max.x+.05,-b.min.z+.05]}
+   const car=window.__CARGRP||scene.children.find(o=>o.userData&&o.userData.isCar);if(car){car.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(car);CAR=[b.min.x-.05,-b.max.z-.05,b.max.x+.05,-b.min.z+.05];window.__CAR=CAR}
    W.x=8.35;W.z=-1.5;W.yaw=Math.PI;W.pit=0;W.y=null;W.vx=W.vz=W.ph=W.am=W.fx=W.bob=W.sw=W.rl=W.bp=0;W.jx=W.jy=W.lx=W.ly=0;W.keys={};const LP=window.__walkLast;if(LP&&isFinite(LP.x)&&isFinite(LP.z)){W.x=LP.x;W.z=LP.z;W.yaw=LP.yaw;W.pit=LP.pit||0}   /* powrot do miejsca, w ktorym ostatnio zakonczono spacer */
    fitFov();W.on=true;document.body.classList.add('walking');place();try{getSelection().removeAllRanges()}catch(x){}window.__walkJoyApply();if(window.__walkMenu)window.__walkMenu(true);if(window.__fabLayout)window.__fabLayout();
    ht.classList.add('show');clearTimeout(hT);hT=setTimeout(()=>ht.classList.remove('show'),2500);if(!window.__htOnce){window.__htOnce=1;document.addEventListener('pointerdown',()=>{if(!EDIT){clearTimeout(hT);ht.classList.remove('show')}},true)}}
