@@ -3824,16 +3824,20 @@ box(lid,-LW/2,LW/2,-.003,.0,0,LD,white);
 box(lid,-LW/2,LW/2,-.03,.0,-.01,.008,steel,'zawias');
 /* --- drabina: 3 sekcje po 1,00 m + stopa teleskopowa 0,60 m; szerokosc 0,46 m; oś obrotu przy tylnej scianie ramy, 3,8 cm od prawej krawedzi (x = 4,49) --- */
 const AX=4.455,AZ=ZC+LT+.02,LL=1.0,WID=.46,SW=.045,ST=.07,OFF=.075;
-const sect=(nm)=>{const g=new THREE.Group();g.name=nm;box(g,-LL,0,-ST/2,ST/2,-WID/2,-WID/2+SW,pine);box(g,-LL,0,-ST/2,ST/2,WID/2-SW,WID/2,pine);
- for(let i=0;i<4;i++){const x=-.125-i*.25;box(g,x-.015,x+.015,-.014,.014,-WID/2+SW,WID/2-SW,pine)}   /* szczeble 30 mm co 25 cm */
- box(g,-.03,0,-ST/2-.004,ST/2+.004,-WID/2-.004,WID/2+.004,steel);return g};
+/* drewno drabiny: sosna/brzoza - tekstura slojow wzdluz najdluzszego wymiaru elementu (u = 1 m, v = 0,25 m), przesuniecie losowe na element */
+const ladTx=wTex(woodGen(1024,256,23,1.6)),lad=M(0xffffff,{map:ladTx,roughness:.68});
+const wox=me=>{const g=me.geometry;g.computeBoundingBox();const bb=g.boundingBox,s=[bb.max.x-bb.min.x,bb.max.y-bb.min.y,bb.max.z-bb.min.z],ga=s[0]>=s[1]&&s[0]>=s[2]?0:s[1]>=s[2]?1:2,P=g.attributes.position,N=g.attributes.normal,UV=g.attributes.uv,o1=Math.random(),o2=Math.random();
+ for(let i=0;i<P.count;i++){const p=[P.getX(i),P.getY(i),P.getZ(i)],n=[Math.abs(N.getX(i)),Math.abs(N.getY(i)),Math.abs(N.getZ(i))],na=n[0]>.5?0:n[1]>.5?1:2;let va=[0,1,2].filter(a=>a!==ga&&a!==na)[0];if(va===undefined)va=[0,1,2].filter(a=>a!==ga)[0];UV.setXY(i,p[ga]+o1,(p[va]/.25)+o2)}UV.needsUpdate=true;return me};
+const sect=(nm)=>{const g=new THREE.Group();g.name=nm;wox(box(g,-LL+.004,-.004,-ST/2,ST/2,-WID/2,-WID/2+SW,lad));wox(box(g,-LL+.004,-.004,-ST/2,ST/2,WID/2-SW,WID/2,lad));   /* szczeliny 8 mm miedzy sekcjami - brak plaszczyzn stycznych */
+ for(let i=0;i<4;i++){const x=-.125-i*.25;wox(box(g,x-.015,x+.015,-.014,.014,-WID/2+SW-.01,WID/2-SW+.01,lad))}   /* szczeble 30 mm co 25 cm */
+ box(g,-.034,.001,-ST/2-.004,ST/2+.004,-WID/2-.004,WID/2+.004,steel);return g};
 const g1=new THREE.Group();g1.position.set(AX,AZ,-CY);G.add(g1);g1.add(sect('drabina_1'));
 const g2=new THREE.Group();g1.add(g2);g2.add(sect('drabina_2'));g2.position.set(-LL,0,0);
 const g3=new THREE.Group();g2.add(g3);g3.add(sect('drabina_3'));g3.position.set(-LL,0,0);
 const FL=.7,foot=new THREE.Group();g3.add(foot);   /* stopa: dwa wsuwane ceowniki + stopki gumowe */
 box(foot,-FL,0,-.017,.017,-WID/2-.05,-WID/2-.005,steel);box(foot,-FL,0,-.017,.017,WID/2+.005,WID/2+.05,steel);
 box(foot,-FL-.02,-FL+.05,-.02,.02,-WID/2-.06,-WID/2+.0,rub);box(foot,-FL-.02,-FL+.05,-.02,.02,WID/2-.0,WID/2+.06,rub);
-box(foot,-FL-.02,-FL,-.012,.012,-WID/2-.005,WID/2+.005,steel);   /* poprzeczka u stop - w stanie zlozonym przylega do konca ostatniej sekcji */
+box(foot,-FL-.015,-FL+.01,-.012,.012,-WID/2-.005,WID/2+.005,steel);   /* poprzeczka u stop - w stanie zlozonym przylega do konca ostatniej sekcji */
 /* kat spoczynkowy: stopa na posadzce garazu */
 const EXT=.6,TOT=3*LL+EXT,ALPHA=Math.asin((AZ-ZG-.04)/TOT);
 window.__HATCH.alpha=ALPHA;window.__HATCH.foot=[AX-(TOT)*Math.cos(ALPHA),CY];window.__HATCH.top=[AX,CY,AZ];
@@ -3861,7 +3865,7 @@ H.apply=()=>{const p=H.open;
  const th2=Math.PI*(1+seg(p,.40,.62)),th3=Math.PI*(1-seg(p,.62,.80));   /* sekcja 2: przez strone +y sekcji 1; sekcja 3: przez strone -y sekcji 2 (naprzemiennie, uklad Z) */
  g2.rotation.z=th2;g2.position.y=OFF*(2-th2/Math.PI)-.05*Math.sin(th2);g3.rotation.z=th3;g3.position.y=-OFF*th3/Math.PI-.05*Math.sin(th3);
  const ex=seg(p,.92,1.0);
- foot.position.x=-.3-EXT*ex;   /* stopa wsunieta w ostatnia sekcje (schowana) -> wysunieta o 0,6 m */
+ foot.position.x=-.31-EXT*ex;   /* stopa wsunieta w ostatnia sekcje (schowana) -> wysunieta o 0,6 m */
  /* silownik */lid.updateMatrixWorld(true);const Q=QL.clone();lid.localToWorld(Q);const d=Q.clone().sub(MP),L=d.length();d.normalize();
  const q=new THREE.Quaternion().setFromUnitVectors(upv,d);body.quaternion.copy(q);body.position.copy(MP).addScaledVector(d,.13);
  const rl=Math.max(.02,L-.26);rod.scale.set(1,rl,1);rod.quaternion.copy(q);rod.position.copy(MP).addScaledVector(d,.26+rl/2);
