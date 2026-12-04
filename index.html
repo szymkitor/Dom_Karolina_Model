@@ -3835,7 +3835,7 @@ box(foot,-FL,0,-.017,.017,-WID/2-.05,-WID/2-.005,steel);box(foot,-FL,0,-.017,.01
 box(foot,-FL-.02,-FL+.05,-.02,.02,-WID/2-.06,-WID/2+.0,rub);box(foot,-FL-.02,-FL+.05,-.02,.02,WID/2-.0,WID/2+.06,rub);
 box(foot,-FL-.02,-FL,-.012,.012,-WID/2-.005,WID/2+.005,steel);   /* poprzeczka u stop - w stanie zlozonym przylega do konca ostatniej sekcji */
 /* kat spoczynkowy: stopa na posadzce garazu */
-const EXT=.6,TOT=3*LL+EXT,ALPHA=Math.asin((AZ-ZG-.02)/TOT);
+const EXT=.6,TOT=3*LL+EXT,ALPHA=Math.asin((AZ-ZG-.04)/TOT);
 window.__HATCH.alpha=ALPHA;window.__HATCH.foot=[AX-(TOT)*Math.cos(ALPHA),CY];window.__HATCH.top=[AX,CY,AZ];
 /* --- napęd: silownik liniowy 24 V (korpus + trzpien) miedzy tylna sciana ramy a klapa; sterownik z diodami w obudowie na ramie --- */
 const MP=new THREE.Vector3(CX-.38,ZC+.31,-(IY1-.012));   /* mocowanie silownika (wspornik na ramie) */
@@ -3856,17 +3856,17 @@ const sw=new THREE.Group();sw.name='wlacznik_wylazu';G.add(sw);
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),seg=(p,a,b)=>ease((p-a)/(b-a)),H=window.__HATCH;
 H.apply=()=>{const p=H.open;
  const wl=seg(p,0,.22);lid.rotation.x=wl*Math.PI/2*1.0;   /* klapa opada do pionu (zwisa przy tylnej scianie ramy) */
- const a1=seg(p,.22,.46),a1b=seg(p,.80,1.0);let th1=a1*Math.PI/2;th1=th1+(ALPHA-Math.PI/2)*a1b;g1.rotation.z=th1;
+ const a1=seg(p,.22,.46),a1b=seg(p,.80,.92);let th1=a1*Math.PI/2;th1=th1+(ALPHA-Math.PI/2)*a1b;g1.rotation.z=th1;
  /* skladanie Z: sekcja 2 i 3 rozkladaja sie przez strone +y (nad zlozonym stosem), nigdy przez sekcje nizej - brak przecinania sie */
  const th2=Math.PI*(1+seg(p,.40,.62)),th3=Math.PI*(1-seg(p,.62,.80));   /* sekcja 2: przez strone +y sekcji 1; sekcja 3: przez strone -y sekcji 2 (naprzemiennie, uklad Z) */
  g2.rotation.z=th2;g2.position.y=OFF*(2-th2/Math.PI)-.05*Math.sin(th2);g3.rotation.z=th3;g3.position.y=-OFF*th3/Math.PI-.05*Math.sin(th3);
- const ex=seg(p,.80,.98);
+ const ex=seg(p,.92,1.0);
  foot.position.x=-.3-EXT*ex;   /* stopa wsunieta w ostatnia sekcje (schowana) -> wysunieta o 0,6 m */
  /* silownik */lid.updateMatrixWorld(true);const Q=QL.clone();lid.localToWorld(Q);const d=Q.clone().sub(MP),L=d.length();d.normalize();
  const q=new THREE.Quaternion().setFromUnitVectors(upv,d);body.quaternion.copy(q);body.position.copy(MP).addScaledVector(d,.13);
  const rl=Math.max(.02,L-.26);rod.scale.set(1,rl,1);rod.quaternion.copy(q);rod.position.copy(MP).addScaledVector(d,.26+rl/2);
  if(H.ledM)H.ledM.material=p>.5?led:ledR;dirty=true};
-H.apply();
+H.g1=g1;H.apply();
 /* sterowanie: chip w menu + przyciski w trybie spaceru; naped ~7 s (otwieranie) / ~6 s (zamykanie) */
 let last=performance.now();
 (function tick(t){requestAnimationFrame(tick);const dt=Math.min(.1,(t-last)/1000);last=t;if(Math.abs(H.open-H.target)>1e-4){const sp=H.target>H.open?1/7:1/6;H.open+=Math.sign(H.target-H.open)*Math.min(Math.abs(H.target-H.open),sp*dt);H.apply();const c=document.getElementById('hch');if(c)c.classList.toggle('on',H.target>.5)}})(last);
