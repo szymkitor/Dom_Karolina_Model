@@ -2092,7 +2092,7 @@ PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;
 });
 /* ---------- jetki 8/18 przy kalenicach (obok kazdej krokwi, tuz pod kalenica) ---------- */
 KAL.forEach((s,ki)=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1])>.5,AL=(JETL[ki]||[]).map(([c,kd])=>[c-.08,kd]),ca=latY?a[1]:a[0],cb=latY?K2.b[1]:K2.b[0],lo=Math.min(ca,cb),hi=Math.max(ca,cb);
- for(const [c,kd] of AL){if(WIN.some(w=>w.lat===(latY?'y':'x')&&Math.abs(w.c-c)<TRIM+.25))continue;
+ for(const [c,kd] of AL){
   const tpar=(c-ca)/(latY?u[1]:u[0]),P=[a[0]+u[0]*tpar,a[1]+u[1]*tpar],sides=[1,-1].map(sg=>PCS.find(pc=>pc.latY===latY&&pip(P[0]+nn[0]*sg*.3,P[1]+nn[1]*sg*.3,pc.poly))).filter(Boolean);
   if(sides.length<2)continue;const cj=c+.04+RWd/2;
   (zt>6.2&&kd==='L'?[5.75]:[zt]).forEach(zq=>{   /* K-4a, wiazar nad pokojem dziennym: dwie jetki - gorna (spod +6,14, przy platwi kalenicowej +6,32) i dolna (spod +5,57, rozpietosc 279 cm) */
