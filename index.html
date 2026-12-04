@@ -757,7 +757,7 @@ const WP=[[0,0],[7.25,0],[7.25,2.5],[14.9,2.5],[14.9,11.3],[9.8,11.3],[9.8,21.35
 const wg=new THREE.ExtrudeGeometry(new THREE.Shape(WP.map(p=>new THREE.Vector2(...p))),{depth:E+.3,bevelEnabled:false});
 
 // dach: cztery połacie kopertowe (okap z nawisem), wspólny spadek 30°
-const RW=[[4.9,2.56,0,.42],[7.04,15.295,90,.465],[9.97,10.57,180,.45],[9.97,5.07,0,.45]];   /* okna dachowe: [x,y,kierunek spadku] */
+const RW=[[4.792,2.56,0,.419],[7.04,15.3845,90,.4645],[9.883,10.57,180,.45],[9.883,5.07,0,.45]];   /* okna dachowe: [x,y,kierunek spadku] */
 const WINR=([x,y,d,h])=>{h=h||.45;return Math.abs(Math.sin(d*Math.PI/180))>.5?[x-.66,y-h,x+.66,y+h]:[x-h,y-.66,x+h,y+.66]};   /* otwor w poszyciu (rzut): 90 cm w poprzek (swiatlo miedzy dwiema sasiednimi krokwiami co 98,7 cm: 90,7 cm), 132 cm po rzucie spadku */
 const R=[[-.9,-.9,10.5,9.5],[.1,-.9,10.5,22.1],[.1,1.6,15.65,14]];   // główny grzbiet (x=5,3) biegnie prosto aż do grzbietu części frontowej (5,3; 4,3), bez załamania
 const zAt=(x,y)=>{let z=-9;for(const[a,b,c,d]of R)if(x>a&&x<c&&y>b&&y<d)z=Math.max(z,E+T*Math.min(x-a,c-x,y-b,d-y));return z};
@@ -1981,6 +1981,8 @@ const WIN=RW.map(([x,y,d,hc])=>{const o=Math.round(((d%360)+360)%360/90)%4,f=[[0
 WIN.forEach(w=>{const pc=PCS.find(p=>p.fall[0]==w.f[0]&&p.fall[1]==w.f[1]&&pip(w.x,w.y,p.poly));w.pc=pc});
 function pip(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 const PLANAX={"0_1": [0.777, 1.757, 2.737, 3.717, 4.697, 5.677, 6.657, 7.637], "0_0": [1.496, 2.476, 3.456, 4.436, 5.356, 6.336, 7.316, 8.296], "1_1": [4.661, 5.641, 6.621, 7.651, 7.871, 8.911, 9.891, 10.871, 11.851, 12.831, 13.811, 14.791, 15.801, 16.781, 17.761, 18.741, 19.721], "1_0": [1.969, 2.949, 3.929, 4.909, 5.889, 6.869, 7.849, 8.829], "2_1": [3.32, 4.3, 5.28, 6.26, 7.24, 8.22, 9.2, 10.18, 11.16, 12.14], "2_0": [6.539, 7.519, 8.499, 9.479, 10.459, 11.461, 12.441, 13.421]};   /* osie krokwi wg lancuchow wymiarowych K-4 (8 cm + 90 cm w swietle; wyjatki 84/93 cm) */
+const PLANR={"0": [0.874, 1.854, 2.834, 3.814, 4.793, 5.773, 6.753, 7.733, 8.943], "1": [0.874], "2": [1.854, 2.834, 3.814, 4.793, 5.773, 6.753, 7.733], "3": [0.783], "4": [1.763, 2.743, 3.723, 4.703], "5": [], "6": [1.393], "7": [2.373, 3.353, 4.333], "8": [1.393, 2.373, 3.353, 4.333, 5.251, 6.231, 7.211, 8.191], "9": [3.353, 4.333, 5.251, 6.231, 7.211], "10": [], "11": [0.413, 1.393, 2.373, 3.353, 4.333], "12": [14.88, 15.889, 16.869, 17.849, 18.829, 19.809], "13": [9.98, 10.96, 11.94, 12.92, 13.9], "14": [5.74, 6.72, 7.751, 7.971, 9.0], "15": [14.88, 15.889, 16.869, 17.849, 18.829, 19.809], "16": [9.98, 10.96, 11.94, 12.92, 13.9], "17": [4.76, 5.74], "18": [], "19": [1.872, 2.852, 3.832, 4.812, 5.792, 6.772, 7.752, 8.732], "20": [7.718, 7.938], "21": [3.417, 4.397, 5.377, 6.357, 7.337, 8.317, 9.297, 10.277, 11.257, 12.236], "22": [7.337, 8.317], "23": [11.353, 12.333, 13.313], "24": [6.454, 7.434, 8.413, 9.393, 10.373], "25": [11.353, 12.333, 13.313], "26": [6.454, 7.434, 8.413, 9.393, 10.373], "27": [6.454, 7.434, 8.413, 9.393, 10.373]};   /* osie krokwi odczytane z rzutu K-4 (kazda krokiew z rysunku, os = srodek pary linii 8 cm z osia kreskowa; skala 1:50) */
+const JETL={"0": [4.252, 5.171], "1": [5.659], "2": [10.061, 10.88, 11.86, 12.84, 13.819, 14.799, 15.809, 16.789, 16.95], "3": [6.375, 6.534, 7.355, 8.333, 9.313]};   /* osie jetek 8/18 wg K-4 (os pary linii; bez osi kreskowej) */
 const G0={'0_1':.777,'0_0':1.466,'1_1':8.923,'1_0':1.969,'2_1':3.32,'2_0':6.547};   /* siatka 98 cm dopasowana do osi z K-4 (odchylka <= 3 cm) */
 const snapAx=(pc,c)=>{const A=PLANAX[pc.k+'_'+(pc.latY?1:0)]||[];for(const a of A)if(Math.abs(a-c)<.05)return a;return c};
 const TRIM=SP/2,GRID=new Map(),gk=pc=>pc.k+'_'+(pc.latY?1:0);Object.keys(G0).forEach(k=>GRID.set(k,G0[k]));   /* siatka wspolna dla CALEGO bloku dachu i kierunku (wszystkie fragmenty polaci + druga strona kalenicy), zeby krokwie byly ciagle */   /* okno MIEDZY dwiema sasiednimi krokwiami (K-4): os okna w polowie rozstawu; siatka krokwi polaci przesunieta tak, by krokwie sasiadowaly z oknem (jak na rzucie), bez podwojnych krokwi */ const _T=0;     /* wymian: oś podciagow 50 cm od osi okna, otwor w swietle 92 cm x 132 cm (w rzucie) */
@@ -2070,8 +2072,7 @@ window.__ROOFDBG={PCS,KAL,HIPS,PUR,WIN};
 const nUp=pc=>nrm3([-pc.pl[0],-pc.pl[1],1]);
 PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;pc.poly.forEach(p=>{const l=latY?p[1]:p[0],a=latY?p[0]:p[1];lo=Math.min(lo,l);hi=Math.max(hi,l);al=Math.min(al,a);ah=Math.max(ah,a)});
  const c0=GRID.has(gk(pc))?GRID.get(gk(pc)):(latY?AX_Y:AX_X),k0=Math.ceil((lo-c0)/SP-1e-9),k1=Math.floor((hi-c0)/SP+1e-9),cm=(al+ah)/2,winz=WIN.filter(w=>w.pc===pc),tax=latY?[1,0,0]:[0,1,0];
- const axes=[];for(let k=k0;k<=k1;k++){const c=snapAx(pc,c0+SP*k);if(winz.some(w=>Math.abs(c-w.c)<w.hs+.12))continue;axes.push(c)}
- winz.forEach(w=>{axes.push(w.c-w.hs,w.c+w.hs)});
+ const axes=(PLANR[PCS.indexOf(pc)]||[]).filter(c=>c>=lo-1e-9&&c<=hi+1e-9);   /* tylko krokwie z K-4 */
  const lateral=(c,h)=>latY?[[0,1,0,c+h],[0,-1,0,-(c-h)]]:[[1,0,0,c+h],[-1,0,0,-(c-h)]];
  axes.forEach(c=>{const x0=latY?cm:c,y0=latY?c:cm,p0=[x0,y0,planeZ(pc,x0,y0)-SV],d0=dot3(b,p0);
   pushM(TIM,lateral(c,RWd/2).concat([[b[0],b[1],b[2],d0],[-b[0],-b[1],-b[2],-(d0-RHt)]],polyPL(pc,0,.05,false,false),[[0,0,-1,-SOF]]),tax,[],true);
@@ -2089,8 +2090,8 @@ PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;
    const S=solid(PL);if(!S||S.vol<1e-4)continue;pushM(BAT,PL,latY?[0,1,0]:[1,0,0],winz.map(w=>{const o=winOpen(w);return BOXP(o[0]-.02,o[2]+.02,o[1]-.02,o[3]+.02,-9,99)}))}}
 });
 /* ---------- jetki 8/18 przy kalenicach (obok kazdej krokwi, tuz pod kalenica) ---------- */
-KAL.forEach(s=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1])>.5,c0=(()=>{const mid=[(a[0]+K2.b[0])/2,(a[1]+K2.b[1])/2];for(const q of PCS)if(q.latY===latY&&GRID.has(gk(q))&&(pip(mid[0]+nn[0]*.3,mid[1]+nn[1]*.3,q.poly)||pip(mid[0]-nn[0]*.3,mid[1]-nn[1]*.3,q.poly)))return GRID.get(gk(q));return latY?AX_Y:AX_X})(),ca=latY?a[1]:a[0],cb=latY?K2.b[1]:K2.b[0],lo=Math.min(ca,cb),hi=Math.max(ca,cb);
- for(let k=Math.ceil((lo+.8-c0)/SP);c0+k*SP<=hi-.8;k++){const c=c0+k*SP;if(WIN.some(w=>w.lat===(latY?'y':'x')&&Math.abs(w.c-c)<TRIM+.25))continue;
+KAL.forEach((s,ki)=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1])>.5,AL=(JETL[ki]||[]).map(c=>c-.08),ca=latY?a[1]:a[0],cb=latY?K2.b[1]:K2.b[0],lo=Math.min(ca,cb),hi=Math.max(ca,cb);
+ for(const c of AL){if(WIN.some(w=>w.lat===(latY?'y':'x')&&Math.abs(w.c-c)<TRIM+.25))continue;
   const tpar=(c-ca)/(latY?u[1]:u[0]),P=[a[0]+u[0]*tpar,a[1]+u[1]*tpar],sides=[1,-1].map(sg=>PCS.find(pc=>pc.latY===latY&&pip(P[0]+nn[0]*sg*.3,P[1]+nn[1]*sg*.3,pc.poly))).filter(Boolean);
   if(sides.length<2)continue;const cj=c+.04+RWd/2;
   [zt].concat(zt>6.2?[5.75]:[]).forEach(zq=>{   /* K-4a, wiazar nad pokojem dziennym: dwie jetki - gorna (spod +6,14, przy platwi kalenicowej +6,32) i dolna (spod +5,57, rozpietosc 279 cm) */
