@@ -1927,7 +1927,7 @@ const RWd=.08,RHt=.18,HWd=.10,HHt=.22,/* krokiew 8/18, krokiew naroza 10/22 (K-4
  MUR_AX=1.035,                   /* os murlaty: 113 cm wzdluz krokwi od deski okapowej (K-4a) */
  DP=2.718,                       /* os platwi posredniej: 113+193 cm wzdluz krokwi (K-4a) */
  PW=.14,PH=.18,                  /* platew posrednia 14/18, murlata 14/14 */
- SP=.987,                        /* rozstaw krokwi (90 + 8 cm) z K-4 */
+ SP=.98,                         /* rozstaw osiowy krokwi = 90 cm w swietle (face to face) + 8 cm szerokosci krokwi, K-4 */
  AX_Y=12.92,AX_X=5.32;           /* osie pierwszych krokwi z K-4 */
 const nrm3=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]},dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const PLN=(n,p)=>{n=nrm3(n);return[n[0],n[1],n[2],dot3(n,p)]},FLP=q=>[-q[0],-q[1],-q[2],-q[3]];
