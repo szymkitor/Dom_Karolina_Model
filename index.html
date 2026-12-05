@@ -4047,7 +4047,7 @@ if(W){
  function clearHl(){if(hl){scene.remove(hl);hl.geometry.dispose();hl=null;dirty=true}}
  function hide(){card.style.display='none';cur=null;clearHl()}
  function place(x,y){card.style.display='block';card.style.visibility='hidden';const w=card.offsetWidth,h=card.offsetHeight;card.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';let t=y-h-28;if(t<8)t=y+28;card.style.top=Math.max(8,Math.min(innerHeight-h-8,t))+'px';card.style.visibility=''}
- function toast(msg,x,y){clearHl();cur=null;card.className='t';card.innerHTML='<span class="m" style="opacity:1">'+msg+'</span>';place(x,y);clearTimeout(toast.t);toast.t=setTimeout(()=>{if(!cur)card.style.display='none'},3200)}
+ function toast(msg,x,y){clearHl();cur=null;card.style.display='none'}   /* brak powiadomien, gdy dlugie przytrzymanie nie trafia w konstrukcje dachu */
  function show(mesh,en,x,y){clearHl();cur=en;card.className='';
   const ex=en.extra?'<br>'+en.extra:'',cells=en.cells.length>1?en.cells[0]+' → '+en.cells[en.cells.length-1]:en.cells[0];
   card.innerHTML='<button class="x" aria-label="Zamknij">×</button><b title="Dotknij, aby skopiować ID">'+en.id+'</b><div>'+en.name+' · '+en.sec+' · dł. '+NF(en.L)+' m</div><div class="m">poziom '+LV(en.z0)+' … '+LV(en.z1)+' m'+ex+'<br>komórka siatki: '+cells+'</div>';
