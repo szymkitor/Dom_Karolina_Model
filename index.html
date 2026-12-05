@@ -2045,6 +2045,7 @@ PUR.forEach(p=>pushM(TIM,p.PL,p.pc.latY?[0,1,0]:[1,0,0],[],false,{t:'PS',g:PCS.i
 /* platwie kalenicowe */
 const PDFSQ=[[333.8,284],[333.8,394.6],[333.8,505.7],[333.8,616.2],[471.6,284],[475.5,616.2],[475.5,712.6],[475.5,809],[475.5,905.4],[586.7,478.4],[604.8,905.4],[609.3,284],[609.3,340.7],[670.1,710.3],[718.2,478.4],[735.2,905.4],[751.7,340.7],[864.5,616.2],[864.5,712.6],[864.5,809],[864.5,905.4],[894,340.7],[1016.4,616.2],[1036.3,340.7],[1168.9,616.2],[1178.6,340.7],[1320.8,340.7],[1320.8,478.4],[1320.8,616.2]];
 const KPX=.017638,toM=([u,v])=>[-.77+(v-128.6)*KPX,-.77+(u-178.5)*KPX];   /* rzut K-4 w skali 1:50 (1 pt = 17,638 mm); okapy symetrycznie 0,77 m od scian 14,90 x 21,35 m */
+const PKEXT={0:[.17,null],2:[null,.172]};   /* K-4: wolne konce platwi kalenicowych wystaja ok. 15 cm za punkt zbiegu krokwi narozych: PK-1 do x=4,251, PK-2 do y=17,099 */
 const PKG=KAL.map((s,i)=>({t:'PK',n:i+1})),JOINK=[],ridgeX=s=>Math.abs(s.B[0]-s.A[0])>Math.abs(s.B[2]-s.A[2]);
 KAL.forEach((s,i)=>KAL.forEach((s2,j)=>{if(i===j||ridgeX(s)!==ridgeX(s2))return;const rx=ridgeX(s),d=rx?Math.abs(s.B[2]-s2.A[2]):Math.abs(s.B[0]-s2.A[0]),al=rx?(s2.A[0]-s.B[0]):(s2.A[2]-s.B[2]);if(d<.03&&al>.3&&al<3){JOINK.push([i,j]);PKG[j]=PKG[i]}}));   /* K-4: platew kalenicowa ciagla przez kosze (np. KAL2+KAL3 przy x=5,4) = jeden element */
 [...new Set(PKG)].forEach((g,i)=>g.n=i+1);
@@ -2052,7 +2053,7 @@ KAL.forEach((s,ki)=>{const a=[s.A[0],s.A[2]],b=[s.B[0],s.B[2]],len=Math.hypot(b[
  /* konce platwi kalenicowej: naroze 90 st. - lacznie doczolowe (dluzsza platew przelotowa do zewnetrznego lica, krotsza dochodzi do jej lica, bez ciec 45 st.); wolny koniec nad slupem - platew siega do zewnetrznego lica slupa (slup w calosci pod platwia) */
  endExt=(P,sg)=>{for(const k2 of KAL){if(k2===s)continue;const a2=[k2.A[0],k2.A[2]],b2=[k2.B[0],k2.B[2]],l2=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]),u2=[(b2[0]-a2[0])/l2,(b2[1]-a2[1])/l2];if(Math.abs(u[0]*u2[0]+u[1]*u2[1])>.1)continue;if(Math.hypot(a2[0]-P[0],a2[1]-P[1])<.08||Math.hypot(b2[0]-P[0],b2[1]-P[1])<.08){const cr=u[0]*u2[1]-u[1]*u2[0],tt=((a2[0]-a[0])*u2[1]-(a2[1]-a[1])*u2[0])/cr,C=[a[0]+u[0]*tt,a[1]+u[1]*tt],d=(C[0]-P[0])*u[0]+(C[1]-P[1])*u[1];return(sg<0?-d:d)+(len>=l2?h:-h)}}
   for(const q of PDFSQ){const m=toM(q);if(Math.hypot(m[0]-P[0],m[1]-P[1])<.12)return h}return 0},
- ea=endExt(a,-1),eb=endExt(b,1),
+ ea=PKEXT[ki]&&PKEXT[ki][0]!=null?PKEXT[ki][0]:endExt(a,-1),eb=PKEXT[ki]&&PKEXT[ki][1]!=null?PKEXT[ki][1]:endExt(b,1),
  PL=[[nn[0],nn[1],0,nn[0]*a[0]+nn[1]*a[1]+h],[-nn[0],-nn[1],0,-(nn[0]*a[0]+nn[1]*a[1]-h)],[u[0],u[1],0,u[0]*b[0]+u[1]*b[1]+eb],[-u[0],-u[1],0,-(u[0]*a[0]+u[1]*a[1])+ea],[0,0,1,zt],[0,0,-1,-zb]];
  /* K-4a: platew kalenicowa 14/14 pod krokwiami; krokwie schodza sie na osi kalenicy (ciecie pionowe) i opieraja na gornej krawedzi platwi przez zacios (wkret stozkowy 8x250) */
  s.kal={a,b,u,nn,zt,zb,len};{const ea2=[a[0]-u[0]*ea,a[1]-u[1]*ea],eb2=[b[0]+u[0]*eb,b[1]+u[1]*eb];s.kal.ea2=ea2;s.kal.eb2=eb2;s.kal.box=Math.abs(u[0])>.5?BOXP(Math.min(ea2[0],eb2[0]),Math.max(ea2[0],eb2[0]),a[1]-h,a[1]+h,zb,zt):BOXP(a[0]-h,a[0]+h,Math.min(ea2[1],eb2[1]),Math.max(ea2[1],eb2[1]),zb,zt)}pushM(TIM,PL,[u[0],u[1],0],[],false,PKG[ki])});
