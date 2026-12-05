@@ -2195,7 +2195,7 @@ window.ROOFSTR={members:nMem,tris:tri,posts:POSTS.length,pieces:PCS.length,hips:
 // deska okapowa na krawędzi dachu, do niej przymocowana rynna Ø125 (haki co 60 cm), rury spustowe Ø90; narożniki mitrowane
 const FT=.022,GRAD=.0625,GOFF=FT+GRAD,GYT=E-.085;   /* rynna: krawedz ok. 8 cm pod czubkiem okapu (przekroj A-5: rynna tuz pod krawedzia pokrycia) */
 // spadki rynien 4 mm/m ku rurom; punkty rozdziału (najwyższe) między rurami: kosz-tył (x=11,5; tylna rynna x=8,0) przesunięte, reszta w połowie odległości
-const KS=.004,PIPES=[[-0.761,0.47,0.074,0.47],[-0.761,8.27,0.074,8.27],[0.233,20.989,1.067,20.989],[10.567,21.257,9.931,21.257],[14.542,1.712,14.542,2.546],[15.684,7.773,14.999,7.773]];
+const KS=.004,PIPES=[[-.77,.35,-.06,.35],[-.77,8.2,-.06,8.2],[.23,21.0,.94,21.0],[10.57,21.27,9.86,21.27],[14.5,1.73,14.5,2.44],[15.67,7.7,14.96,7.7]];
 const GEL=EV.map((p,i)=>{const q=EV[(i+1)%EV.length];return Math.hypot(q[0]-p[0],q[1]-p[1])}),GCUM=[0];GEL.forEach(L=>GCUM.push(GCUM[GCUM.length-1]+L));const GPER=GCUM[GCUM.length-1];
 const gsOf=(x,y)=>{let b=null;EV.forEach((a,i)=>{const c=EV[(i+1)%EV.length],dx=c[0]-a[0],dy=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy))),d=Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);if(!b||d<b[0])b=[d,GCUM[i]+t*GEL[i]]});return b[1]};
 const GO=PIPES.map(p=>gsOf(p[0],p[1])),GORD=GO.map((s,k)=>k).sort((a,b)=>GO[a]-GO[b]),GM=GORD.length,GWI={'5-3':gsOf(11.5,14.07),'3-2':gsOf(8,22.12)};
