@@ -1982,7 +1982,7 @@ WIN.forEach(w=>{const pc=PCS.find(p=>p.fall[0]==w.f[0]&&p.fall[1]==w.f[1]&&pip(w
 function pip(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 const PLANAX={"0_1": [0.777, 1.757, 2.737, 3.717, 4.697, 5.677, 6.657, 7.637], "0_0": [1.496, 2.476, 3.456, 4.436, 5.356, 6.336, 7.316, 8.296], "1_1": [4.661, 5.641, 6.621, 7.651, 7.871, 8.911, 9.891, 10.871, 11.851, 12.831, 13.811, 14.791, 15.801, 16.781, 17.761, 18.741, 19.721], "1_0": [1.969, 2.949, 3.929, 4.909, 5.889, 6.869, 7.849, 8.829], "2_1": [3.32, 4.3, 5.28, 6.26, 7.24, 8.22, 9.2, 10.18, 11.16, 12.14], "2_0": [6.539, 7.519, 8.499, 9.479, 10.459, 11.461, 12.441, 13.421]};   /* osie krokwi wg lancuchow wymiarowych K-4 (8 cm + 90 cm w swietle; wyjatki 84/93 cm) */
 const PLANR={"0": [0.971, 1.951, 2.93, 3.91, 4.889, 5.869, 6.849, 7.829, 9.039], "1": [0.971], "2": [1.951, 2.93, 3.91, 4.889, 5.869, 6.849, 7.829], "3": [0.88], "4": [1.859, 2.839, 3.819, 4.799], "5": [], "6": [1.502, 2.482], "7": [2.482, 3.462, 4.442], "8": [1.502, 2.482, 3.462, 4.442, 5.36, 6.34, 7.32, 8.3, 10.44], "9": [3.462, 4.442, 5.36, 6.34, 7.32], "10": [], "11": [0.522, 1.502, 2.482, 3.462, 4.442], "12": [14.919, 15.928, 16.908, 17.888, 18.868, 19.848], "13": [10.019, 10.999, 11.979, 12.959, 13.939], "14": [5.779, 6.759, 7.79, 8.01, 9.039], "15": [14.919, 15.928, 16.908, 17.888, 18.868, 19.848], "16": [10.019, 10.999, 11.979, 12.959, 13.939], "17": [4.799, 5.779], "18": [], "19": [1.972, 2.952, 3.932, 4.912, 5.892, 6.871, 7.851, 8.831], "20": [7.79, 8.01], "21": [3.489, 4.469, 5.449, 6.429, 7.409, 8.389, 9.369, 10.349, 11.329, 12.309], "22": [7.409, 8.389], "23": [11.42, 12.4, 13.38], "24": [6.521, 7.501, 8.48, 9.46, 10.44], "25": [11.42, 12.4, 13.38], "26": [6.521, 7.501, 8.48, 9.46, 10.44], "27": [6.521, 7.501, 8.48, 9.46, 10.44]};   /* osie krokwi odczytane z rzutu K-4 (kazda krokiew z rysunku, os = srodek pary linii 8 cm z osia kreskowa; skala 1:50) */
-const JETL={"0": [[4.361, 'S'], [5.281, 'S']], "1": [[5.699, 'S']], "2": [[10.099, 'S'], [10.919, 'S'], [11.899, 'S'], [12.879, 'S'], [13.858, 'S'], [14.838, 'S'], [15.849, 'S'], [16.829, 'S'], [16.989, 'S']], "3": [[6.442, 'S'], [6.601, 'L'], [7.422, 'L'], [7.422, 'S'], [8.401, 'L'], [8.401, 'S'], [9.381, 'L'], [9.381, 'S']]};   /* [os, S=krotka +6,14 | L=dluga +5,57] wg K-4: kazda jetka tylko na swoim poziomie */
+const JETL={0:[[4.361,'S',3.484,5.313],[5.281,'S',3.484,5.659]],1:[[5.699,'S',4.486,6.315]],2:[[10.099,'S',4.486,6.315],[10.919,'S',4.486,6.315],[11.899,'S',4.486,6.315],[12.879,'S',4.486,6.315],[13.858,'S',4.486,6.315],[14.838,'S',4.486,6.315],[15.849,'S',4.486,6.315],[16.829,'S',4.486,6.315],[16.989,'S',4.486,6.315]],3:[[6.442,'S',6.985,8.813],[6.601,'L',5.985,9.813],[7.422,'L',5.985,9.813],[7.422,'S',6.985,8.813],[8.401,'L',5.985,9.813],[8.401,'S',6.985,8.813],[9.381,'L',5.985,9.813],[9.381,'S',6.985,8.813]]};   /* [os, S=krotka +6,14 | L=dluga +5,57] wg K-4: kazda jetka tylko na swoim poziomie */
 /* osie jetek 8/18 wg K-4 (os pary linii; bez osi kreskowej) */
 const G0={'0_1':.777,'0_0':1.466,'1_1':8.923,'1_0':1.969,'2_1':3.32,'2_0':6.547};   /* siatka 98 cm dopasowana do osi z K-4 (odchylka <= 3 cm) */
 const snapAx=(pc,c)=>{const A=PLANAX[pc.k+'_'+(pc.latY?1:0)]||[];for(const a of A)if(Math.abs(a-c)<.05)return a;return c};
@@ -2047,7 +2047,7 @@ const PDFSQ=[[333.8,284],[333.8,394.6],[333.8,505.7],[333.8,616.2],[471.6,284],[
 const KPX=.017638,toM=([u,v])=>[-.77+(v-128.6)*KPX,-.77+(u-178.5)*KPX];   /* rzut K-4 w skali 1:50 (1 pt = 17,638 mm); okapy symetrycznie 0,77 m od scian 14,90 x 21,35 m */
 KAL.forEach((s,ki)=>{const a=[s.A[0],s.A[2]],b=[s.B[0],s.B[2]],len=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/len,(b[1]-a[1])/len],nn=[-u[1],u[0]],zt=kalTop(s),zb=zt-.14,h=.07,
  /* konce platwi kalenicowej: naroze 90 st. - lacznie doczolowe (dluzsza platew przelotowa do zewnetrznego lica, krotsza dochodzi do jej lica, bez ciec 45 st.); wolny koniec nad slupem - platew siega do zewnetrznego lica slupa (slup w calosci pod platwia) */
- endExt=(P,sg)=>{for(const k2 of KAL){if(k2===s)continue;const a2=[k2.A[0],k2.A[2]],b2=[k2.B[0],k2.B[2]],l2=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]),u2=[(b2[0]-a2[0])/l2,(b2[1]-a2[1])/l2];if(Math.abs(u[0]*u2[0]+u[1]*u2[1])>.1)continue;if(Math.hypot(a2[0]-P[0],a2[1]-P[1])<.03||Math.hypot(b2[0]-P[0],b2[1]-P[1])<.03)return len>=l2?h:-h}
+ endExt=(P,sg)=>{for(const k2 of KAL){if(k2===s)continue;const a2=[k2.A[0],k2.A[2]],b2=[k2.B[0],k2.B[2]],l2=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]),u2=[(b2[0]-a2[0])/l2,(b2[1]-a2[1])/l2];if(Math.abs(u[0]*u2[0]+u[1]*u2[1])>.1)continue;if(Math.hypot(a2[0]-P[0],a2[1]-P[1])<.03||Math.hypot(b2[0]-P[0],b2[1]-P[1])<.03){const cr=u[0]*u2[1]-u[1]*u2[0],tt=((a2[0]-a[0])*u2[1]-(a2[1]-a[1])*u2[0])/cr,C=[a[0]+u[0]*tt,a[1]+u[1]*tt],d=(C[0]-P[0])*u[0]+(C[1]-P[1])*u[1];return(sg<0?-d:d)+(len>=l2?h:-h)}}
   for(const q of PDFSQ){const m=toM(q);if(Math.hypot(m[0]-P[0],m[1]-P[1])<.12)return h}return 0},
  ea=endExt(a,-1),eb=endExt(b,1),
  PL=[[nn[0],nn[1],0,nn[0]*a[0]+nn[1]*a[1]+h],[-nn[0],-nn[1],0,-(nn[0]*a[0]+nn[1]*a[1]-h)],[u[0],u[1],0,u[0]*b[0]+u[1]*b[1]+eb],[-u[0],-u[1],0,-(u[0]*a[0]+u[1]*a[1])+ea],[0,0,1,zt],[0,0,-1,-zb]];
@@ -2070,15 +2070,15 @@ HIPS.forEach(s=>{const A=[s.A[0],s.A[2],s.A[1]-SV],B=[s.B[0],s.B[2],s.B[1]-SV],t
  PL.push([0,0,-1,-SOF]);pushM(TIM,PL,t,[],true,{t:s.kind==='ridge'?'KN':'KK'});s.beam={A,B}});
 window.__ROOFDBG={PCS,KAL,HIPS,PUR,WIN};
 /* ---------- krokwie zwykle, kontrlaty, lacy, wymiany ---------- */
-const nUp=pc=>nrm3([-pc.pl[0],-pc.pl[1],1]);
+const nUp=pc=>nrm3([-pc.pl[0],-pc.pl[1],1]),slAx=pc=>nrm3([pc.fall[0],pc.fall[1],pc.pl[0]*pc.fall[0]+pc.pl[1]*pc.fall[1]]);
 PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;pc.poly.forEach(p=>{const l=latY?p[1]:p[0],a=latY?p[0]:p[1];lo=Math.min(lo,l);hi=Math.max(hi,l);al=Math.min(al,a);ah=Math.max(ah,a)});
  const c0=GRID.has(gk(pc))?GRID.get(gk(pc)):(latY?AX_Y:AX_X),k0=Math.ceil((lo-c0)/SP-1e-9),k1=Math.floor((hi-c0)/SP+1e-9),cm=(al+ah)/2,winz=WIN.filter(w=>w.pc===pc),tax=latY?[1,0,0]:[0,1,0];
  const axes=(PLANR[PCS.indexOf(pc)]||[]).filter(c=>c>=lo-1e-9&&c<=hi+1e-9);   /* tylko krokwie z K-4 */
  const lateral=(c,h)=>latY?[[0,1,0,c+h],[0,-1,0,-(c-h)]]:[[1,0,0,c+h],[-1,0,0,-(c-h)]];
  axes.forEach((c,ci)=>{const x0=latY?cm:c,y0=latY?c:cm,p0=[x0,y0,planeZ(pc,x0,y0)-SV],d0=dot3(b,p0);
-  pushM(TIM,lateral(c,RWd/2).concat([[b[0],b[1],b[2],d0],[-b[0],-b[1],-b[2],-(d0-RHt)]],polyPL(pc,0,.05,false,false),[[0,0,-1,-SOF]]),tax,[],true,{t:'KR',g:PCS.indexOf(pc)+1,n:ci+1,fall:pc.fall});
+  pushM(TIM,lateral(c,RWd/2).concat([[b[0],b[1],b[2],d0],[-b[0],-b[1],-b[2],-(d0-RHt)]],polyPL(pc,0,.05,false,false),[[0,0,-1,-SOF]]),tax,[],true,{t:'KR',g:PCS.indexOf(pc)+1,n:ci+1,fall:pc.fall,ax:slAx(pc)});
   /* kontrlata 40x50 na grzbiecie krokwi, skrocona przy narozach i kalenicy */
-  pushM(TIM2,lateral(c,.025).concat([[b[0],b[1],b[2],d0+.03],[-b[0],-b[1],-b[2],-d0]],polyPL(pc,.12,.09,false,false)),tax,[],false,{t:'KT',g:PCS.indexOf(pc)+1,n:ci+1,fall:pc.fall})});
+  pushM(TIM2,lateral(c,.025).concat([[b[0],b[1],b[2],d0+.03],[-b[0],-b[1],-b[2],-d0]],polyPL(pc,.12,.09,false,false)),tax,[],false,{t:'KT',g:PCS.indexOf(pc)+1,n:ci+1,fall:pc.fall,ax:slAx(pc)})});
  /* wymiany przy oknach: dwa podciagi 8/18 miedzy podwojnymi krokwiami */
  winz.forEach(w=>{const op=winOpen(w),p0=[w.x,w.y,planeZ(pc,w.x,w.y)-SV],d0=dot3(b,p0);
   [-1,1].forEach(sg=>{const pos=w.lat=='y'?(sg<0?op[0]:op[2]):(sg<0?op[1]:op[3]),a0=pos+(sg<0?-.07:0),a1=pos+(sg<0?0:.07),lc0=w.c-w.hc,lc1=w.c+w.hc;   /* wymiana dochodzi do wewnetrznych lic podwojnych krokwi (bez przenikania) */
@@ -2091,18 +2091,22 @@ PCS.forEach(pc=>{const latY=pc.latY,b=nUp(pc);let lo=1e9,hi=-1e9,al=1e9,ah=-1e9;
    const S=solid(PL);if(!S||S.vol<1e-4)continue;pushM(BAT,PL,latY?[0,1,0]:[1,0,0],winz.map(w=>{const o=winOpen(w);return BOXP(o[0]-.02,o[2]+.02,o[1]-.02,o[3]+.02,-9,99)}),false,{t:'LT',g:PCS.indexOf(pc)+1,n:Math.round(dd/dsl)+1,fall:pc.fall})}}
 });
 /* ---------- jetki 8/18 przy kalenicach (obok kazdej krokwi, tuz pod kalenica) ---------- */
-KAL.forEach((s,ki)=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1])>.5,AL=(JETL[ki]||[]).map(([c,kd])=>[c-.08,kd]),ca=latY?a[1]:a[0],cb=latY?K2.b[1]:K2.b[0],lo=Math.min(ca,cb),hi=Math.max(ca,cb);
- for(const [c,kd] of AL){
-  const tpar=(c-ca)/(latY?u[1]:u[0]),P=[a[0]+u[0]*tpar,a[1]+u[1]*tpar],sides=[1,-1].map(sg=>PCS.find(pc=>pc.latY===latY&&pip(P[0]+nn[0]*sg*.3,P[1]+nn[1]*sg*.3,pc.poly))).filter(Boolean);
-  if(sides.length<2)continue;const cj=c+.04+RWd/2;
+KAL.forEach((s,ki)=>{const K2=s.kal,a=K2.a,u=K2.u,nn=K2.nn,zt=K2.zb,latY=Math.abs(u[1])>.5,AL=(JETL[ki]||[]).map(([c,kd,e0,e1])=>[c-.08,kd,e0,e1]),ca=latY?a[1]:a[0];
+ for(const [c,kd,e0,e1] of AL){   /* e0..e1 - zasieg jetki wg K-4 (wzdluz jetki) */
+  const tpar=(c-ca)/(latY?u[1]:u[0]),P=[a[0]+u[0]*tpar,a[1]+u[1]*tpar],sides=[1,-1].map(sg=>PCS.find(pc=>pc.latY===latY&&pip(P[0]+nn[0]*sg*.3,P[1]+nn[1]*sg*.3,pc.poly))).filter(Boolean),cj=c+.04+RWd/2;
+  const ext=latY?[[1,0,0,e1],[-1,0,0,-e0]]:[[0,1,0,e1],[0,-1,0,-e0]],tx=latY?[1,0,0]:[0,1,0],meta={t:'JK',g:ki+1,kd,c};
   (zt>6.2&&kd==='L'?[5.75]:[zt]).forEach(zq=>{   /* K-4a, wiazar nad pokojem dziennym: dwie jetki - gorna (spod +6,14, przy platwi kalenicowej +6,32) i dolna (spod +5,57, rozpietosc 279 cm) */
-   const PL=(latY?[[0,1,0,cj+RWd/2],[0,-1,0,-(cj-RWd/2)]]:[[1,0,0,cj+RWd/2],[-1,0,0,-(cj-RWd/2)]]).concat([[0,0,1,zq],[0,0,-1,-(zq-RHt)]]);
-   sides.forEach(pc=>{const[A1,B1,C1]=pc.pl,nl=Math.hypot(A1,B1,1);PL.push([-A1/nl,-B1/nl,1/nl,(C1-SV)/nl])});
-   /* jetka dochodzi do krokwi narozne/koszowej (krawedz ukosna polaci): koniec ciety pionowo przy licu krokwi 10/22 (zamiast przenikac przez nia) */
-   sides.forEach(pc=>{const pg=pc.poly,n0=pg.length;for(let i=0;i<n0;i++){const e0=pg[i],e1=pg[(i+1)%n0],dx=e1[0]-e0[0],dy=e1[1]-e0[1],L=Math.hypot(dx,dy);if(L<.2||Math.abs(dx)<.05*L||Math.abs(dy)<.05*L)continue;
-    const tt=latY?(cj-e0[1])/dy:(cj-e0[0])/dx;if(tt<-.02||tt>1.02)continue;const q0=[e0[0]+dx*tt,e0[1]+dy*tt];let nx=-dy/L,ny=dx/L;if(nx*(P[0]-q0[0])+ny*(P[1]-q0[1])>0){nx=-nx;ny=-ny}
-    PL.push([nx,ny,0,nx*q0[0]+ny*q0[1]-.05-.005])}});
-   (window.__JET=window.__JET||[]).push({latY,c:cj,zq,P,sides:sides.map(p=>p.k+'_'+p.s)});pushM(TIM,PL,latY?[1,0,0]:[0,1,0],[],false,{t:'JK',g:ki+1,kd,c})})}});
+   const band=(latY?[[0,1,0,cj+RWd/2],[0,-1,0,-(cj-RWd/2)]]:[[1,0,0,cj+RWd/2],[-1,0,0,-(cj-RWd/2)]]).concat([[0,0,1,zq],[0,0,-1,-(zq-RHt)]],ext);
+   let done=false;
+   if(sides.length>=2){const PL=band.slice();
+    sides.forEach(pc=>{const[A1,B1,C1]=pc.pl,nl=Math.hypot(A1,B1,1);PL.push([-A1/nl,-B1/nl,1/nl,(C1-SV)/nl])});
+    /* jetka dochodzi do krokwi narozne/koszowej (krawedz ukosna polaci): koniec ciety pionowo przy licu krokwi 10/22 (zamiast przenikac przez nia) */
+    sides.forEach(pc=>{const pg=pc.poly,n0=pg.length;for(let i=0;i<n0;i++){const q0e=pg[i],q1e=pg[(i+1)%n0],dx=q1e[0]-q0e[0],dy=q1e[1]-q0e[1],L=Math.hypot(dx,dy);if(L<.2||Math.abs(dx)<.05*L||Math.abs(dy)<.05*L)continue;
+     const tt=latY?(cj-q0e[1])/dy:(cj-q0e[0])/dx;if(tt<-.02||tt>1.02)continue;const q0=[q0e[0]+dx*tt,q0e[1]+dy*tt];let nx=-dy/L,ny=dx/L;if(nx*(P[0]-q0[0])+ny*(P[1]-q0[1])>0){nx=-nx;ny=-ny}
+     PL.push([nx,ny,0,nx*q0[0]+ny*q0[1]-.05-.005])}});
+    const S0=solid(PL);if(S0&&S0.vol>1e-6){pushM(TIM,PL,tx,[],false,meta);done=true}}
+   /* jetka przy koncu kalenicy (poza nia) lub przechodzaca pod krokwiami narozonymi: suma kawalkow polaci, bez ciec przy krokwiach narozonych */
+   if(!done)PCS.forEach(pc=>{const[A1,B1,C1]=pc.pl,nl=Math.hypot(A1,B1,1),PL=band.concat(polyPL(pc,0,0,false,false),[[-A1/nl,-B1/nl,1/nl,(C1-SV)/nl]]),S1=solid(PL);if(S1&&S1.vol>1e-6)pushM(TIM,PL,tx,[],false,meta)})})}});
 /* ---------- slupy 14/14 (z K-4) i zastrzaly 14/14 pod platwiami ---------- */
 const POSTS=[],DROP=[],PURPOSTS=[];const lowFloor=()=>2.88;   /* slup opiera sie na stropie zelbetowym (+2,88) przez katowniki ABR 105, K-4a */
 PDFSQ.forEach(q=>{let[x,y]=toM(q),top=null,pur=null;const SN=.2;
@@ -2143,38 +2147,47 @@ const GRM={};let tri=0;Object.keys(GR).forEach(k=>{const g=GR[k];if(!g.pos.lengt
 {const NAMES={MU:'murłata',PS:'płatew pośrednia',PK:'płatew kalenicowa',KN:'krokiew narożna',KK:'krokiew koszowa',KR:'krokiew',KT:'kontrłata',WY:'wymian przy oknie',LT:'łata',JK:'jętka',SL:'słup',ZS:'zastrzał'};
  const FD=f=>f?(f[0]<0?'−x':f[0]>0?'+x':f[1]<0?'−y':'+y'):'';
  const cellOf=(x,y)=>{const i=Math.floor((x+6)/3),j=Math.floor((y+9)/3),fx=x+6-3*i,fy=y+9-3*j;return String.fromCharCode(73+i)+(j+4)+'abcd'[(fy>=1.5?0:1)*2+(fx>=1.5?1:0)]};
- RIDS.forEach(e=>{const pos=GR[e.k].pos;let tw;{const n=(e.b-e.a)*3;let mx0=0,my0=0,mz0=0;for(let i=e.a*9;i<e.b*9;i+=3){mx0+=pos[i];my0+=pos[i+1];mz0+=pos[i+2]}mx0/=n;my0/=n;mz0/=n;let C=[0,0,0,0,0,0];for(let i=e.a*9;i<e.b*9;i+=3){const x=pos[i]-mx0,y=pos[i+1]-my0,z=pos[i+2]-mz0;C[0]+=x*x;C[1]+=x*y;C[2]+=x*z;C[3]+=y*y;C[4]+=y*z;C[5]+=z*z}
-  tw=[1,.37,.21];for(let it=0;it<40;it++){const a=[C[0]*tw[0]+C[1]*tw[1]+C[2]*tw[2],C[1]*tw[0]+C[3]*tw[1]+C[4]*tw[2],C[2]*tw[0]+C[4]*tw[1]+C[5]*tw[2]];tw=nrm3(a)}
-  {let lo=1e9,hi=-1e9;for(let i=e.a*9;i<e.b*9;i+=3){const t=pos[i]*tw[0]+pos[i+1]*tw[1]+pos[i+2]*tw[2];if(t<lo)lo=t;if(t>hi)hi=t}const Le=hi-lo,acc=[0,0,0];
-   for(let i=e.a*9;i<e.b*9;i+=9)for(let q=0;q<3;q++){const j=i+q*3,k2=i+((q+1)%3)*3,d=[pos[k2]-pos[j],pos[k2+1]-pos[j+1],pos[k2+2]-pos[j+2]],l=Math.hypot(d[0],d[1],d[2]),dt=d[0]*tw[0]+d[1]*tw[1]+d[2]*tw[2];if(l>.3*Le&&Math.abs(dt)>.97*l){const sg=dt>0?1:-1;acc[0]+=sg*d[0];acc[1]+=sg*d[1];acc[2]+=sg*d[2]}}
-   if(Math.hypot(acc[0],acc[1],acc[2])>1e-6)tw=nrm3(acc)}}
-  let u=cross3(tw,[0,1,0]);if(Math.hypot(u[0],u[1],u[2])<.2)u=[1,0,0];u=nrm3(u);const v=cross3(tw,u);
-  const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
-  for(let i=e.a*9;i<e.b*9;i+=3){const X=pos[i],Y=pos[i+1],Z=pos[i+2],p=[X*tw[0]+Y*tw[1]+Z*tw[2],X*u[0]+Y*u[1]+Z*u[2],X*v[0]+Y*v[1]+Z*v[2]];for(let q=0;q<3;q++){if(p[q]<mn[q])mn[q]=p[q];if(p[q]>mx[q])mx[q]=p[q]}
-   if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;if(Z<z0)z0=Z;if(Z>z1)z1=Z}
-  e.L=mx[0]-mn[0];let w=Math.round((mx[1]-mn[1])*100),h=Math.round((mx[2]-mn[2])*100);
-  {const nor=GR[e.k].nor,AU={},AV={};const area=(i)=>{const ax=pos[i+3]-pos[i],ay=pos[i+4]-pos[i+1],az=pos[i+5]-pos[i+2],bx=pos[i+6]-pos[i],by=pos[i+7]-pos[i+1],bz=pos[i+8]-pos[i+2];return Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx)/2};
-   for(let i=e.a*9;i<e.b*9;i+=9){const n=[nor[i],nor[i+1],nor[i+2]],nu=n[0]*u[0]+n[1]*u[1]+n[2]*u[2],nv=n[0]*v[0]+n[1]*v[1]+n[2]*v[2],A=area(i);
-    const pp=[(pos[i]+pos[i+3]+pos[i+6])/3,(pos[i+1]+pos[i+4]+pos[i+7])/3,(pos[i+2]+pos[i+5]+pos[i+8])/3];
-    if(Math.abs(nu)>=.85){const k=(nu>0?'+':'-')+Math.round((pp[0]*u[0]+pp[1]*u[1]+pp[2]*u[2])*1000);AU[k]=(AU[k]||0)+A}
-    if(Math.abs(nv)>=.85){const k=(nv>0?'+':'-')+Math.round((pp[0]*v[0]+pp[1]*v[1]+pp[2]*v[2])*1000);AV[k]=(AV[k]||0)+A}}
-   const dom=(M,s)=>{let b=null,ba=0;for(const k in M)if(k[0]===s&&M[k]>ba){ba=M[k];b=+k.slice(1)}return b};
-   const u1=dom(AU,'+'),u0=dom(AU,'-'),v1=dom(AV,'+'),v0=dom(AV,'-');if(u1!==null&&u0!==null&&u1>u0)w=u1-u0;if(v1!==null&&v0!==null&&v1>v0)h=v1-v0;w=Math.round(w/10);h=Math.round(h/10)}
-  e.sec=Math.min(w,h)+' × '+Math.max(w,h)+' cm';
-  e.z0=y0;e.z1=y1;e.cx=(x0+x1)/2;e.cy=-(z0+z1)/2;
-  /* komorki siatki pomocniczej: poczatek, srodek i koniec elementu (rzut) */
-  const pt=t=>{const s=mn[0]+(mx[0]-mn[0])*t,cx=(x0+x1)/2,cy=-(z0+z1)/2,mid=(mn[0]+mx[0])/2;return[cx+tw[0]*(s-mid),cy-tw[2]*(s-mid)]};
-  const cs=[];[0,.5,1].forEach(t=>{const p=pt(t),c=cellOf(p[0],p[1]);if(cs[cs.length-1]!==c)cs.push(c)});e.cells=cs;
-  const m=e.m;e.name=NAMES[m.t]+(m.t==='JK'?(m.kd==='S'?' krótka':' długa'):'');e.extra=m.g&&m.t!=='PK'&&m.t!=='JK'?('połać nr '+m.g+(m.fall?' (spadek ku '+FD(m.fall)+')':'')):(m.t==='JK'?('kalenica nr '+m.g):'')});
- const pad=n=>n<10?'0'+n:''+n,byT={};RIDS.forEach(e=>{(byT[e.m.t]=byT[e.m.t]||[]).push(e)});
+ /* grupy: wszystkie kawalki tego samego elementu (ten sam obiekt meta) */
+ const GM=new Map();RIDS.forEach(e=>{let g=GM.get(e.m);if(!g){g={m:e.m,tax:e.tax,parts:[]};GM.set(e.m,g)}g.parts.push({k:e.k,a:e.a,b:e.b})});
+ const eachV=(G,f)=>G.parts.forEach(pt=>{const pos=GR[pt.k].pos;for(let i=pt.a*9;i<pt.b*9;i+=3)f(pos[i],pos[i+1],pos[i+2])});
+ const axisOf=G=>{let n=0,mx=0,my=0,mz=0;eachV(G,(x,y,z)=>{mx+=x;my+=y;mz+=z;n++});mx/=n;my/=n;mz/=n;const C=[0,0,0,0,0,0];eachV(G,(X,Y,Z)=>{const x=X-mx,y=Y-my,z=Z-mz;C[0]+=x*x;C[1]+=x*y;C[2]+=x*z;C[3]+=y*y;C[4]+=y*z;C[5]+=z*z});
+  let tw=[1,.37,.21];for(let it=0;it<40;it++){tw=nrm3([C[0]*tw[0]+C[1]*tw[1]+C[2]*tw[2],C[1]*tw[0]+C[3]*tw[1]+C[4]*tw[2],C[2]*tw[0]+C[4]*tw[1]+C[5]*tw[2]])}
+  let lo=1e9,hi=-1e9;eachV(G,(x,y,z)=>{const t=x*tw[0]+y*tw[1]+z*tw[2];if(t<lo)lo=t;if(t>hi)hi=t});const Le=hi-lo,acc=[0,0,0];
+  G.parts.forEach(pt=>{const pos=GR[pt.k].pos;for(let i=pt.a*9;i<pt.b*9;i+=9)for(let q=0;q<3;q++){const j=i+q*3,k2=i+((q+1)%3)*3,d=[pos[k2]-pos[j],pos[k2+1]-pos[j+1],pos[k2+2]-pos[j+2]],l=Math.hypot(d[0],d[1],d[2]),dt=d[0]*tw[0]+d[1]*tw[1]+d[2]*tw[2];if(l>.3*Le&&Math.abs(dt)>.97*l){const sg=dt>0?1:-1;acc[0]+=sg*d[0];acc[1]+=sg*d[1];acc[2]+=sg*d[2]}}});
+  if(Math.hypot(acc[0],acc[1],acc[2])>1e-6)tw=nrm3(acc);if(G.m.ax)tw=nrm3([G.m.ax[0],G.m.ax[2],-G.m.ax[1]]);G.tw=tw;G.cen=[mx,my,mz]};
+ const sRange=(G,tw)=>{let lo=1e9,hi=-1e9;eachV(G,(x,y,z)=>{const t=x*tw[0]+y*tw[1]+z*tw[2];if(t<lo)lo=t;if(t>hi)hi=t});return[lo,hi]};
+ const analyze=G=>{axisOf(G);const tw=G.tw;let u=cross3(tw,[0,1,0]);if(Math.hypot(u[0],u[1],u[2])<.2)u=[1,0,0];u=nrm3(u);const v=cross3(tw,u);
+  const rg=sRange(G,tw);G.s=rg;G.L=rg[1]-rg[0];let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,wl=1e9,wh=-1e9,hl=1e9,hh=-1e9;
+  eachV(G,(X,Y,Z)=>{if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;if(Z<z0)z0=Z;if(Z>z1)z1=Z;const a=X*u[0]+Y*u[1]+Z*u[2],b=X*v[0]+Y*v[1]+Z*v[2];if(a<wl)wl=a;if(a>wh)wh=a;if(b<hl)hl=b;if(b>hh)hh=b});
+  let w=(wh-wl)*100,h=(hh-hl)*100;const AU={},AV={};
+  G.parts.forEach(pt=>{const pos=GR[pt.k].pos,nor=GR[pt.k].nor;for(let i=pt.a*9;i<pt.b*9;i+=9){const n=[nor[i],nor[i+1],nor[i+2]],nu=n[0]*u[0]+n[1]*u[1]+n[2]*u[2],nv=n[0]*v[0]+n[1]*v[1]+n[2]*v[2];
+   const ax=pos[i+3]-pos[i],ay=pos[i+4]-pos[i+1],az=pos[i+5]-pos[i+2],bx=pos[i+6]-pos[i],by=pos[i+7]-pos[i+1],bz=pos[i+8]-pos[i+2],A=Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx)/2,
+    pp=[(pos[i]+pos[i+3]+pos[i+6])/3,(pos[i+1]+pos[i+4]+pos[i+7])/3,(pos[i+2]+pos[i+5]+pos[i+8])/3];
+   if(Math.abs(nu)>=.85){const k=(nu>0?'+':'-')+Math.round((pp[0]*u[0]+pp[1]*u[1]+pp[2]*u[2])*1000);AU[k]=(AU[k]||0)+A}
+   if(Math.abs(nv)>=.85){const k=(nv>0?'+':'-')+Math.round((pp[0]*v[0]+pp[1]*v[1]+pp[2]*v[2])*1000);AV[k]=(AV[k]||0)+A}}});
+  const dom=(M,s)=>{let b=null,ba=0;for(const k in M)if(k[0]===s&&M[k]>ba){ba=M[k];b=+k.slice(1)}return b};
+  const u1=dom(AU,'+'),u0=dom(AU,'-'),v1=dom(AV,'+'),v0=dom(AV,'-');if(u1!==null&&u0!==null&&u1>u0)w=(u1-u0)/10;if(v1!==null&&v0!==null&&v1>v0)h=(v1-v0)/10;w=Math.round(w);h=Math.round(h);
+  G.sec=Math.min(w,h)+' × '+Math.max(w,h)+' cm';G.z0=y0;G.z1=y1;G.px=[x0,x1,-z1,-z0];G.cx=(x0+x1)/2;G.cy=-(z0+z1)/2;
+  const c0=G.cen,sc=c0[0]*tw[0]+c0[1]*tw[1]+c0[2]*tw[2],pt=t=>{const s=rg[0]+(rg[1]-rg[0])*t-sc;return[c0[0]+tw[0]*s,-(c0[2]+tw[2]*s)]};
+  const cs=[];[0,.5,1].forEach(t=>{const p=pt(t),c=cellOf(p[0],p[1]);if(cs[cs.length-1]!==c)cs.push(c)});G.cells=cs};
+ let GL=[...GM.values()];GL.forEach(analyze);
+ /* krokwie, kontrlaty i platwie przecięte tylko na styku sąsiednich, współpłaszczyznowych kawałków połaci = jeden element */
+ const MT={KR:1,KT:1,PS:1};let ch=!window.__NOMERGE;
+ while(ch){ch=false;outer:for(let i=0;i<GL.length;i++){const A=GL[i];if(!MT[A.m.t])continue;for(let j=i+1;j<GL.length;j++){const B=GL[j];if(B.m.t!==A.m.t)continue;
+   if(Math.abs(A.tw[0]*B.tw[0]+A.tw[1]*B.tw[1]+A.tw[2]*B.tw[2])<.995)continue;const d=[B.cen[0]-A.cen[0],B.cen[1]-A.cen[1],B.cen[2]-A.cen[2]],al=d[0]*A.tw[0]+d[1]*A.tw[1]+d[2]*A.tw[2],pr=Math.hypot(d[0]-al*A.tw[0],d[1]-al*A.tw[1],d[2]-al*A.tw[2]);if(pr>.03)continue;
+   const rb=sRange(B,A.tw),gap=Math.max(rb[0]-A.s[1],A.s[0]-rb[1]);if(gap>.05)continue;
+   const first=(A.m.g||0)<=(B.m.g||0)?A:B;A.parts=A.parts.concat(B.parts);A.m=first.m;GL.splice(j,1);analyze(A);ch=true;break outer}}}
+ GL.forEach(G=>{const m=G.m;G.name=NAMES[m.t]+(m.t==='JK'?(m.kd==='S'?' krótka':' długa'):'');G.extra=m.g&&m.t!=='PK'&&m.t!=='JK'?('połać nr '+m.g+(m.fall?' (spadek ku '+FD(m.fall)+')':'')):(m.t==='JK'?('kalenica nr '+m.g):'');if(G.parts.length>1&&MT[m.t])G.extra+=(G.extra?' · ':'')+'jeden element (łączy '+G.parts.length+' kawałki modelu)'});
+ const pad=n=>n<10?'0'+n:''+n,byT={};GL.forEach(e=>{(byT[e.m.t]=byT[e.m.t]||[]).push(e)});
  Object.keys(byT).forEach(t=>{const L=byT[t];
   if(t==='KR'||t==='KT'||t==='LT')L.forEach(e=>{e.id=t+'-'+e.m.g+'/'+pad(e.m.n)});
   else if(t==='PK')L.forEach(e=>{e.id='PK-'+e.m.n});
   else if(t==='JK'){const gs={};L.forEach(e=>{(gs[e.m.g]=gs[e.m.g]||[]).push(e)});Object.keys(gs).forEach(g=>{const A=gs[g].sort((p,q)=>p.m.c-q.m.c||(p.m.kd<q.m.kd?-1:1));let n=0,last=null;A.forEach(e=>{const key=Math.round(e.m.c*1000);if(key!==last){n++;last=key}e.id='JK-'+g+'/'+pad(n)+(e.m.kd==='S'?'k':'d')})})}
   else L.sort((p,q)=>Math.round(p.cx*100)-Math.round(q.cx*100)||Math.round(p.cy*100)-Math.round(q.cy*100)).forEach((e,i)=>{e.id=t+'-'+pad(i+1)})});
- const seen={};RIDS.forEach(e=>{if(seen[e.id])e.id+='*'+(++seen[e.id]);else seen[e.id]=1});
- Object.keys(GRM).forEach(k=>{GRM[k].userData.rid=RIDS.filter(e=>e.k===k).sort((p,q)=>p.a-q.a)});
- window.ROOFID={list:RIDS.map(e=>({id:e.id,name:e.name,sec:e.sec,L:e.L,z0:e.z0,z1:e.z1,cx:e.cx,cy:e.cy,cells:e.cells,extra:e.extra,k:e.k,a:e.a,b:e.b}))}}
+ const seen={};GL.forEach(e=>{if(seen[e.id])e.id+='*'+(++seen[e.id]);else seen[e.id]=1});
+ Object.keys(GRM).forEach(k=>{const l=[];GL.forEach(G=>G.parts.forEach(pt=>{if(pt.k===k)l.push({a:pt.a,b:pt.b,main:G})}));GRM[k].userData.rid=l.sort((p,q)=>p.a-q.a)});
+ window.__GRM=GRM;
+ window.ROOFID={list:GL.map(e=>({px:e.px,tw:e.tw,id:e.id,name:e.name,sec:e.sec,L:e.L,z0:e.z0,z1:e.z1,cx:e.cx,cy:e.cy,cells:e.cells,extra:e.extra,parts:e.parts.length}))}}
 
 window.ROOFSTR={members:nMem,tris:tri,posts:POSTS.length,pieces:PCS.length,hips:HIPS.length,kal:KAL.length,pur:PUR.length};
 })();
@@ -4024,7 +4037,8 @@ if(W){
   card.innerHTML='<button class="x" aria-label="Zamknij">×</button><b title="Dotknij, aby skopiować ID">'+en.id+'</b><div>'+en.name+' · '+en.sec+' · dł. '+NF(en.L)+' m</div><div class="m">poziom '+LV(en.z0)+' … '+LV(en.z1)+' m'+ex+'<br>komórka siatki: '+cells+'</div>';
   card.querySelector('.x').addEventListener('pointerup',e=>{e.stopPropagation();hide()});
   const bd=card.querySelector('b');bd.addEventListener('pointerup',e=>{e.stopPropagation();try{navigator.clipboard.writeText(en.id);bd.textContent=en.id+' ✓';setTimeout(()=>{if(cur===en)bd.textContent=en.id},900)}catch(_){}});
-  const src=mesh.geometry.attributes.position.array.subarray(en.a*9,en.b*9),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(src),3));
+  const arr=[];en.parts.forEach(pt=>{const src=window.__GRM[pt.k].geometry.attributes.position.array.subarray(pt.a*9,pt.b*9);arr.push(src)});let n=0;arr.forEach(q=>n+=q.length);const buf=new Float32Array(n);let o=0;arr.forEach(q=>{buf.set(q,o);o+=q.length});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(buf,3));
   hl=new THREE.Mesh(g,HLM);hl.renderOrder=40;hl.frustumCulled=false;hl.castShadow=hl.receiveShadow=false;hl.userData.hl=1;hl.matrixAutoUpdate=false;mesh.updateMatrixWorld(true);hl.matrix.copy(mesh.matrixWorld);hl.matrixWorldNeedsUpdate=true;scene.add(hl);dirty=true;place(x,y)}
  const vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
  function fire(x,y){const r=cv.getBoundingClientRect();cam.updateMatrixWorld();ray.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,-((y-r.top)/r.height)*2+1),cam);ray.camera=cam;ray.near=0;ray.far=1e4;
@@ -4033,7 +4047,7 @@ if(W){
   const hs=ray.intersectObjects(all,false);if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
   if(!hs.length){toast('Tu nie ma elementu konstrukcji dachu.',x,y);return}
   const h=hs[0];if(h.object.userData.rid){const L=h.object.userData.rid;let lo=0,hi=L.length-1,f=-1;while(lo<=hi){const m=(lo+hi)>>1;if(L[m].b<=h.faceIndex)lo=m+1;else if(L[m].a>h.faceIndex)hi=m-1;else{f=m;break}}
-   if(f>=0){show(h.object,L[f],x,y);return}}
+   if(f>=0){show(h.object,L[f].main,x,y);return}}
   const sh=ray.intersectObjects(str,false);toast(sh.length?'W tym miejscu przed konstrukcją dachu jest inny element (np. pokrycie, strop lub ściana). Ukryj go, aby wskazać krokiew, jętkę, płatew itd.':'To nie jest element konstrukcji dachu (ID mają krokwie, jętki, płatwie, słupy, zastrzały, łaty).',x,y)}
  const cancel=()=>{clearTimeout(T);P0=null};
  cv.style.webkitTouchCallout='none';cv.addEventListener('contextmenu',e=>e.preventDefault());
