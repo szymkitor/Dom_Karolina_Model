@@ -3840,7 +3840,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
  {/* TELEPORT: lista miejsc (plan x, plan y, kierunek patrzenia: yaw 0 = w głąb domu (+y planu), PI = ku ulicy, PI/2 = +x) */
   const P=Math.PI,rm=(id,n,x,y,d)=>[n+' ('+id+')',x,y,Math.atan2(Math.cos(d*P/4),Math.sin(d*P/4))],
   G=[['Pomieszczenia',[rm(1,'Salon',11.9,8.3,6),rm(2,'Aneks kuchenny',7.8,11.9,6),rm(3,'Sypialnia',6.1,19.3,0),rm(8,'Łazienka sypialnia',2.3,18.3,0),rm(4,'Pokój',2.9,14.7,2),rm(5,'Pokój',7.6,15.2,1),rm(6,'Gabinet',2.7,11.9,7),rm(9,'Łazienka główna',3.5,9.4,4),rm(12,'Wiatrołap',8,4.2,2),rm(13,'Kotłownia',1.5,7.6,0),rm(14,'Garaż',3.4,3.4,1)]],
-   ['Poddasze (konstrukcja dachu)',[['Poddasze – skrzydło główne, od frontu',5.3,6,0,1],['Poddasze – skrzydło główne, od tyłu',5.3,18,P,1],['Poddasze – nad salonem (kalenica od tarasu)',8,8.5,P/2,1]]],
+   ['Poddasze (konstrukcja dachu)',[['Poddasze – skrzydło główne, od frontu',4.9,4.1,0,1],['Poddasze – skrzydło główne, od tyłu',5.4,15.5,P,1],['Poddasze – nad salonem (kalenica od tarasu)',10.9,9.3,P/2,1]]],
    ['Na zewnątrz',[['Weranda przed domem',8.35,1.5,P],['Taras z tyłu domu',10.8,13.2,0],['Przed szopą',-.8,32.8,0],['W tunelu ogrodowym',19.35,31.5,0],['Środek ogródka',9,28,P],['Podjazd',3.65,-4.5,0],['Ulica, przed domem (między bramą a furtką)',6.5,-9.5,0],['Wiata śmietnikowa – od strony działki',14.9,-2.9,3*P/4],['Wiata śmietnikowa – od strony ulicy',18.0,-6.0,-P/4],['Pompa ciepła',-1.3,10.1,P/2]]]],
   tp=document.createElement('div'),sel=document.createElement('select'),go=document.createElement('button'),L=[];
   tp.id='wkt';sel.setAttribute('aria-label','Miejsce');go.textContent='Idź';go.type='button';
