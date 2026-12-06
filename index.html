@@ -3110,10 +3110,10 @@ $('tm').oninput=e=>{tH=+e.target.value;sim()};$('dy').oninput=e=>{dN=+e.target.v
 // oświetlenie punktowe (włączane przyciskami): LED/halogen nad oknem sypialni (tył, L14) i nad bramą garażu (front), downlighty w podbitce nad tarasem wejściowym i (3 w rzędzie) nad zadaszonym tarasem z tyłu
 const lights={};
 function addLight(id,lens,spot,p,t){spot.position.copy(p);spot.target.position.copy(t);scene.add(spot,spot.target);const l=lights[id]=lights[id]||{on:true,spots:[],lenses:[]};l.spots.push(spot);l.lenses.push(lens)}
-const MAXL=(()=>{try{const gl=ren.getContext(),u=gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)||221;return Math.max(6,Math.min(14,Math.floor((u-90)/7)))}catch(e){return 10}})();
+const MAXL=(()=>{try{const gl=ren.getContext(),u=gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)||221;return Math.max(6,Math.min(10,Math.floor((u-90)/7)))}catch(e){return 10}})();
 /* budzet swiatel w shaderze: wszystkie wlaczone swiatla naraz = shader ze zbyt wieloma swiatlami (kompilacja trwa tak dlugo, ze apka sie zawiesza/resetuje); nadmiar swiatel zostaje wlaczony w UI (soczewki sie swieca), ale nie oswietla sceny */
 function applyBudget(){let n=0;[...new Set(['l4','l13','l11','l3','l1','l6','l9','l10','l12','l14',...Object.keys(lights)])].forEach(id=>{const L=lights[id];if(!L)return;L.spots.forEach(sp=>{const v=L.on&&n<MAXL;if(sp.visible!==v)sp.visible=v;if(v)n++})})}
-function setL(id,on){const l=lights[id];l.on=on;{const n_=Object.values(lights).filter(q=>q.on).length,cap=Math.min(devicePixelRatio||1,2,n_>=10?1.25:n_>=6?1.5:2);if(SIM.g>.5&&ren.getPixelRatio()>cap)ren.setPixelRatio(cap);else if(n_<6&&ren.getPixelRatio()<Math.min(devicePixelRatio||1,2)&&SIM.g<=.5)ren.setPixelRatio(Math.min(devicePixelRatio||1,2))}   /* duzo swiatel naraz = ciezki shader: nizsza rozdzielczosc */
+function setL(id,on){const l=lights[id];l.on=on;if(id==='l14'&&window.__ledSync)__ledSync(on);{const n_=Object.values(lights).filter(q=>q.on).length,cap=Math.min(devicePixelRatio||1,2,n_>=10?1.25:n_>=6?1.5:2);if(SIM.g>.5&&ren.getPixelRatio()>cap)ren.setPixelRatio(cap);else if(n_<6&&ren.getPixelRatio()<Math.min(devicePixelRatio||1,2)&&SIM.g<=.5)ren.setPixelRatio(Math.min(devicePixelRatio||1,2))}   /* duzo swiatel naraz = ciezki shader: nizsza rozdzielczosc */
 if(window.roomSync)roomSync();if(window.shAssign)shAssign();applyBudget();l.lenses.forEach(m=>{m.material.color.setHex(on?(m.userData.cOn||0xfff1cf):(m.userData.cOff||0x7d868c));if(m.userData.em!==undefined)m.material.emissive.setHex(on?m.userData.em:0)});$(id).classList.toggle('on',on);dirty=true;shReq=true;syncM()}
 // oprawa ścienna odchylona o 40° w dół; yaw: 0 = świeci w stronę +z (front domu), π = w stronę -z (tył)
 function flood(id,x,y,z,yaw){const dk=M(0x2a2d31,{roughness:.5,metalness:.6}),g=new THREE.Group(),h=new THREE.Group(),th=.7,
@@ -3223,14 +3223,14 @@ const ROOMLAMPS=[
    const gm=new THREE.MeshBasicMaterial({color:0xd9dcde});gm.userData={cOn:0xfff3d0,cOff:0xd9dcde};const d=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.006,32),gm);d.position.set(x,CY-.0385,-y);scene.add(d);bulbs.push(d)});
   lights[id]={on:false,spots:[],lenses:bulbs}})}
 /* cienie od sztucznych swiatel: kazde swiatlo z cieniem dolacza do shadera tekstury i zmienne (varying), a przelaczenie liczby cieni przekompilowuje materialy - za duzo cieni naraz = wolne wlaczanie swiatel albo bledy shadera na telefonach. Dlatego naraz cien rzuca tylko kilka WLACZONYCH swiatel (wg priorytetu), budzet zalezy od karty */
-{const gl=ren.getContext(),MV=(gl&&gl.getParameter&&gl.getParameter(gl.MAX_VARYING_VECTORS))||15,MT=(ren.capabilities&&ren.capabilities.maxTextures)||16,MAXC=Math.max(3,Math.min(6,MV-8,MT-8));
+{const gl=ren.getContext(),MV=(gl&&gl.getParameter&&gl.getParameter(gl.MAX_VARYING_VECTORS))||15,MT=(ren.capabilities&&ren.capabilities.maxTextures)||16,MAXC=Math.max(2,Math.min(3,MV-8,MT-8));
  const cfg=(l,sz,nr)=>{l.shadow.mapSize.set(sz,sz);if(l.isSpotLight){l.shadow.camera.near=nr;l.shadow.camera.far=18;l.shadow.bias=-.0008;l.shadow.normalBias=.02}else{l.shadow.camera.near=.12;l.shadow.camera.far=9;l.shadow.bias=-.002}return l};
  const SHD={l4:[cfg(lights.l4.spots[0],1024,.25)],l3:lights.l3.spots.map(l=>cfg(l,512,.1)),l1:[cfg(lights.l1.spots[0],1024,.25)],l6:[cfg(lights.l6.spots[0],1024,.25)],l11:[cfg(lights.l11.spots[0],512)],l13:[cfg(lights.l13.spots[0],512)],l9:lights.l9.spots};
  const ORD=['l4','l13','l11','l3','l1','l6','l9'];   /* l12 (kula przy podjezdzie) bez cienia: na podjezdzie cien auta tylko od halogenu l4 */
  window.shAssign=()=>{let n=0;ORD.forEach(id=>{const ls=SHD[id],want=lights[id].on&&n+ls.length<=MAXC;ls.forEach(l=>{if(l.castShadow!==want)l.castShadow=want});if(want)n+=ls.length})};shAssign()}
-// Tarasola Technic View Pro (przyscienna/PAVILON) 495 x 395 x 269 cm, RAL 7016ST, lamele 9010ST; tyl na pasie elewacji y=13,3 (od spodu stropu tarasu 2,39 do okapu 2,89), bok zachodni przy elewacji z oknami
+// Tarasola Technic View Pro (przyscienna/PAVILON) ok. 485 x 406 x 269 cm (dopasowana: wschodni slup w osi slupa domu w O11d x=14,57; poludniowy slup w osi miedzy oknem pokoju 5 i sypialni y=17,28), RAL 7016ST, lamele 9010ST; tyl na pasie elewacji y=13,3 (od spodu stropu tarasu 2,39 do okapu 2,89), bok zachodni przy elewacji z oknami
 /* wieniec 15 x 25 cm z kazdej strony, belka poprzeczna (od tarasu na zewnatrz) dzieli dach na 2 niezalezne moduly lamel harmonijkowych, slupy 15 x 15 (bez rozszerzonych stop): 4 szt. po stronie wolnej */
-{const X0=9.8,X1=X0+4.95,Y0=13.3,Y1=Y0+3.95,HT=2.69,BH=.25,BW=.15,BZ=HT-BH/2,
+{const X0=9.8,X1=14.645,Y0=13.3,Y1=17.355,HT=2.69,BH=.25,BW=.15,BZ=HT-BH/2,
  fr=M(0x383e42,{roughness:.55,metalness:.45}),la=M(0xf1efe6,{roughness:.5,metalness:.1}),zf=new THREE.MeshStandardMaterial({color:0xdac8ab,roughness:.95,metalness:0,side:THREE.DoubleSide}),
  ledM=new THREE.MeshBasicMaterial({color:0x9aa0a4});
  const bx=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,d,h),m,x,z,-y);   /* w=x, h=y(plan), d=z */
@@ -3253,7 +3253,13 @@ const ROOMLAMPS=[
  /* tasmy LED tylko na dluzszych bokach modulow (wewnetrzne lica belek: zachod, belka srodkowa po obu stronach, wschod); krotsze boki bez LED */
  let L1=null;[X0+BW+.003,XM-BW/2-.003,XM+BW/2+.003,X1-BW-.003].forEach(x=>{const m=st(.006,Y1-Y0-2*BW,.02,x,cy,LZ);L1=L1||m});
  L1.userData.cOn=0xfff1cf;L1.userData.cOff=0x9aa0a4;
- addLight('l14',L1,new THREE.SpotLight(0xffe2b4,1.5,3.4,.7,1,1.4),new THREE.Vector3(cx,HT-.3,-cy),new THREE.Vector3(cx,0,-cy));
+ /* swiatlo LED: po jednym szerokim reflektorze na modul (rozlozone swiatlo) + pasy poswiaty wzdluz tasm */
+ mods.forEach(([a,b])=>{const mx_=(a+b)/2;addLight('l14',L1,new THREE.SpotLight(0xffe2b4,1.15,3.6,.78,1,1.3),new THREE.Vector3(mx_,HT-.3,-cy),new THREE.Vector3(mx_,0,-cy))});
+ {const gc=document.createElement('canvas');gc.width=8;gc.height=64;const q=gc.getContext('2d'),g=q.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(255,236,190,1)');g.addColorStop(.25,'rgba(255,225,170,.45)');g.addColorStop(1,'rgba(255,215,150,0)');q.fillStyle=g;q.fillRect(0,0,8,64);
+  const gm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.55,side:THREE.DoubleSide}),gp=new THREE.PlaneGeometry(Y1-Y0-2*BW,.5).rotateY(Math.PI/2),gl=[];
+  [[X0+BW+.012],[XM-BW/2-.012],[XM+BW/2+.012],[X1-BW-.012]].forEach(([x])=>{const m=new THREE.Mesh(gp,gm);m.position.set(x,LZ-.25,-cy);m.renderOrder=4;m.visible=false;scene.add(m);gl.push(m)});
+  window.__ledSync=on=>gl.forEach(m=>m.visible=on);window.__ledSync(false)}
+
  /* animacja: u[k] = otwarcie modulu k (0 = zamkniety, lamele poziomo; 1 = lamele pionowo zlozone przy scianie), r = roleta */
  const TS=window.__TS={u:[1,1],ut:[1,1],r:0,rt:0,run:false},$g=id=>document.getElementById(id);
  const draw=()=>{[0,1].forEach(k=>{const u=TS.u[k],th=Math.PI/2*Math.min(1,u/.3),px=Math.min(1,Math.max(0,(u-.08)/.92));
@@ -3524,7 +3530,8 @@ const LL=['l1','l2','l3','l4','l6','l7','l8','l9','l10','l11','l12','l13','l14']
 function syncM(){const any=LL.some(id=>lights[id]&&lights[id].on)||(SG&&SCK.some(k=>SG[k].on));$("lm").classList.toggle('on',any);if(window.__fabSync)__fabSync(any)}
 updSc();SCK.forEach(k=>{$(SCI[k]).onclick=()=>{SG[k].on=!SG[k].on;$(SCI[k]).classList.toggle('on',SG[k].on);updSc();syncM()}});
 LL.forEach(id=>setL(id,false));SCK.forEach(k=>SG[k].on=false);updSc();syncM();
-$('lm').onclick=()=>{const t=!(LL.some(id=>lights[id].on)||SCK.some(k=>SG[k].on));LL.forEach(id=>setL(id,t));syncR();SCK.forEach(k=>{SG[k].on=t;$(SCI[k]).classList.toggle('on',t)});updSc();syncM()}
+$('lm').onclick=()=>{const t=!(LL.some(id=>lights[id].on)||SCK.some(k=>SG[k].on));window.__stg=(window.__stg||0)+1;const sg=window.__stg;if(!t){LL.forEach(id=>setL(id,false))}else{let i=0;const nx=()=>{if(sg!==window.__stg)return;LL.slice(i,i+3).forEach(id=>setL(id,true));i+=3;syncR();if(i<LL.length)setTimeout(nx,300)};nx()}   /* wlaczanie etapami: jedna duza rekompilacja shaderow z wieloma swiatlami potrafi zawiesic karte */
+syncR();SCK.forEach(k=>{SG[k].on=t;$(SCI[k]).classList.toggle('on',t)});updSc();syncM()}
 // Renault Megane IV Grandtour (2017), skala 1:1 (dł. 4626, szer. 1814, wys. 1449, rozstaw osi 2712, koła 205/55 R16): karoseria jako gładki loft przekrojów, nadkola, szklenie, reflektory/grill/lampy 'naklejone' na powierzchnię; zaparkowany przodem do garażu na pochylni (6%)
 // Generator siatek Renault Megane IV Grandtour (2017) - czysta matematyka, bez THREE.
 // Układ lokalny: x = prawa strona auta, y = góra, z = tył auta (nos w -z). Początek: środek rozstawu osi, na gruncie.
