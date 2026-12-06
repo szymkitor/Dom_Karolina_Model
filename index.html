@@ -3257,6 +3257,10 @@ const ROOMLAMPS=[
  TS.set=(a,b,r,now)=>{if(a!=null)TS.ut[0]=a;if(b!=null)TS.ut[1]=b;if(r!=null)TS.rt=r;if(now){TS.u=TS.ut.slice();TS.r=TS.rt;draw()}else go()};
  $g('tr0').onclick=()=>{const t=(TS.ut[0]>.5||TS.ut[1]>.5)?0:1;TS.set(t,t,null)};$g('tra').oninput=e=>TS.set(+e.target.value/100,null,null);$g('trb').oninput=e=>TS.set(null,+e.target.value/100,null);
  $g('trz').onclick=()=>TS.set(null,null,TS.rt>.5?0:1);$g('trs').oninput=e=>TS.set(null,null,+e.target.value/100);
+ /* kolizje w trybie spaceru: slupy 15 x 15 oraz opuszczona roleta ZIP (jesli jej dolna krawedz jest nizej niz ok. 1,9 m) */
+ window.__TAR={blocked:(x,y,pr)=>{const dr=(r)=>Math.hypot(Math.max(r[0]-x,0,x-r[2]),Math.max(r[1]-y,0,y-r[3]));
+  for(const [px,py] of [[X1-BW/2,Y0+BW/2],[X1-BW/2,Y1-BW/2],[XM,Y1-BW/2],[X0+BW/2,Y1-BW/2]])if(dr([px-.075,py-.075,px+.075,py+.075])<pr)return true;
+  if(ZT-ZH*TS.r<1.9&&TS.r>.01&&dr([ZX-.03,Y0+BW,ZX+.03,Y1-BW])<pr)return true;return false}};
  draw()}
 ['l1','l2','l3','l4','l6','l7','l8','l9','l10','l11','l12','l13','l14'].forEach(id=>{$(id).onclick=()=>setL(id,!lights[id].on)});
 const RLI=ROOMLAMPS.map(r=>r[0]);RLI.forEach(id=>{$(id).onclick=()=>{setL(id,!lights[id].on);syncR()}});
@@ -3801,6 +3805,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
  blocked=(x,y)=>{const q=WT(x,y);for(const L of [[15.7,-1.47],[6.83,-4.9],[10.82,-2.90]])if(Math.hypot(x-L[0],y-L[1])<.3+PR)return true;   /* lampy-kule fi 60 cm (l11, l12, l13) */for(const G of (window.GARB||[]))if(Math.hypot(x-G[0],y-G[1])<G[2]+PR*.5)return true;for(const T of [[11.75,-5.6,.5],[17.25,-.75,.4]])if(Math.hypot(x-T[0],y-T[1])<T[2])return true;   /* rosliny ogrodu, magnolia, akacja */if(y>-8.2&&y<-6.5&&!gap(x,y))for(const r of FW)if(drect(x,y,r)<PR)return true;if(q[0]>-.5&&q[0]<7.3&&q[1]>-.6&&q[1]<1.2&&!gap(x,y))for(const r of SK)if(drect(q[0],q[1],r)<PR)return true;if(q[0]>1&&q[0]<5.7&&q[1]>-.5&&q[1]<2.5)for(const r of wiWalls())if(drect(q[0],q[1],r)<PR)return true;
   if(!gap(x,y)){if(dpoly(x,y,PLY)<PR+.05)return true;if(!pip(x,y,PLY)&&!outOk(x,y))return true}
   if(window.HOUSE&&HOUSE.blocked(x,y,PR))return true;for(const P of (window.FOOT||[]))if(!P.wiata&&!P.dom&&(pip(x,y,P)||dpoly(x,y,P)<PR))return true;
+  if(window.__TAR&&__TAR.blocked(x,y,PR))return true;
   for(const r of RECT)if(drect(x,y,r)<PR)return true;for(const c of CIR)if(Math.hypot(x-c[0],y-c[1])<c[2]+PR)return true;if(CAR&&drect(x,y,CAR)<PR)return true;if(window.WDS)for(const S of WDS)if(S.tb>.04&&drect(x,y,S.lr)<PR)return true;if(window.BDS)for(const D of BDS)if(D.p<.97){if(drect(x,y,D.nr)<PR)return true}else if(drect(x,y,D.lr)<PR||(D.lr2&&drect(x,y,D.lr2)<PR))return true;   /* drzwi wewnetrzne: zamkniete / w ruchu blokuja otwor, otwarte - tylko skrzydlo przy scianie */return false},
  gh=(x,y)=>{if(window.__climbH!=null)return window.__climbH;if(window.HOUSE){const f=HOUSE.floorAt(x,y);if(f!==null)return f}if(!pip(x,y,PLY)){const w=WT(x,y);if(w[0]>1.3&&w[0]<5.4&&w[1]>-.1&&w[1]<2.1)return -.30;return window.RDW&&pip(x,y,RDW)?-.38:-.34}if(pip(x,y,DECK))return 0;for(const r of STEPS)if(inr(x,y,r))return -.166;
   if(x>=7.25&&x<=10.05){if(y>=-.4&&y<=2.5)return 0;if(y>=-.8&&y<-.4)return -.15}
