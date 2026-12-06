@@ -3238,12 +3238,11 @@ const ROOMLAMPS=[
  /* slupy 15 x 15: (X1,Y0), (X1,Y1), (srodek,Y1), (X0,Y1) */
  [[X1-BW/2,Y0+BW/2],[X1-BW/2,Y1-BW/2],[XM,Y1-BW/2],[X0+BW/2,Y1-BW/2]].forEach(([x,y])=>bx(.15,.15,HT-BH,fr,x,y,(HT-BH)/2));
  /* lamele 9010ST: 2 moduly x 20 szt., os wzdluz x (rownolegle do sciany), przesuw w kierunku y; zlozone pionowo przy scianie */
- const n=20,YA=Y0+BW,YB=Y1-BW,pc=(YB-YA)/n,LW=pc-.004,LTH=.03,HL=HT-.14,bg=[],bl=[[],[]],mods=[[X0+BW,XM-BW/2],[XM+BW/2,X1-BW]];
+ const n=20,YA=Y0+BW,YB=Y1-BW,pc=(YB-YA)/n,LW=pc-.004,LTH=.03,HL=HT+.03,bg=[],bl=[[],[]],mods=[[X0+BW,XM-BW/2],[XM+BW/2,X1-BW]];
  mods.forEach(([a,b],k)=>{const g=new THREE.BoxGeometry(b-a-.02,LTH,LW);for(let i=0;i<n;i++){const m=new THREE.Mesh(g,la);m.position.set((a+b)/2,HL,-(YA+(i+.5)*pc));m.castShadow=m.receiveShadow=true;m.userData.tarasola='lamela';scene.add(m);bl[k].push(m)}});
  /* roleta ZIP 365 x 260 (tkanina Serge 008008, lite platno) na wolnym boku wschodnim, miedzy slupami: kaseta pod belka, opuszczana z gory na dol */
- const ZX=X1-BW/2,ZW=Y1-Y0-2*BW-.06,ZT=HT-BH-.13,ZH=ZT-.02-.045;
- bx(.15,Y1-Y0-2*BW,.13,fr,ZX,cy,ZT+.065);
- [Y0+BW+.015,Y1-BW-.015].forEach(y=>bx(.04,.03,ZH+.03,fr,ZX,y,(ZT-.02-.045+.02)/2+.02));
+ const ZX=X1-BW/2,ZW=Y1-Y0-2*BW-.06,ZT=HT-BH,ZH=ZT-.02-.045;
+ [Y0+BW+.015,Y1-BW-.015].forEach(y=>bx(.04,.03,ZT-.02,fr,ZX,y,(ZT+.02)/2));
  const fg=new THREE.PlaneGeometry(ZW,1).rotateY(Math.PI/2),fab=new THREE.Mesh(fg,zf);fab.position.set(ZX,ZT,-cy);fab.castShadow=true;fab.userData.tarasola='zip';scene.add(fab);
  const bar=new THREE.Mesh(new THREE.BoxGeometry(.045,.04,ZW),fr);bar.castShadow=true;bar.position.set(ZX,ZT,-cy);scene.add(bar);
  /* LED w konstrukcji: paski pod belkami (przod, tyl, zachod, belka srodkowa po obu stronach) + swiatlo l14 */
