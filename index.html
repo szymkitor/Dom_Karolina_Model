@@ -55,7 +55,7 @@ canvas{display:block;width:100%;height:100%}
 .ui input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:var(--line);outline:none;margin:10px 0}
 .ui input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe2a0,var(--ac));border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.4)}
 .ui input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ac);border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.4)}
-#gt,#pg0,#rl0,#fk0,#sdf,#sdr{width:100%}
+#gt,#tr0,#trz,#rl0,#fk0,#sdf,#sdr{width:100%}
 .ui button:disabled,.ui input:disabled{opacity:.35;pointer-events:none}
 .ui select option,#ptov select option{color:#1b1d21;background:#fff}   /* lista rozwijana: ciemny tekst na bialym tle (wczesniej bialy na bialym) */
 .ui select{font:inherit;color:var(--fg);background:rgba(127,140,155,.12);border:1px solid var(--line);border-radius:10px;padding:7px 8px;width:100%;margin-top:4px}
@@ -213,9 +213,9 @@ body.walking #wkt{display:flex}
   <h5 class="sub">Gospodarcze</h5><div class="chips elg"><button id="r_sp">Spiżarnia (10)</button><button id="r_tech">Kotłownia (13)</button><button id="r_garaz">Garaż (14)</button></div>
   <h4>Tunel foliowy</h4><div class="chips elg"><button id="l10">Żarówka</button></div>
   <h4>Ogród</h4><div class="chips elg"><button id="l11">Lampa kula – narożnik</button><button id="l12">Lampa kula – podjazd</button><button id="l13">Lampa kula – trawnik</button></div>
-  <h4>Dom</h4><div class="chips elg"><button id="l2">Wejście</button><button id="l3">Światło tarasowe</button><button id="l5f">Kinkiety – front</button><button id="l5s">Kinkiety – boczne</button><button id="l5t">Kinkiety – taras</button><button id="l7">Pompa ciepła</button><button id="l4">Nad garażem</button><button id="l1">Trawnik</button></div></section></div>
+  <h4>Dom</h4><div class="chips elg"><button id="l2">Wejście</button><button id="l3">Światło tarasowe</button><button id="l5f">Kinkiety – front</button><button id="l5s">Kinkiety – boczne</button><button id="l5t">Kinkiety – taras</button><button id="l7">Pompa ciepła</button><button id="l4">Nad garażem</button><button id="l1">Trawnik</button><button id="l14">Tarasola – LED</button></div></section></div>
 <div class="ui hid" id="pn_elem">
- <div class="hd"><div class="tt">Elementy</div><div class="st">Drzwi, okna, bramy, wiata, pergola</div></div>
+ <div class="hd"><div class="tt">Elementy</div><div class="st">Drzwi, okna, bramy, wiata, Tarasola</div></div>
  <section class="fold"><h3>Drzwi zewnętrzne</h3>
   <div class="chips elg"><button id="dd" title="Otwórz / zamknij">Wejściowe</button><button id="hs0" title="Otwórz / zamknij">Taras (HS)</button></div>
   <small class="hint">Drzwi HS: skrzydło rusza od narożnika w stronę kuchni i zasuwa się na część stałą.</small></section>
@@ -237,10 +237,11 @@ body.walking #wkt{display:flex}
  <section class="fold"><h3>Bramy i furtka</h3>
   <div class="chips elg"><button id="gd" title="Otwórz / zamknij">Garażowa</button><button id="gt" title="Otwórz / zamknij">Wjazdowa</button><button id="fk0" title="Otwórz / zamknij">Furtka</button></div>
   <small class="hint" id="lkg" style="display:none"></small><small class="hint" id="lkf" style="display:none"></small></section>
- <section class="fold"><h3>Wiata i pergola</h3>
-  <div class="chips elg"><button id="sdf" title="Otwórz / zamknij">Wiata – strona ulicy</button><button id="sdr" title="Otwórz / zamknij">Wiata – strona ogrodu</button><button id="pg0" title="Otwórz / zamknij">Pergola</button></div>
-  <div class="wl" style="margin-top:10px">Kąt lameli pergoli</div><div class="row"><input id="pga" type="range" min="0" max="110" value="90"><span id="pgl">90°</span></div>
-  <small class="hint">Pergola otwarta: 90° (lamele pionowo), zamknięta: 0°.</small></section></div>
+ <section class="fold"><h3>Wiata i Tarasola</h3>
+  <div class="chips elg"><button id="sdf" title="Otwórz / zamknij">Wiata – strona ulicy</button><button id="sdr" title="Otwórz / zamknij">Wiata – strona ogrodu</button><button id="tr0" title="Otwórz / zamknij dach lamelowy">Tarasola – dach</button><button id="trz" title="Opuść / zwiń roletę ZIP">Tarasola – roleta ZIP</button></div>
+  <div class="wl" style="margin-top:10px">Otwarcie dachu Tarasoli</div><div class="row"><input id="tra" type="range" min="0" max="100" value="100"><span id="tru">100%</span></div>
+  <div class="wl" style="margin-top:10px">Roleta ZIP Tarasoli</div><div class="row"><input id="trs" type="range" min="0" max="100" value="0"><span id="trl">0%</span></div>
+  <small class="hint">Tarasola Technic View Pro 495 × 395 cm (RAL 7016ST, lamele 9010ST). Dach: 0% = zamknięty (lamele poziomo), 100% = otwarty (lamele pionowo przy elewacji). Roleta ZIP na wolnym boku wschodnim.</small></section></div>
 <div class="ui hid" id="pn_rt">
  <div class="hd"><div class="tt">Ray tracing</div><div class="st">Render fotorealistyczny</div></div>
  <section><h3>Ray tracing</h3>
@@ -585,7 +586,7 @@ function lnSet(on){if(on===LN.on)return;if(on){lnBuild();LN.sw=[];LN.hid=[];if(w
    if(o.isMesh){const m=o.material;if(o.isInstancedMesh||o.userData.plant||(m&&m.userData&&m.userData.plant)||(m&&!Array.isArray(m)&&m.blending===THREE.AdditiveBlending)){if(o.visible){o.visible=false;LN.hid.push(o)}}else{LN.sw.push([o,m]);o.material=lnMat(m)}}
    else if((o.isPoints||o.isSprite||o===gridMesh)&&o.visible){o.visible=false;LN.hid.push(o)}});LN.ls.forEach(l=>l.visible=true);LN.hs.forEach(l=>l.visible=true);LNX.forEach(l=>l.visible=true)}
  else{LN.ls.forEach(l=>l.visible=false);LN.hs.forEach(l=>l.visible=false);LNX.forEach(l=>l.visible=false);LN.sw.forEach(([o,m])=>o.material=m);LN.hid.forEach(o=>o.visible=true);LN.sw=[];LN.hid=[];ren.shadowMap.needsUpdate=true;shReq=true}
- LN.on=on;['lm','r_all','r_wia','r_kor','r_sal','r_ane','r_p3','r_p4','r_p5','r_p6','r_gar','r_l8','r_l9','r_sp','r_tech','l1','l2','l3','l4','l5f','l5s','l5t','l6','l7','l8','l9','l10','l11','l12','l13','tm','dy','pl','ptgo','camv'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=on});if(on){playing=false;document.getElementById('pl').textContent='▶';document.getElementById('spr').style.display='none'}dirty=true}
+ LN.on=on;['lm','r_all','r_wia','r_kor','r_sal','r_ane','r_p3','r_p4','r_p5','r_p6','r_gar','r_l8','r_l9','r_sp','r_tech','l1','l2','l3','l4','l5f','l5s','l5t','l6','l7','l8','l9','l10','l11','l12','l13','l14','tm','dy','pl','ptgo','camv'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=on});if(on){playing=false;document.getElementById('pl').textContent='▶';document.getElementById('spr').style.display='none'}dirty=true}
 function drawFrame(){if(window.__shFlush)__shFlush();applyProj();if(window.__mtUpd)window.__mtUpd();if(!LN.on){ren.render(scene,cam);return}
  ren.shadowMap.needsUpdate=false;const bg=scene.background,sv=bg&&bg.clone?bg.clone():null;if(sv)bg.set(0xffffff);ren.render(scene,cam);if(sv)bg.copy(sv)}
 document.getElementById('orth').onclick=e=>{const o=!ORTHO;setProj(o);e.currentTarget.classList.toggle('on',o)};
@@ -1370,17 +1371,6 @@ window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'t
  add(new THREE.BoxGeometry(.03,.022,.29),dk,fx+.02,by+.075,tz);
  [-.075,0,.075].forEach(k=>add(new THREE.CylinderGeometry(.019,.019,.025,14).rotateZ(Math.PI/2),dk,fx+.02,by-.07,tz+k));
 }
-// pergola lamelowa aluminiowa, wolnostojąca, moduł 4,0 × 5,0 m (4 słupy 15 cm, wys. 2,75 m), ok. 0,28 m od rynny okapu (x=10,5 i y=14), lamele 200 mm obracane wokół osi wzdłuż x
-{const al=M(0x3a3d41,{roughness:.5,metalness:.3}),lm=M(0x4b4f54,{roughness:.42,metalness:.3}),X0=10.9,X1=14.9,Y0=14.4,Y1=19.4,HB=2.65;
- [X0+.085,X1-.085].forEach(x=>add(new THREE.BoxGeometry(.17,.2,Y1-Y0),al,x,HB,-(Y0+Y1)/2));
- [Y0+.085,Y1-.085].forEach(y=>add(new THREE.BoxGeometry(X1-X0-.34,.2,.17),al,(X0+X1)/2,HB,-y));
- [X0+.085,X1-.085].forEach(x=>[Y0+.085,Y1-.085].forEach(y=>{add(new THREE.BoxGeometry(.15,HB-.1,.15),al,x,(HB-.1)/2,-y);add(new THREE.BoxGeometry(.24,.012,.24),al,x,.006,-y)}));
- const n=23,span=Y1-Y0-.34,pit=span/n,LL=X1-X0-.36,LX=(X0+X1)/2,lg=new THREE.BoxGeometry(LL,.035,.2),ls=[];
- for(let i=0;i<n;i++){const m=new THREE.Mesh(lg,lm);m.position.set(LX,HB-.06+(i%2?.004:0),-(Y0+.17+pit*(i+.5)));m.rotation.x=Math.PI/2;m.castShadow=m.receiveShadow=true;scene.add(m);ls.push(m)}
- const g=id=>document.getElementById(id),PG={a:Math.PI/2,t:Math.PI/2,run:false},draw=()=>{ls.forEach(m=>m.rotation.x=PG.a);dirty=true;shReq=true};
- const step=()=>{const d=PG.t-PG.a;if(Math.abs(d)<.003){PG.a=PG.t;PG.run=false;draw();return}PG.a+=Math.sign(d)*Math.min(Math.abs(d),.05);draw();requestAnimationFrame(step)};
- const to=deg=>{PG.t=deg*Math.PI/180;g('pga').value=deg;g('pgl').textContent=Math.round(deg)+'°';g('pg0').classList.toggle('on',deg>=45);if(!PG.run){PG.run=true;requestAnimationFrame(step)}};
- g('pg0').onclick=()=>to(PG.t>.78?0:90);g('pga').oninput=e=>to(+e.target.value);g('pg0').classList.add('on')}
 // basen stalowy okrągły Mountfield Azuro 3,0 × 0,9 m (biały) z drabinką A i skimmerem: środek (15,75; 33,75) = P18c (x 15–16,5, y 33–34,5); mata pod basen Ø3,4 m; woda ok. 0,75 m
 {const CX=15.75,CY=33.75,R=1.5,HP=.9,y0=G0+.008,wm=M(0xeef1f2,{roughness:.35,metalness:.1}),lin=M(0x2d86c9,{roughness:.6,side:THREE.BackSide}),
   st=M(0xcfd4d9,{roughness:.3,metalness:.3}),bl=M(0x2f6fd0,{roughness:.55});
@@ -3234,7 +3224,51 @@ const ROOMLAMPS=[
  const SHD={l4:[cfg(lights.l4.spots[0],1024,.25)],l3:lights.l3.spots.map(l=>cfg(l,512,.1)),l1:[cfg(lights.l1.spots[0],1024,.25)],l6:[cfg(lights.l6.spots[0],1024,.25)],l11:[cfg(lights.l11.spots[0],512)],l13:[cfg(lights.l13.spots[0],512)],l9:lights.l9.spots};
  const ORD=['l4','l13','l11','l3','l1','l6','l9'];   /* l12 (kula przy podjezdzie) bez cienia: na podjezdzie cien auta tylko od halogenu l4 */
  window.shAssign=()=>{let n=0;ORD.forEach(id=>{const ls=SHD[id],want=lights[id].on&&n+ls.length<=MAXC;ls.forEach(l=>{if(l.castShadow!==want)l.castShadow=want});if(want)n+=ls.length})};shAssign()}
-['l1','l2','l3','l4','l6','l7','l8','l9','l10','l11','l12','l13'].forEach(id=>{$(id).onclick=()=>setL(id,!lights[id].on)});
+// Tarasola Technic View Pro (przyscienna/PAVILON), konstrukcja 495 x 395 cm, RAL 7016ST (konstrukcja), lamele 9010ST; wys. obnizona do 2,30 m (pod strop tarasu 2,39 m)
+{const X0=9.82,X1=X0+4.95,Y0=11.34,Y1=Y0+3.95,HT=2.30,BH=.18,BZ=HT-BH/2,
+ fr=M(0x383e42,{roughness:.55,metalness:.45}),la=M(0xf1efe6,{roughness:.5,metalness:.1}),zf=new THREE.MeshStandardMaterial({color:0x2c3035,roughness:.9,metalness:0,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}),
+ ledM=new THREE.MeshBasicMaterial({color:0x9aa0a4});
+ const bx=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,d,h),m,x,z,-y);   /* w=x, h=y(plan), d=z */
+ const cx=(X0+X1)/2,cy=(Y0+Y1)/2;
+ /* belki: wschodnia (wolna) i poludniowa (wolna) + szyny scienne */
+ bx(.15,Y1-Y0,BH,fr,X1-.075,cy,BZ);bx(X1-X0-.15,.15,BH,fr,(X0+X1-.15)/2,Y1-.075,BZ);
+ bx(X1-X0-.15,.07,.1,fr,(X0+X1-.15)/2,Y0+.035,HT-.05);bx(.07,Y1-Y0-.22,.1,fr,X0+.035,(Y0+.07+Y1-.15)/2,HT-.05);
+ /* rynny w belkach (ciemny pasek) */
+ bx(.04,Y1-Y0-.3,.02,fr,X1-.075,cy,HT+.008);bx(X1-X0-.45,.04,.02,fr,(X0+X1-.15)/2,Y1-.075,HT+.008);
+ /* slupy 15x15 tylko po stronie wolnej: (X1,Y0), (X1,Y1), (X0,Y1) */
+ [[X1-.075,Y0+.075],[X1-.075,Y1-.075],[X0+.075,Y1-.075]].forEach(([x,y])=>{bx(.15,.15,HT-BH,fr,x,y,(HT-BH)/2);bx(.24,.24,.012,fr,x,y,.006)});
+ /* belka narozna przy slupie (X0,Y1): laczy poludniowa belke ze sciana */
+ bx(.15,.15,BH,fr,X0+.075,Y1-.075,BZ);
+ /* lamele 9010ST: 26 szt., obrot wokol osi y(plan) = os z swiata */
+ const n=26,XA=X0+.07,XB=X1-.15,pc=(XB-XA)/n,LW=pc-.004,LTH=.03,HL=HT-.14,LY0=Y0+.07,LY1=Y1-.15,LL_=LY1-LY0-.02,LCY=(LY0+LY1)/2,bl=[],bg=new THREE.BoxGeometry(LW,LTH,LL_);
+ for(let i=0;i<n;i++){const m=new THREE.Mesh(bg,la);m.position.set(XA+(i+.5)*pc,HL,-LCY);m.castShadow=m.receiveShadow=true;m.userData.tarasola='lamela';scene.add(m);bl.push(m)}
+ /* roleta ZIP 365 x 260 (przy wysokosci 2,30 m: opuszczana do ok. 1,92 m) na wolnym boku wschodnim, miedzy slupami */
+ const ZX=X1-.075,ZW=Y1-Y0-.3-.06,ZT=HT-BH-.13,ZH=ZT-.02-.045;
+ bx(.15,Y1-Y0-.3,.13,fr,ZX,cy,ZT+.065);
+ [Y0+.15+.015,Y1-.15-.015].forEach(y=>bx(.04,.03,ZH+.03,fr,ZX,y,(ZT-.02-.045+.02)/2+.02));
+ const fg=new THREE.PlaneGeometry(ZW,1).rotateY(Math.PI/2),fab=new THREE.Mesh(fg,zf);fab.position.set(ZX,ZT,-cy);fab.castShadow=true;fab.userData.tarasola='zip';scene.add(fab);
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(.045,ZW,.04),fr);bar.rotation.x=Math.PI/2;bar.rotation.set(0,0,0);bar.geometry=new THREE.BoxGeometry(.045,.04,ZW);bar.castShadow=true;bar.position.set(ZX,ZT,-cy);scene.add(bar);
+ /* LED w konstrukcji: pasek pod belka poludniowa, pod szyna polnocna (przy scianie) i pod szyna zachodnia; swiatlo punktowe l14 */
+ const st=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),ledM);m.position.set(x,z,-y);scene.add(m);return m};
+ const L1=st(X1-X0-.45,.025,.008,(X0+X1-.15)/2,Y1-.12,HT-BH-.004),L2=st(X1-X0-.45,.025,.008,(X0+X1-.15)/2,Y0+.08,HT-.1-.004);
+ const L3=st(.025,Y1-Y0-.4,.008,X0+.08,cy-.04,HT-.1-.004),L4=st(.025,Y1-Y0-.4,.008,X1-.12,cy,HT-BH-.004);
+ L1.userData.cOn=0xfff1cf;L1.userData.cOff=0x9aa0a4;
+ addLight('l14',L1,new THREE.SpotLight(0xffe2b4,1.5,3.4,.7,1,1.4),new THREE.Vector3(cx,HT-.2,-cy),new THREE.Vector3(cx,0,-cy));
+ /* animacja: u = otwarcie dachu (0 = zamkniety, lamele poziomo; 1 = lamele pionowo, zlozone przy scianie), r = opuszczenie rolety */
+ const TS=window.__TS={u:1,ut:1,r:0,rt:0,run:false},$g=id=>document.getElementById(id);
+ const draw=()=>{const u=TS.u,th=Math.PI/2*Math.min(1,u/.3),px=Math.min(1,Math.max(0,(u-.08)/.92));
+  bl.forEach((m,i)=>{m.position.x=(XA+(i+.5)*pc)*(1-px)+(XA+(i+.5)*.04)*px;m.rotation.z=th});
+  const h=ZH*TS.r;fab.visible=TS.r>.01;bar.visible=TS.r>.01;fab.scale.y=Math.max(.001,h);fab.position.y=ZT-h/2;bar.position.y=ZT-h-.02;
+  $g('tra').value=Math.round(u*100);$g('tru').textContent=Math.round(u*100)+'%';$g('trs').value=Math.round(TS.r*100);$g('trl').textContent=Math.round(TS.r*100)+'%';
+  $g('tr0').classList.toggle('on',u>.5);$g('trz').classList.toggle('on',TS.r>.5);dirty=true;shReq=true};
+ const step=()=>{const du=TS.ut-TS.u,dr=TS.rt-TS.r;if(Math.abs(du)<.004&&Math.abs(dr)<.004){TS.u=TS.ut;TS.r=TS.rt;TS.run=false;draw();return}
+  TS.u+=Math.sign(du)*Math.min(Math.abs(du),.02);TS.r+=Math.sign(dr)*Math.min(Math.abs(dr),.02);draw();requestAnimationFrame(step)};
+ const go=()=>{if(!TS.run){TS.run=true;requestAnimationFrame(step)}};
+ TS.set=(u,r,now)=>{if(u!=null)TS.ut=u;if(r!=null)TS.rt=r;if(now){TS.u=TS.ut;TS.r=TS.rt;draw()}else go()};
+ $g('tr0').onclick=()=>TS.set(TS.ut>.5?0:1,null);$g('tra').oninput=e=>TS.set(+e.target.value/100,null);
+ $g('trz').onclick=()=>TS.set(null,TS.rt>.5?0:1);$g('trs').oninput=e=>TS.set(null,+e.target.value/100);
+ draw()}
+['l1','l2','l3','l4','l6','l7','l8','l9','l10','l11','l12','l13','l14'].forEach(id=>{$(id).onclick=()=>setL(id,!lights[id].on)});
 const RLI=ROOMLAMPS.map(r=>r[0]);RLI.forEach(id=>{$(id).onclick=()=>{setL(id,!lights[id].on);syncR()}});
 function syncR(){$('r_all').classList.toggle('on',RLI.some(id=>lights[id].on))}
 $('r_all').onclick=()=>{const t=!RLI.some(id=>lights[id].on);RLI.forEach(id=>setL(id,t));syncR()};
@@ -3483,8 +3517,8 @@ hoseHook(0,.66,-1.05,-Math.PI/2);hoseHook(1,.66,-20.3,-Math.PI/2);
  const sc=(x,y,z,yaw,k)=>{const g=new THREE.Group(),m=(geo,mat,px,py,pz)=>{const q=new THREE.Mesh(geo,mat);q.position.set(px,py,pz);g.add(q);return q};
   m(plate,blk,0,0,.007);m(body,blk,0,0,.014);{const ll=new THREE.LineSegments(sgL,sgLM);ll.position.set(0,0,.014);ll.visible=false;ll.userData.ln=1;g.add(ll);LNX.push(ll)}m(cap,blk,0,.1,.014);m(cap,blk,0,-.1,.014);m(lg,SG[k].lens,0,.1008,.014);m(lg,SG[k].lens,0,-.1008,.014).userData.lensDown=1;m(wash,SG[k].glow,0,0,.004).renderOrder=4;
   g.position.set(x,y,z);g.rotation.y=yaw;g.scale.setScalar(1.4);g.userData.sconce=k;scene.add(g);g.traverse(o=>{if(o.isMesh&&o.material!==SG[k].glow)statics.push(o)})};
- sc(.58,1.568,0,0,'f');sc(6.73,1.568,0,0,'f');sc(10.06,1.568,-2.5,0,'f');sc(14.9,1.568,-3.6,Math.PI/2,'s');sc(14.9,1.568,-6.6,Math.PI/2,'s');sc(9.8,1.568,-13.665,Math.PI/2,'t');sc(9.8,1.568,-17.28,Math.PI/2,'t')}
-const LL=['l1','l2','l3','l4','l6','l7','l8','l9','l10','l11','l12','l13'].concat(ROOMLAMPS.map(r=>r[0]));
+ sc(.58,1.568,0,0,'f');sc(6.73,1.568,0,0,'f');sc(10.06,1.568,-2.5,0,'f');sc(14.9,1.568,-3.6,Math.PI/2,'s');sc(14.9,1.568,-6.6,Math.PI/2,'s');sc(9.8,1.568,-13.665,Math.PI/2,'t');sc(10.57,1.568,-11.3,Math.PI,'t')}
+const LL=['l1','l2','l3','l4','l6','l7','l8','l9','l10','l11','l12','l13','l14'].concat(ROOMLAMPS.map(r=>r[0]));
 function syncM(){const any=LL.some(id=>lights[id]&&lights[id].on)||(SG&&SCK.some(k=>SG[k].on));$("lm").classList.toggle('on',any);if(window.__fabSync)__fabSync(any)}
 updSc();SCK.forEach(k=>{$(SCI[k]).onclick=()=>{SG[k].on=!SG[k].on;$(SCI[k]).classList.toggle('on',SG[k].on);updSc();syncM()}});
 LL.forEach(id=>setL(id,false));SCK.forEach(k=>SG[k].on=false);updSc();syncM();
@@ -4402,7 +4436,7 @@ const D=[
 ['ef','Kinkiet dekoracyjny LED (czarny, światło w górę i w dół)','Ściana wschodnia (strona wiaty), bliżej frontu; oś na wys. 1,57 m.',[14.9,1.568,-3.6],[.2,.3,.22],[1,0]],
 ['ef','Kinkiet dekoracyjny LED (czarny, światło w górę i w dół)','Ściana wschodnia (strona wiaty), dalej od frontu; oś na wys. 1,57 m.',[14.9,1.568,-6.6],[.2,.3,.22],[1,0]],
 ['ef','Kinkiet dekoracyjny LED (czarny, światło w górę i w dół)','Taras tylny, ściana przy tarasie, bliżej domu; oś na wys. 1,57 m.',[9.8,1.568,-13.665],[.2,.3,.22],[1,0]],
-['ef','Kinkiet dekoracyjny LED (czarny, światło w górę i w dół)','Taras tylny, ściana przy tarasie, bliżej tyłu; oś na wys. 1,57 m.',[9.8,1.568,-17.28],[.2,.3,.22],[1,0]],
+['ef','Kinkiet dekoracyjny LED (czarny, światło w górę i w dół)','Taras tylny, ściana północna (przy drzwiach HS), N10a/N10b, symetrycznie między oknem kuchni a otworem HS; oś na wys. 1,57 m.',[10.57,1.568,-11.3],[.3,.2,.22],[0,-1]],
 ['ef','Oprawa halogenowa LED (reflektor ścienny)','Nad bramą garażową (front); włączana przyciskiem i czujnikiem ruchu, pochylona 40° w dół.',[3.66,2.65,0],[.22,.2,.3],[0,1]],
 ['ef','Oprawa halogenowa LED (reflektor ścienny)','Tył domu, nad oknem sypialni (L14); włączana przyciskiem, pochylona 40° w dół.',[5.3,2.7,-21.35],[.22,.2,.3],[0,-1]],
 ['ef','Downlight w podbitce','Podbitka przy pompie ciepła (ściana zachodnia).',[.55,2.88,-9.85],[.12,.06,.12],0,{el:[-45,-30,-18]}],
