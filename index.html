@@ -3410,7 +3410,7 @@ hoseHook(0,.66,-1.05,-Math.PI/2);hoseHook(1,.66,-20.3,-Math.PI/2);
   const gk=new THREE.Mesh(new THREE.TorusGeometry(.032,.002,6,24),M(0x0c0c0d,{roughness:.8}));gk.position.set(x,-.002,.0475);g.add(gk)});   /* uszczelka */
  [-.072,.072].forEach(x=>{const sc=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.004,10),mt);sc.rotation.x=Math.PI/2;sc.position.set(x,0,.036);g.add(sc)});
  g.position.set(px,py,pz);g.rotation.y=yaw;scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)})};
- dsock(14.9,.05,-3.0,Math.PI/2);dsock(10.57,.35,-11.3,Math.PI);dsock(9.8,.35,-13.665,Math.PI/2);dsock(9.8,.35,-17.28,Math.PI/2);dsock(9.5,.05,-21.35,Math.PI);dsock(0,.05,-1.6,-Math.PI/2)}   /* sciana zachodnia (lico x 0), 40 cm na lewo (patrzac z zewnatrz: +y) od wieszaka na waz (y 1,05, szer. 30 cm), J7b, 35 cm nad gruntem jak pozostale */   /* sciana polnocna (lico y 21,35, normalna +y = swiat -z => obrot 180 st.); ostatnie: przy rogu od strony podworka, N14c */
+ dsock(14.9,.05,-3.0,Math.PI/2);dsock(10.57,.35,-11.3,Math.PI);dsock(9.8,.35,-13.665,Math.PI/2);dsock(9.8,.35,-16.76,Math.PI/2);dsock(9.5,.05,-21.35,Math.PI);dsock(0,.05,-1.6,-Math.PI/2)}   /* sciana zachodnia (lico x 0), 40 cm na lewo (patrzac z zewnatrz: +y) od wieszaka na waz (y 1,05, szer. 30 cm), J7b, 35 cm nad gruntem jak pozostale */   /* sciana polnocna (lico y 21,35, normalna +y = swiat -z => obrot 180 st.); ostatnie: przy rogu od strony podworka, N14c */
 // punkt zasilania pompy ciepla (K10): rozlacznik serwisowy 2P (L+N, rozwarcie min. 3 mm wg DTR), obudowa IP65; Prima 8GT jest 1-fazowa 230 V ok. 12 x 12 x 8,5 cm, na krotkim zalamaniu sciany (kotlownia, y 8,8) na wprost pompy (x 0,4385, srodek 1,0 m); peszel Ø21 mm w dol po scianie i prosto do koncowej (poludniowej) plyty jednostki na wys. 0,5 m, na obejmach
 {const g=new THREE.Group(),shell=M(0xcfd2d5,{roughness:.5}),yel=M(0xf2c200,{roughness:.5}),red=M(0xc8201f,{roughness:.45}),blk=M(0x151618,{roughness:.7}),mt=M(0x8f9296,{roughness:.4,metalness:.6}),
  b=(w,h,d,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q},
@@ -4456,7 +4456,7 @@ const D=[
 ['ef','Gniazdo podwójne 230 V IP44 (natynkowe, poziome)','Ściana wschodnia, granica P7a/P8c; czarne, z klapkami, 35 cm nad gruntem.',[14.9,.05,-3.0],[.14,.1,.1],[1,0]],
 ['ef','Gniazdo podwójne 230 V IP44 (natynkowe, poziome)','Ściana północna (tył) przy tarasie; 35 cm nad tarasem.',[10.57,.35,-11.3],[.14,.1,.1],[0,-1]],
 ['ef','Gniazdo podwójne 230 V IP44 (natynkowe, poziome)','Taras tylny, centralnie pod kinkietem bliższym domu; 35 cm nad tarasem.',[9.8,.35,-13.665],[.14,.1,.1],[1,0]],
-['ef','Gniazdo podwójne 230 V IP44 (natynkowe, poziome)','Taras tylny, centralnie pod kinkietem dalszym od domu; 35 cm nad tarasem.',[9.8,.35,-17.28],[.14,.1,.1],[1,0]],
+['ef','Gniazdo podwójne 230 V IP44 (natynkowe, poziome)','Taras tylny, pod Tarasolą, między oknem pokoju 5 a słupem Tarasoli (przesunięte, by nie kolidować z profilem); 35 cm nad tarasem.',[9.8,.35,-16.76],[.14,.1,.1],[1,0]],
 ['ef','Gniazdo podwójne 230 V IP44 (natynkowe, poziome)','Róg północno-wschodni, od strony podwórka; 35 cm nad gruntem.',[9.5,.05,-21.35],[.14,.1,.1],[0,-1]],
 ['ef','Gniazdo podwójne 230 V IP44 (natynkowe, poziome)','Ściana zachodnia, 40 cm na lewo od wieszaka na wąż; 35 cm nad gruntem.',[0,.05,-1.6],[.14,.1,.1],[-1,0]],
 ['ef','Gniazdo siłowe CEE 16 A / 400 V','Ściana kotłowni (krótkie załamanie, y 8,8) obok pompy ciepła; 5-biegunowe, czerwone, IP44, wys. 1,0 m.',[.12,1.0,-8.88],[.08,.12,.1],[0,-1]],
