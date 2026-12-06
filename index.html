@@ -18,6 +18,7 @@ canvas{display:block;width:100%;height:100%}
 :root{--ac:#ff9d4d;--ac2:#e8643a;--ps:#f5f8fb;--card:rgba(255,255,255,.55)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ps:#1c2430;--card:rgba(255,255,255,.05)}}
 :root[data-theme="dark"]{--ps:#1c2430;--card:rgba(255,255,255,.05)}
+.pinb{display:flex;align-items:center;justify-content:center;position:sticky;bottom:6px;margin:8px 0 0 auto;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(120,130,145,.45);background:rgba(255,255,255,.55);color:#4a5563;cursor:pointer;z-index:3}.pinb svg{width:16px;height:16px;transform:rotate(35deg);transition:transform .15s}.pinb.on{background:#ff8a3d;border-color:#ff8a3d;color:#fff}.pinb.on svg{transform:rotate(0)}
 .ui{box-sizing:border-box;position:fixed;left:0;top:0;width:min(340px,calc(100vw - 56px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--panel);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border:1px solid rgba(255,255,255,.4);border-radius:24px;box-shadow:0 22px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.55);padding:0 12px 12px;font-size:13px;z-index:29;transition:opacity .2s,transform .22s cubic-bezier(.3,1.2,.5,1);transform-origin:var(--ox,50%) var(--oy,100%)}
 #pn_cctv{width:min(620px,calc(100vw - 56px))}#cvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .cvt{border-radius:14px;background:var(--card);border:1px solid var(--line);padding:8px}.cvt .cvv{position:relative}.cvt canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#111}
@@ -266,7 +267,8 @@ body.walking #catpin,body.walking #catlbl{display:none !important}
 .catn{display:flex;flex-wrap:wrap;gap:5px}.ui .cnb{min-width:34px;font-weight:600}.ui .cnb.on{background:#ff3b30;color:#fff;border-color:#ff3b30}
 .ui .catb{margin-left:auto;font-size:11px;padding:3px 8px}
 </style>
-<script>document.querySelectorAll('#pn_elem section.fold>h3').forEach(h=>h.addEventListener('click',()=>{h.parentNode.classList.toggle('fcl');if(window.__fabLayout)window.__fabLayout()}))</script>
+<script>addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.ui[id^="pn_"]').forEach(p=>{const b=document.createElement('button');b.type='button';b.className='pinb';b.title='Przypnij okno: zostaje otwarte po kliknięciu poza nim';b.setAttribute('aria-label','Przypnij okno');b.setAttribute('aria-pressed','false');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/><path d="M12 14v7"/></svg>';b.addEventListener('click',e=>{e.stopPropagation();const on=!p.classList.contains('pinned');p.classList.toggle('pinned',on);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});p.appendChild(b)}));
+document.querySelectorAll('#pn_elem section.fold>h3').forEach(h=>h.addEventListener('click',()=>{h.parentNode.classList.toggle('fcl');if(window.__fabLayout)window.__fabLayout()}))</script>
 <div id="catpin"></div><div id="catlbl"></div>
 <div class="ui hid" id="pn_cat"><div class="hd"><div class="tt">Katalog</div><div class="st">Punkty elektryczne i hydrauliczne</div></div><div class="cbody"></div></div>
 <script>(()=>{const main=document.getElementById('fabm'),subs=[...document.querySelectorAll('.fab.sub')],areaI=subs.findIndex(b=>b.dataset.k==='area'),measI=subs.findIndex(b=>b.dataset.k==='meas'),ord=subs.map((b,i)=>i).filter(i=>i!==areaI),panels=subs.map(b=>b.dataset.p?document.getElementById(b.dataset.p):null),SM=52,SS=50,G=12,n=subs.length,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -312,7 +314,7 @@ function place(){if(cur<0)return;const p=panels[cur],b=subs[cur],bx=TP[cur][0]-S
   ox=bx+SS/2-left;oy=by+SS/2-top}
  p.style.setProperty('--ox',ox+'px');p.style.setProperty('--oy',oy+'px');p.style.left=left+'px';p.style.top=top+'px'}
 function hook(i,on){try{if(window.__panelHook&&subs[i])window.__panelHook(subs[i].dataset.k,on)}catch(e){}}
-function tgl(i,o){const prev=cur;cur=o?i:-1;panels.forEach((p,j)=>{if(p)p.classList.toggle('hid',!(o&&j===i))});subs.forEach((b,j)=>{const on=o&&j===i;b.classList.toggle('open',on);b.setAttribute('aria-expanded',on)});
+function tgl(i,o){const prev=cur;cur=o?i:-1;panels.forEach((p,j)=>{if(p){p.classList.toggle('hid',!(o&&j===i));if(!(o&&j===i)&&p.classList.contains('pinned')){p.classList.remove('pinned');const pb=p.querySelector('.pinb');if(pb){pb.classList.remove('on');pb.setAttribute('aria-pressed','false')}}}});subs.forEach((b,j)=>{const on=o&&j===i;b.classList.toggle('open',on);b.setAttribute('aria-expanded',on)});
  if(prev>=0&&prev!==cur)hook(prev,false);if(cur>=0&&cur!==prev)hook(cur,true);menu=false;main.classList.remove('open');main.setAttribute('aria-expanded','false');fan();if(o)place()}
 function setMenu(o){if(o&&cur>=0)tgl(-1,false);menu=o;main.classList.toggle('open',o);main.setAttribute('aria-expanded',o);if(o)fan();else apply()}
 window.__fabLayout=()=>xy();
@@ -321,7 +323,7 @@ function toMenu(){tgl(-1,false);setMenu(true)}   /* krzyzyk / baniak glowny przy
 subs.forEach((b,i)=>b.addEventListener('click',()=>{if(b.classList.contains('dis'))return;if(b.dataset.k==='walk'){setMenu(false);if(window.__walkToggle)window.__walkToggle();return}if(b.dataset.k==='reset'){b.querySelector('svg').style.transform='rotate(-360deg)';setTimeout(()=>location.reload(),280);return}if(cur===i)toMenu();else tgl(i,true)}));   /* reset: przeladowanie przywraca swiatla, pore dnia, kamere, drzwi, tryby; polozenie banieczki zostaje (localStorage) */
 let d0=null,drag=false;
 main.addEventListener('pointerdown',e=>{d0={x:e.clientX,y:e.clientY};drag=false;main.classList.remove('snap');try{main.setPointerCapture(e.pointerId)}catch(x){}});
-main.addEventListener('pointermove',e=>{if(!d0)return;if(!drag&&Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>6){drag=true;main.classList.add('drag');if(cur>=0)tgl(-1,false);menu=false;main.classList.remove('open');apply()}
+main.addEventListener('pointermove',e=>{if(!d0)return;if(!drag&&Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>6){drag=true;main.classList.add('drag');if(cur>=0&&!(panels[cur]&&panels[cur].classList.contains('pinned')))tgl(-1,false);menu=false;main.classList.remove('open');apply()}
  if(drag){const w=W(),h=H(),px=e.clientX,py=e.clientY,dd={left:px,right:w-px,top:py,bottom:h-py};pos.e=Object.keys(dd).sort((a,b)=>dd[a]-dd[b])[0];mx=clamp(px-SM/2,0,w-SM);my=clamp(py-SM/2,0,h-SM);main.style.left=mx+'px';main.style.top=my+'px';fan()}});
 const end=()=>{if(!d0)return;const was=drag;d0=null;drag=false;main.classList.remove('drag');
  if(was){const w=W(),h=H(),k=pos.e,x0=G+ins.l,x1=w-SM-G-ins.r,y0=G+ins.t,y1=h-SM-G-ins.b;pos={e:k,t:(k==='left'||k==='right')?(clamp(my,y0,y1)-y0)/Math.max(1,y1-y0):(clamp(mx,x0,x1)-x0)/Math.max(1,x1-x0)};try{localStorage.setItem('fabPos2',JSON.stringify(pos))}catch(x){}main.classList.add('snap');xy();setTimeout(()=>main.classList.remove('snap'),320)}};
@@ -329,7 +331,7 @@ main.addEventListener('pointerup',()=>{const was=drag;end();if(was)return;if(cur
 main.addEventListener('pointercancel',end);
 const rs=()=>{xy()};addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,250));if(window.visualViewport)visualViewport.addEventListener('resize',rs);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(cur>=0)toMenu();else setMenu(false)}});
-document.addEventListener('pointerdown',e=>{const inside=main.contains(e.target)||subs.some(b=>b.contains(e.target));if(inside)return;if(cur>=0){if(!panels[cur].contains(e.target)&&subs[cur].dataset.k!=='meas'&&subs[cur].dataset.k!=='cat')tgl(-1,false)}else if(menu)setMenu(false)},true);
+document.addEventListener('pointerdown',e=>{const inside=main.contains(e.target)||subs.some(b=>b.contains(e.target));if(inside)return;if(cur>=0){if(!panels[cur].contains(e.target)&&subs[cur].dataset.k!=='meas'&&subs[cur].dataset.k!=='cat'&&!panels[cur].classList.contains('pinned'))tgl(-1,false)}else if(menu)setMenu(false)},true);
 xy();const lb=subs.find(b=>b.dataset.k==='lights');window.__fabSync=lit=>{if(lb)lb.classList.toggle('lit',lit);main.classList.toggle('lit',lit)};
 const gr=document.getElementById('gr');gr.addEventListener('click',()=>gr.classList.toggle('on'))})();
 </script>
