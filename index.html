@@ -1339,7 +1339,7 @@ window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'t
    if(STEP.some(l=>ins(x,y,l)))return -.125;
    for(const r of INN)if(ins(x,y,r))return LOW.some(l=>ins(x,y,l))?-.25:0;return null},INN,LOW,IW}}
 // grill gazowy zamknięty (rodzinny, ok. 1,75×0,65×1,23 m z półkami), tyłem do elewacji x=9,8, środek między oknami y=15,42 i 19,14 → y=17,28; front na wschód
-{const gx=10.47,gz=-17.28,bk=M(0xaaaeb2,{roughness:.5,metalness:.2}),lidM=M(0xb4b8bc,{roughness:.45,metalness:.22}),ss=M(0xd2d5d8,{roughness:.4,metalness:.25}),dr=M(0xa2a6aa,{roughness:.55,metalness:.2}),gp=M(0x3a3b3d,{roughness:.8}),kn=M(0x0e0e0f,{roughness:.5});
+{const gx=10.47,gz=-18.4,bk=M(0xaaaeb2,{roughness:.5,metalness:.2}),lidM=M(0xb4b8bc,{roughness:.45,metalness:.22}),ss=M(0xd2d5d8,{roughness:.4,metalness:.25}),dr=M(0xa2a6aa,{roughness:.55,metalness:.2}),gp=M(0x3a3b3d,{roughness:.8}),kn=M(0x0e0e0f,{roughness:.5});
  add(new THREE.BoxGeometry(.62,.66,1.04),bk,gx,.45,gz);
  add(new THREE.BoxGeometry(.016,.58,.98),dr,gx+.318,.45,gz);add(new THREE.BoxGeometry(.018,.58,.008),gp,gx+.319,.45,gz);
  [[-.5],[.5]].forEach(([k])=>add(new THREE.CylinderGeometry(.012,.012,.1,8).rotateX(Math.PI/2),ss,gx+.335,.6,gz+k*.35));
@@ -3224,8 +3224,8 @@ const ROOMLAMPS=[
  const SHD={l4:[cfg(lights.l4.spots[0],1024,.25)],l3:lights.l3.spots.map(l=>cfg(l,512,.1)),l1:[cfg(lights.l1.spots[0],1024,.25)],l6:[cfg(lights.l6.spots[0],1024,.25)],l11:[cfg(lights.l11.spots[0],512)],l13:[cfg(lights.l13.spots[0],512)],l9:lights.l9.spots};
  const ORD=['l4','l13','l11','l3','l1','l6','l9'];   /* l12 (kula przy podjezdzie) bez cienia: na podjezdzie cien auta tylko od halogenu l4 */
  window.shAssign=()=>{let n=0;ORD.forEach(id=>{const ls=SHD[id],want=lights[id].on&&n+ls.length<=MAXC;ls.forEach(l=>{if(l.castShadow!==want)l.castShadow=want});if(want)n+=ls.length})};shAssign()}
-// Tarasola Technic View Pro (przyscienna/PAVILON), konstrukcja 495 x 395 cm, RAL 7016ST (konstrukcja), lamele 9010ST; wys. obnizona do 2,30 m (pod strop tarasu 2,39 m)
-{const X0=9.82,X1=X0+4.95,Y0=11.34,Y1=Y0+3.95,HT=2.30,BH=.18,BZ=HT-BH/2,
+// Tarasola Technic View Pro (przyscienna/PAVILON) 495 x 395 x 285 cm, RAL 7016ST, lamele 9010ST; tyl zamocowany na pasie elewacji y=13,3 (od spodu stropu tarasu 2,39 do okapu 2,89), 2 boki przy scianach
+{const X0=9.82,X1=X0+4.95,Y0=13.34,Y1=Y0+3.95,HT=2.85,BH=.18,BZ=HT-BH/2,
  fr=M(0x383e42,{roughness:.55,metalness:.45}),la=M(0xf1efe6,{roughness:.5,metalness:.1}),zf=new THREE.MeshStandardMaterial({color:0x2c3035,roughness:.9,metalness:0,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}),
  ledM=new THREE.MeshBasicMaterial({color:0x9aa0a4});
  const bx=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,d,h),m,x,z,-y);   /* w=x, h=y(plan), d=z */
