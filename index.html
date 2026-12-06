@@ -238,10 +238,11 @@ body.walking #wkt{display:flex}
   <div class="chips elg"><button id="gd" title="Otwórz / zamknij">Garażowa</button><button id="gt" title="Otwórz / zamknij">Wjazdowa</button><button id="fk0" title="Otwórz / zamknij">Furtka</button></div>
   <small class="hint" id="lkg" style="display:none"></small><small class="hint" id="lkf" style="display:none"></small></section>
  <section class="fold"><h3>Wiata i Tarasola</h3>
-  <div class="chips elg"><button id="sdf" title="Otwórz / zamknij">Wiata – strona ulicy</button><button id="sdr" title="Otwórz / zamknij">Wiata – strona ogrodu</button><button id="tr0" title="Otwórz / zamknij dach lamelowy">Tarasola – dach</button><button id="trz" title="Opuść / zwiń roletę ZIP">Tarasola – roleta ZIP</button></div>
-  <div class="wl" style="margin-top:10px">Otwarcie dachu Tarasoli</div><div class="row"><input id="tra" type="range" min="0" max="100" value="100"><span id="tru">100%</span></div>
+  <div class="chips elg"><button id="sdf" title="Otwórz / zamknij">Wiata – strona ulicy</button><button id="sdr" title="Otwórz / zamknij">Wiata – strona ogrodu</button><button id="tr0" title="Otwórz / zamknij oba moduły dachu">Tarasola – dach (oba moduły)</button><button id="trz" title="Opuść / zwiń roletę ZIP">Tarasola – roleta ZIP</button></div>
+  <div class="wl" style="margin-top:10px">Dach – moduł zachodni (przy oknach)</div><div class="row"><input id="tra" type="range" min="0" max="100" value="100"><span id="tru">100%</span></div>
+  <div class="wl" style="margin-top:10px">Dach – moduł wschodni (przy roletach ZIP)</div><div class="row"><input id="trb" type="range" min="0" max="100" value="100"><span id="trv">100%</span></div>
   <div class="wl" style="margin-top:10px">Roleta ZIP Tarasoli</div><div class="row"><input id="trs" type="range" min="0" max="100" value="0"><span id="trl">0%</span></div>
-  <small class="hint">Tarasola Technic View Pro 495 × 395 cm (RAL 7016ST, lamele 9010ST). Dach: 0% = zamknięty (lamele poziomo), 100% = otwarty (lamele pionowo przy elewacji). Roleta ZIP na wolnym boku wschodnim.</small></section></div>
+  <small class="hint">Tarasola Technic View Pro 495 × 395 cm (RAL 7016ST, lamele 9010ST), dwa niezależne moduły dachu. 0% = zamknięty (lamele poziomo), 100% = otwarty (lamele pionowo przy elewacji). Roleta ZIP na wolnym boku wschodnim.</small></section></div>
 <div class="ui hid" id="pn_rt">
  <div class="hd"><div class="tt">Ray tracing</div><div class="st">Render fotorealistyczny</div></div>
  <section><h3>Ray tracing</h3>
@@ -3224,49 +3225,48 @@ const ROOMLAMPS=[
  const SHD={l4:[cfg(lights.l4.spots[0],1024,.25)],l3:lights.l3.spots.map(l=>cfg(l,512,.1)),l1:[cfg(lights.l1.spots[0],1024,.25)],l6:[cfg(lights.l6.spots[0],1024,.25)],l11:[cfg(lights.l11.spots[0],512)],l13:[cfg(lights.l13.spots[0],512)],l9:lights.l9.spots};
  const ORD=['l4','l13','l11','l3','l1','l6','l9'];   /* l12 (kula przy podjezdzie) bez cienia: na podjezdzie cien auta tylko od halogenu l4 */
  window.shAssign=()=>{let n=0;ORD.forEach(id=>{const ls=SHD[id],want=lights[id].on&&n+ls.length<=MAXC;ls.forEach(l=>{if(l.castShadow!==want)l.castShadow=want});if(want)n+=ls.length})};shAssign()}
-// Tarasola Technic View Pro (przyscienna/PAVILON) 495 x 395 x 285 cm, RAL 7016ST, lamele 9010ST; tyl zamocowany na pasie elewacji y=13,3 (od spodu stropu tarasu 2,39 do okapu 2,89), 2 boki przy scianach
-{const X0=9.82,X1=X0+4.95,Y0=13.34,Y1=Y0+3.95,HT=2.69,BH=.18,BZ=HT-BH/2,
- fr=M(0x383e42,{roughness:.55,metalness:.45}),la=M(0xf1efe6,{roughness:.5,metalness:.1}),zf=new THREE.MeshStandardMaterial({color:0x2c3035,roughness:.9,metalness:0,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}),
+// Tarasola Technic View Pro (przyscienna/PAVILON) 495 x 395 x 269 cm, RAL 7016ST, lamele 9010ST; tyl na pasie elewacji y=13,3 (od spodu stropu tarasu 2,39 do okapu 2,89), bok zachodni przy elewacji z oknami
+/* wieniec 15 x 25 cm z kazdej strony, belka poprzeczna (od tarasu na zewnatrz) dzieli dach na 2 niezalezne moduly lamel harmonijkowych, slupy 15 x 15 (bez rozszerzonych stop): 4 szt. po stronie wolnej */
+{const X0=9.82,X1=X0+4.95,Y0=13.34,Y1=Y0+3.95,HT=2.69,BH=.25,BW=.15,BZ=HT-BH/2,
+ fr=M(0x383e42,{roughness:.55,metalness:.45}),la=M(0xf1efe6,{roughness:.5,metalness:.1}),zf=new THREE.MeshStandardMaterial({color:0xdac8ab,roughness:.95,metalness:0,side:THREE.DoubleSide}),
  ledM=new THREE.MeshBasicMaterial({color:0x9aa0a4});
  const bx=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,d,h),m,x,z,-y);   /* w=x, h=y(plan), d=z */
- const cx=(X0+X1)/2,cy=(Y0+Y1)/2;
- /* belki: wschodnia (wolna) i poludniowa (wolna) + szyny scienne */
- bx(.15,Y1-Y0,BH,fr,X1-.075,cy,BZ);bx(X1-X0-.15,.15,BH,fr,(X0+X1-.15)/2,Y1-.075,BZ);
- bx(X1-X0-.15,.07,.1,fr,(X0+X1-.15)/2,Y0+.035,HT-.05);bx(.07,Y1-Y0-.22,.1,fr,X0+.035,(Y0+.07+Y1-.15)/2,HT-.05);
- /* rynny w belkach (ciemny pasek) */
- bx(.04,Y1-Y0-.3,.02,fr,X1-.075,cy,HT+.008);bx(X1-X0-.45,.04,.02,fr,(X0+X1-.15)/2,Y1-.075,HT+.008);
- /* slupy 15x15 tylko po stronie wolnej: (X1,Y0), (X1,Y1), (X0,Y1) */
- [[X1-.075,Y0+.075],[X1-.075,Y1-.075],[X0+.075,Y1-.075]].forEach(([x,y])=>{bx(.15,.15,HT-BH,fr,x,y,(HT-BH)/2);bx(.24,.24,.012,fr,x,y,.006)});
- /* belka narozna przy slupie (X0,Y1): laczy poludniowa belke ze sciana */
- bx(.15,.15,BH,fr,X0+.075,Y1-.075,BZ);
- /* lamele 9010ST: 26 szt., obrot wokol osi y(plan) = os z swiata */
- const n=26,XA=X0+.07,XB=X1-.15,pc=(XB-XA)/n,LW=pc-.004,LTH=.03,HL=HT-.14,LY0=Y0+.07,LY1=Y1-.15,LL_=LY1-LY0-.02,LCY=(LY0+LY1)/2,bl=[],bg=new THREE.BoxGeometry(LW,LTH,LL_);
- for(let i=0;i<n;i++){const m=new THREE.Mesh(bg,la);m.position.set(XA+(i+.5)*pc,HL,-LCY);m.castShadow=m.receiveShadow=true;m.userData.tarasola='lamela';scene.add(m);bl.push(m)}
- /* roleta ZIP 365 x 260 (przy wysokosci 2,30 m: opuszczana do ok. 1,92 m) na wolnym boku wschodnim, miedzy slupami */
- const ZX=X1-.075,ZW=Y1-Y0-.3-.06,ZT=HT-BH-.13,ZH=ZT-.02-.045;
- bx(.15,Y1-Y0-.3,.13,fr,ZX,cy,ZT+.065);
- [Y0+.15+.015,Y1-.15-.015].forEach(y=>bx(.04,.03,ZH+.03,fr,ZX,y,(ZT-.02-.045+.02)/2+.02));
+ const cx=(X0+X1)/2,cy=(Y0+Y1)/2,XM=cx;
+ /* wieniec: tyl (przy scianie), przod (wolny), zachod, wschod + belka srodkowa prostopadla do sciany */
+ bx(X1-X0,BW,BH,fr,cx,Y0+BW/2,BZ);bx(X1-X0,BW,BH,fr,cx,Y1-BW/2,BZ);
+ [X0+BW/2,XM,X1-BW/2].forEach(x=>bx(BW,Y1-Y0-2*BW,BH,fr,x,cy,BZ));
+ /* slupy 15 x 15: (X1,Y0), (X1,Y1), (srodek,Y1), (X0,Y1) */
+ [[X1-BW/2,Y0+BW/2],[X1-BW/2,Y1-BW/2],[XM,Y1-BW/2],[X0+BW/2,Y1-BW/2]].forEach(([x,y])=>bx(.15,.15,HT-BH,fr,x,y,(HT-BH)/2));
+ /* lamele 9010ST: 2 moduly x 20 szt., os wzdluz x (rownolegle do sciany), przesuw w kierunku y; zlozone pionowo przy scianie */
+ const n=20,YA=Y0+BW,YB=Y1-BW,pc=(YB-YA)/n,LW=pc-.004,LTH=.03,HL=HT-.14,bg=[],bl=[[],[]],mods=[[X0+BW,XM-BW/2],[XM+BW/2,X1-BW]];
+ mods.forEach(([a,b],k)=>{const g=new THREE.BoxGeometry(b-a-.02,LTH,LW);for(let i=0;i<n;i++){const m=new THREE.Mesh(g,la);m.position.set((a+b)/2,HL,-(YA+(i+.5)*pc));m.castShadow=m.receiveShadow=true;m.userData.tarasola='lamela';scene.add(m);bl[k].push(m)}});
+ /* roleta ZIP 365 x 260 (tkanina Serge 008008, lite platno) na wolnym boku wschodnim, miedzy slupami: kaseta pod belka, opuszczana z gory na dol */
+ const ZX=X1-BW/2,ZW=Y1-Y0-2*BW-.06,ZT=HT-BH-.13,ZH=ZT-.02-.045;
+ bx(.15,Y1-Y0-2*BW,.13,fr,ZX,cy,ZT+.065);
+ [Y0+BW+.015,Y1-BW-.015].forEach(y=>bx(.04,.03,ZH+.03,fr,ZX,y,(ZT-.02-.045+.02)/2+.02));
  const fg=new THREE.PlaneGeometry(ZW,1).rotateY(Math.PI/2),fab=new THREE.Mesh(fg,zf);fab.position.set(ZX,ZT,-cy);fab.castShadow=true;fab.userData.tarasola='zip';scene.add(fab);
- const bar=new THREE.Mesh(new THREE.BoxGeometry(.045,ZW,.04),fr);bar.rotation.x=Math.PI/2;bar.rotation.set(0,0,0);bar.geometry=new THREE.BoxGeometry(.045,.04,ZW);bar.castShadow=true;bar.position.set(ZX,ZT,-cy);scene.add(bar);
- /* LED w konstrukcji: pasek pod belka poludniowa, pod szyna polnocna (przy scianie) i pod szyna zachodnia; swiatlo punktowe l14 */
- const st=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),ledM);m.position.set(x,z,-y);scene.add(m);return m};
- const L1=st(X1-X0-.45,.025,.008,(X0+X1-.15)/2,Y1-.12,HT-BH-.004),L2=st(X1-X0-.45,.025,.008,(X0+X1-.15)/2,Y0+.08,HT-.1-.004);
- const L3=st(.025,Y1-Y0-.4,.008,X0+.08,cy-.04,HT-.1-.004),L4=st(.025,Y1-Y0-.4,.008,X1-.12,cy,HT-BH-.004);
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(.045,.04,ZW),fr);bar.castShadow=true;bar.position.set(ZX,ZT,-cy);scene.add(bar);
+ /* LED w konstrukcji: paski pod belkami (przod, tyl, zachod, belka srodkowa po obu stronach) + swiatlo l14 */
+ const st=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),ledM);m.position.set(x,z,-y);scene.add(m);return m},LZ=HT-BH-.004;
+ const L1=st(X1-X0-2*BW-.1,.025,.008,cx,Y1-BW-.02,LZ);st(X1-X0-2*BW-.1,.025,.008,cx,Y0+BW+.02,LZ);
+ [X0+BW+.02,XM-BW/2-.02,XM+BW/2+.02,X1-BW-.02].forEach(x=>st(.025,Y1-Y0-2*BW-.1,.008,x,cy,LZ));
  L1.userData.cOn=0xfff1cf;L1.userData.cOff=0x9aa0a4;
- addLight('l14',L1,new THREE.SpotLight(0xffe2b4,1.5,3.4,.7,1,1.4),new THREE.Vector3(cx,HT-.2,-cy),new THREE.Vector3(cx,0,-cy));
- /* animacja: u = otwarcie dachu (0 = zamkniety, lamele poziomo; 1 = lamele pionowo, zlozone przy scianie), r = opuszczenie rolety */
- const TS=window.__TS={u:1,ut:1,r:0,rt:0,run:false},$g=id=>document.getElementById(id);
- const draw=()=>{const u=TS.u,th=Math.PI/2*Math.min(1,u/.3),px=Math.min(1,Math.max(0,(u-.08)/.92));
-  bl.forEach((m,i)=>{m.position.x=(XA+(i+.5)*pc)*(1-px)+(XA+(i+.5)*.04)*px;m.rotation.z=th});
+ addLight('l14',L1,new THREE.SpotLight(0xffe2b4,1.5,3.4,.7,1,1.4),new THREE.Vector3(cx,HT-.3,-cy),new THREE.Vector3(cx,0,-cy));
+ /* animacja: u[k] = otwarcie modulu k (0 = zamkniety, lamele poziomo; 1 = lamele pionowo zlozone przy scianie), r = roleta */
+ const TS=window.__TS={u:[1,1],ut:[1,1],r:0,rt:0,run:false},$g=id=>document.getElementById(id);
+ const draw=()=>{[0,1].forEach(k=>{const u=TS.u[k],th=Math.PI/2*Math.min(1,u/.3),px=Math.min(1,Math.max(0,(u-.08)/.92));
+   bl[k].forEach((m,i)=>{m.position.z=-((YA+(i+.5)*pc)*(1-px)+(YA+(i+.5)*.04)*px);m.rotation.x=th});
+   $g(k?'trb':'tra').value=Math.round(u*100);$g(k?'trv':'tru').textContent=Math.round(u*100)+'%'});
   const h=ZH*TS.r;fab.visible=TS.r>.01;bar.visible=TS.r>.01;fab.scale.y=Math.max(.001,h);fab.position.y=ZT-h/2;bar.position.y=ZT-h-.02;
-  $g('tra').value=Math.round(u*100);$g('tru').textContent=Math.round(u*100)+'%';$g('trs').value=Math.round(TS.r*100);$g('trl').textContent=Math.round(TS.r*100)+'%';
-  $g('tr0').classList.toggle('on',u>.5);$g('trz').classList.toggle('on',TS.r>.5);dirty=true;shReq=true};
- const step=()=>{const du=TS.ut-TS.u,dr=TS.rt-TS.r;if(Math.abs(du)<.004&&Math.abs(dr)<.004){TS.u=TS.ut;TS.r=TS.rt;TS.run=false;draw();return}
-  TS.u+=Math.sign(du)*Math.min(Math.abs(du),.02);TS.r+=Math.sign(dr)*Math.min(Math.abs(dr),.02);draw();requestAnimationFrame(step)};
+  $g('trs').value=Math.round(TS.r*100);$g('trl').textContent=Math.round(TS.r*100)+'%';
+  $g('tr0').classList.toggle('on',TS.u[0]>.5||TS.u[1]>.5);$g('trz').classList.toggle('on',TS.r>.5);dirty=true;shReq=true};
+ const step=()=>{let go_=false;[0,1].forEach(k=>{const d=TS.ut[k]-TS.u[k];if(Math.abs(d)<.004)TS.u[k]=TS.ut[k];else{TS.u[k]+=Math.sign(d)*Math.min(Math.abs(d),.02);go_=true}});
+  const dr=TS.rt-TS.r;if(Math.abs(dr)<.004)TS.r=TS.rt;else{TS.r+=Math.sign(dr)*Math.min(Math.abs(dr),.02);go_=true}
+  draw();if(go_)requestAnimationFrame(step);else TS.run=false};
  const go=()=>{if(!TS.run){TS.run=true;requestAnimationFrame(step)}};
- TS.set=(u,r,now)=>{if(u!=null)TS.ut=u;if(r!=null)TS.rt=r;if(now){TS.u=TS.ut;TS.r=TS.rt;draw()}else go()};
- $g('tr0').onclick=()=>TS.set(TS.ut>.5?0:1,null);$g('tra').oninput=e=>TS.set(+e.target.value/100,null);
- $g('trz').onclick=()=>TS.set(null,TS.rt>.5?0:1);$g('trs').oninput=e=>TS.set(null,+e.target.value/100);
+ TS.set=(a,b,r,now)=>{if(a!=null)TS.ut[0]=a;if(b!=null)TS.ut[1]=b;if(r!=null)TS.rt=r;if(now){TS.u=TS.ut.slice();TS.r=TS.rt;draw()}else go()};
+ $g('tr0').onclick=()=>{const t=(TS.ut[0]>.5||TS.ut[1]>.5)?0:1;TS.set(t,t,null)};$g('tra').oninput=e=>TS.set(+e.target.value/100,null,null);$g('trb').oninput=e=>TS.set(null,+e.target.value/100,null);
+ $g('trz').onclick=()=>TS.set(null,null,TS.rt>.5?0:1);$g('trs').oninput=e=>TS.set(null,null,+e.target.value/100);
  draw()}
 ['l1','l2','l3','l4','l6','l7','l8','l9','l10','l11','l12','l13','l14'].forEach(id=>{$(id).onclick=()=>setL(id,!lights[id].on)});
 const RLI=ROOMLAMPS.map(r=>r[0]);RLI.forEach(id=>{$(id).onclick=()=>{setL(id,!lights[id].on);syncR()}});
