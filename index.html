@@ -588,7 +588,7 @@ function lnSet(on){if(on===LN.on)return;if(on){lnBuild();LN.sw=[];LN.hid=[];if(w
    else if((o.isPoints||o.isSprite||o===gridMesh)&&o.visible){o.visible=false;LN.hid.push(o)}});LN.ls.forEach(l=>l.visible=true);LN.hs.forEach(l=>l.visible=true);LNX.forEach(l=>l.visible=true)}
  else{LN.ls.forEach(l=>l.visible=false);LN.hs.forEach(l=>l.visible=false);LNX.forEach(l=>l.visible=false);LN.sw.forEach(([o,m])=>o.material=m);LN.hid.forEach(o=>o.visible=true);LN.sw=[];LN.hid=[];ren.shadowMap.needsUpdate=true;shReq=true}
  LN.on=on;['lm','r_all','r_wia','r_kor','r_sal','r_ane','r_p3','r_p4','r_p5','r_p6','r_gar','r_l8','r_l9','r_sp','r_tech','l1','l2','l3','l4','l5f','l5s','l5t','l6','l7','l8','l9','l10','l11','l12','l13','l14','tm','dy','pl','ptgo','camv'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=on});if(on){playing=false;document.getElementById('pl').textContent='▶';document.getElementById('spr').style.display='none'}dirty=true}
-function drawFrame(){if(window.__shFlush)__shFlush();applyProj();if(window.__mtUpd)window.__mtUpd();if(!LN.on){ren.render(scene,cam);return}
+function drawFrame(){if(window.__shFlush)__shFlush();if(!window.__ZL){try{const reg=new Set();Object.values(lights).forEach(l=>l.spots.forEach(x=>reg.add(x)));const zl=[];scene.traverse(x=>{if((x.isPointLight||x.isSpotLight)&&!reg.has(x))zl.push(x)});window.__ZL=zl}catch(e){}}(window.__ZL||[]).forEach(q=>{const v=q.intensity>0;if(q.visible!==v)q.visible=v});applyProj();if(window.__mtUpd)window.__mtUpd();if(!LN.on){ren.render(scene,cam);return}
  ren.shadowMap.needsUpdate=false;const bg=scene.background,sv=bg&&bg.clone?bg.clone():null;if(sv)bg.set(0xffffff);ren.render(scene,cam);if(sv)bg.copy(sv)}
 document.getElementById('orth').onclick=e=>{const o=!ORTHO;setProj(o);e.currentTarget.classList.toggle('on',o)};
 document.getElementById('lnm').onclick=async e=>{const b=e.currentTarget,t=b.parentElement.querySelector('small'),tx=t.textContent;if(!LN.on&&!LN.built){b.disabled=true;t.textContent='Przygotowywanie linii… (chwilę potrwa)';await new Promise(r=>setTimeout(r,40))}lnSet(!LN.on);b.disabled=false;t.textContent=tx;b.classList.toggle('on',LN.on)};
@@ -3099,7 +3099,7 @@ function updSc(){if(!SG)return;SCK.forEach(k=>{const g=SG[k],a=g.on?Math.min(1,.
 function sim(){const lat=52.2*RD,dec=23.44*RD*Math.sin(2*Math.PI*(284+dN)/365),dst=(dN>=87&&dN<=300)?1:0,H=(tH-(1+dst)+21.58/15-12)*15*RD,
  sE=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(H),el=Math.asin(sE),az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(lat)-Math.tan(dec)*Math.cos(lat))+Math.PI,d=az-nB*RD,
  vx=Math.sin(d)*Math.cos(el),vy=Math.sin(el),vz=-Math.cos(d)*Math.cos(el),ed=el/RD,day=c01((ed+3)/10),tw=Math.exp(-Math.pow(ed/7,2))*.55;
- sun.position.set(7+vx*90,vy*90,-10+vz*90);sun.intensity=.95*day;{const sc_=day>.02;if(sun.castShadow!==sc_)sun.castShadow=sc_}   /* noca slonce nie rzuca cienia: oszczednosc przebiegu 4096 px */window.DAYK=day;if(window.skyPortals)skyPortals();sun.color.copy(mx(0xffc58a,0xffffff,c01(ed/25)));
+ sun.position.set(7+vx*90,vy*90,-10+vz*90);sun.intensity=.95*day;{if(!sun.castShadow)sun.castShadow=true;const big=window.__SUNSZ||(window.__SUNSZ=sun.shadow.mapSize.x),w=sun.shadow.mapSize.x,want=day>.05?big:day<.005?256:w;if(w!==want){sun.shadow.mapSize.set(want,want);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}shReq=true;ren.shadowMap.needsUpdate=true}}   /* noca slonce nie rzuca cienia: oszczednosc przebiegu 4096 px */window.DAYK=day;if(window.skyPortals)skyPortals();sun.color.copy(mx(0xffc58a,0xffffff,c01(ed/25)));
  hemi.intensity=.1+.65*day;hemi.color.copy(mx(0x7f95ff,0xffffff,day));hemi.groundColor.copy(mx(0x202a20,0x8a9a7a,day));
  moon.position.set(7-vx*60,38,-10-vz*60);moon.intensity=.3*(1-day);
  scene.background.copy(mx(0x0a1020,0xcfe2f3,day).lerp(new THREE.Color(0xf3a678),tw));stars.material.opacity=.9*(1-day);
@@ -3110,8 +3110,11 @@ $('tm').oninput=e=>{tH=+e.target.value;sim()};$('dy').oninput=e=>{dN=+e.target.v
 // oświetlenie punktowe (włączane przyciskami): LED/halogen nad oknem sypialni (tył, L14) i nad bramą garażu (front), downlighty w podbitce nad tarasem wejściowym i (3 w rzędzie) nad zadaszonym tarasem z tyłu
 const lights={};
 function addLight(id,lens,spot,p,t){spot.position.copy(p);spot.target.position.copy(t);scene.add(spot,spot.target);const l=lights[id]=lights[id]||{on:true,spots:[],lenses:[]};l.spots.push(spot);l.lenses.push(lens)}
+const MAXL=(()=>{try{const gl=ren.getContext(),u=gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)||221;return Math.max(6,Math.min(14,Math.floor((u-90)/7)))}catch(e){return 10}})();
+/* budzet swiatel w shaderze: wszystkie wlaczone swiatla naraz = shader ze zbyt wieloma swiatlami (kompilacja trwa tak dlugo, ze apka sie zawiesza/resetuje); nadmiar swiatel zostaje wlaczony w UI (soczewki sie swieca), ale nie oswietla sceny */
+function applyBudget(){let n=0;[...new Set(['l4','l13','l11','l3','l1','l6','l9','l10','l12','l14',...Object.keys(lights)])].forEach(id=>{const L=lights[id];if(!L)return;L.spots.forEach(sp=>{const v=L.on&&n<MAXL;if(sp.visible!==v)sp.visible=v;if(v)n++})})}
 function setL(id,on){const l=lights[id];l.on=on;{const n_=Object.values(lights).filter(q=>q.on).length,cap=Math.min(devicePixelRatio||1,2,n_>=10?1.25:n_>=6?1.5:2);if(SIM.g>.5&&ren.getPixelRatio()>cap)ren.setPixelRatio(cap);else if(n_<6&&ren.getPixelRatio()<Math.min(devicePixelRatio||1,2)&&SIM.g<=.5)ren.setPixelRatio(Math.min(devicePixelRatio||1,2))}   /* duzo swiatel naraz = ciezki shader: nizsza rozdzielczosc */
-if(window.roomSync)roomSync();if(window.shAssign)shAssign();l.spots.forEach(s=>{s.visible=on});l.lenses.forEach(m=>{m.material.color.setHex(on?(m.userData.cOn||0xfff1cf):(m.userData.cOff||0x7d868c));if(m.userData.em!==undefined)m.material.emissive.setHex(on?m.userData.em:0)});$(id).classList.toggle('on',on);dirty=true;shReq=true;syncM()}
+if(window.roomSync)roomSync();if(window.shAssign)shAssign();applyBudget();l.lenses.forEach(m=>{m.material.color.setHex(on?(m.userData.cOn||0xfff1cf):(m.userData.cOff||0x7d868c));if(m.userData.em!==undefined)m.material.emissive.setHex(on?m.userData.em:0)});$(id).classList.toggle('on',on);dirty=true;shReq=true;syncM()}
 // oprawa ścienna odchylona o 40° w dół; yaw: 0 = świeci w stronę +z (front domu), π = w stronę -z (tył)
 function flood(id,x,y,z,yaw){const dk=M(0x2a2d31,{roughness:.5,metalness:.6}),g=new THREE.Group(),h=new THREE.Group(),th=.7,
  bx=(p,sx,sy,sz,px,py,pz,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(px,py,pz);q.castShadow=true;p.add(q);return q};
@@ -3227,7 +3230,7 @@ const ROOMLAMPS=[
  window.shAssign=()=>{let n=0;ORD.forEach(id=>{const ls=SHD[id],want=lights[id].on&&n+ls.length<=MAXC;ls.forEach(l=>{if(l.castShadow!==want)l.castShadow=want});if(want)n+=ls.length})};shAssign()}
 // Tarasola Technic View Pro (przyscienna/PAVILON) 495 x 395 x 269 cm, RAL 7016ST, lamele 9010ST; tyl na pasie elewacji y=13,3 (od spodu stropu tarasu 2,39 do okapu 2,89), bok zachodni przy elewacji z oknami
 /* wieniec 15 x 25 cm z kazdej strony, belka poprzeczna (od tarasu na zewnatrz) dzieli dach na 2 niezalezne moduly lamel harmonijkowych, slupy 15 x 15 (bez rozszerzonych stop): 4 szt. po stronie wolnej */
-{const X0=9.82,X1=X0+4.95,Y0=13.34,Y1=Y0+3.95,HT=2.69,BH=.25,BW=.15,BZ=HT-BH/2,
+{const X0=9.8,X1=X0+4.95,Y0=13.3,Y1=Y0+3.95,HT=2.69,BH=.25,BW=.15,BZ=HT-BH/2,
  fr=M(0x383e42,{roughness:.55,metalness:.45}),la=M(0xf1efe6,{roughness:.5,metalness:.1}),zf=new THREE.MeshStandardMaterial({color:0xdac8ab,roughness:.95,metalness:0,side:THREE.DoubleSide}),
  ledM=new THREE.MeshBasicMaterial({color:0x9aa0a4});
  const bx=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,d,h),m,x,z,-y);   /* w=x, h=y(plan), d=z */
@@ -3238,7 +3241,7 @@ const ROOMLAMPS=[
  /* slupy 15 x 15: (X1,Y0), (X1,Y1), (srodek,Y1), (X0,Y1) */
  [[X1-BW/2,Y0+BW/2],[X1-BW/2,Y1-BW/2],[XM,Y1-BW/2],[X0+BW/2,Y1-BW/2]].forEach(([x,y])=>bx(.15,.15,HT-BH,fr,x,y,(HT-BH)/2));
  /* lamele 9010ST: 2 moduly x 20 szt., os wzdluz x (rownolegle do sciany), przesuw w kierunku y; zlozone pionowo przy scianie */
- const n=20,YA=Y0+BW,YB=Y1-BW,pc=(YB-YA)/n,LW=pc-.004,LTH=.03,HL=HT+.03,bg=[],bl=[[],[]],mods=[[X0+BW,XM-BW/2],[XM+BW/2,X1-BW]];
+ const n=20,YA=Y0+BW,YB=Y1-BW,pc=(YB-YA)/n,LW=pc-.004,LTH=.03,HL=HT-.08,bg=[],bl=[[],[]],mods=[[X0+BW,XM-BW/2],[XM+BW/2,X1-BW]];
  mods.forEach(([a,b],k)=>{const g=new THREE.BoxGeometry(b-a-.02,LTH,LW);for(let i=0;i<n;i++){const m=new THREE.Mesh(g,la);m.position.set((a+b)/2,HL,-(YA+(i+.5)*pc));m.castShadow=m.receiveShadow=true;m.userData.tarasola='lamela';scene.add(m);bl[k].push(m)}});
  /* roleta ZIP 365 x 260 (tkanina Serge 008008, lite platno) na wolnym boku wschodnim, miedzy slupami: kaseta pod belka, opuszczana z gory na dol */
  const ZX=X1-BW/2,ZW=Y1-Y0-2*BW-.06,ZT=HT-BH,ZH=ZT-.02-.045;
