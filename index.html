@@ -3230,7 +3230,7 @@ const ROOMLAMPS=[
  window.shAssign=()=>{let n=0;ORD.forEach(id=>{const ls=SHD[id],want=lights[id].on&&n+ls.length<=MAXC;ls.forEach(l=>{if(l.castShadow!==want)l.castShadow=want});if(want)n+=ls.length})};shAssign()}
 // Tarasola Technic View Pro (przyscienna/PAVILON) ok. 485 x 406 x 269 cm (dopasowana: wschodni slup w osi slupa domu w O11d x=14,57; poludniowy slup w osi miedzy oknem pokoju 5 i sypialni y=17,28), RAL 7016ST, lamele 9010ST; tyl na pasie elewacji y=13,3 (od spodu stropu tarasu 2,39 do okapu 2,89), bok zachodni przy elewacji z oknami
 /* wieniec 15 x 25 cm z kazdej strony, belka poprzeczna (od tarasu na zewnatrz) dzieli dach na 2 niezalezne moduly lamel harmonijkowych, slupy 15 x 15 (bez rozszerzonych stop): 4 szt. po stronie wolnej */
-{const X0=9.8,X1=14.645,Y0=13.3,Y1=17.355,HT=2.69,BH=.25,BW=.15,BZ=HT-BH/2,
+{const X0=9.8,X1=14.645,Y0=13.3,Y1=17.355,HT=2.765,BH=.25,BW=.15,BZ=HT-BH/2,
  fr=M(0x383e42,{roughness:.55,metalness:.45}),la=M(0xf1efe6,{roughness:.5,metalness:.1}),zf=new THREE.MeshStandardMaterial({color:0xdac8ab,roughness:.95,metalness:0,side:THREE.DoubleSide}),
  ledM=new THREE.MeshBasicMaterial({color:0x9aa0a4});
  const bx=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,d,h),m,x,z,-y);   /* w=x, h=y(plan), d=z */
