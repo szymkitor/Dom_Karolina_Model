@@ -1892,19 +1892,20 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
   t1=new THREE.Mesh(tl(PM,-.036,.004),tm),t2=new THREE.Mesh(tl(PS,-.206,-.166),tm);
   [t1,t2].forEach(m=>{m.receiveShadow=true;m.castShadow=false;m.renderOrder=0;m.frustumCulled=false;m.userData.terrTiles=1;scene.add(m)});
   window.__TERRACE.tiles={main:PM.length,steps:PS.length,mat:tm}}
- /* ZASLEPKI PIONOWE MIEDZY STOPNIAMI: plyty 20 mm (kruszywo -0,295 .. pod listwa +0,0025) trzymane aluminiowym zastrzalem (blacha 1,5 mm: stopka 75 mm pod plyta, pionowy sztych, daszek 24,5 mm, zagiecie 12 mm); wzor wg dokumentacji producenta */
- {const RS={"E": 16.903, "S": 18.484, "YN": 8.900999999999998, "WX": 9.81, "WB": 14.91, "e": [[8.901, 9.701], [9.704, 10.504], [10.507, 11.307], [11.31, 12.06], [12.063, 12.863], [12.866, 13.666], [13.669, 14.469], [14.472, 15.272], [15.275, 16.075], [16.078, 16.878], [16.881, 17.681], [17.684, 18.484]], "s": [[9.81, 10.479], [10.482, 11.282], [11.285, 12.085], [12.088, 12.888], [12.891, 13.691], [13.694, 14.494], [14.497, 15.297], [15.3, 16.1], [16.103, 16.903]], "n": [[14.91, 16.1], [16.103, 16.903]]},E=RS.E,S=RS.S,YN=RS.YN,al=M(0xc4c8cc,{roughness:.45,metalness:.3}),rm=M(0xc9c6bd,{roughness:.8}),
+ /* ZASLEPKI PIONOWE MIEDZY STOPNIAMI I NA OSTATNIM STOPNIU DO GRUNTU: plyty 20 mm (kruszywo -0,295 .. pod daszkiem listwy) trzymane aluminiowym zastrzalem (blacha 1,5 mm: stopka 75 mm pod plyta, pionowy sztych, daszek 24,5 mm, zagiecie 12 mm); wzor wg dokumentacji producenta; naroza 90 st.: sztychy styka sie na narozu, daszki i zagiecia obiegaja naroze */
+ {const RS={"E": 16.903, "S": 18.484, "YN": 8.900999999999998, "WX": 9.81, "WB": 14.91, "e": [[8.901, 9.701], [9.704, 10.504], [10.507, 11.307], [11.31, 12.06], [12.063, 12.863], [12.866, 13.666], [13.669, 14.469], [14.472, 15.272], [15.275, 16.075], [16.078, 16.878], [16.881, 17.681], [17.684, 18.484]], "s": [[9.81, 10.479], [10.482, 11.282], [11.285, 12.085], [12.088, 12.888], [12.891, 13.691], [13.694, 14.494], [14.497, 15.297], [15.3, 16.1], [16.103, 16.903]], "n": [[14.91, 16.1], [16.103, 16.903]], "SD": 0.55, "oe": [[8.351, 8.8755], [8.901, 9.701], [9.704, 10.504], [10.507, 11.307], [11.31, 12.06], [12.063, 12.863], [12.866, 13.666], [13.669, 14.469], [14.472, 15.272], [15.275, 16.075], [16.078, 16.878], [16.881, 17.681], [17.684, 18.484], [18.5095, 19.034]], "os": [[9.81, 10.479], [10.482, 11.282], [11.285, 12.085], [12.088, 12.888], [12.891, 13.691], [13.694, 14.494], [14.497, 15.297], [15.3, 16.1], [16.103, 16.903], [16.9285, 17.453]], "on": [[14.91, 16.1], [16.103, 16.903], [16.9285, 17.453]]},E=RS.E,S=RS.S,YN=RS.YN,SD=RS.SD,al=M(0xc4c8cc,{roughness:.45,metalness:.3}),rm=M(0xc9c6bd,{roughness:.8}),
   bx=(m,x0,x1,y0,y1,p0,p1)=>{const me=add(new THREE.BoxGeometry(x1-x0,y1-y0,p1-p0),m,(x0+x1)/2,(y0+y1)/2,-(p0+p1)/2);me.receiveShadow=true;me.castShadow=false;return me},
-  ZB=-.295,ZT=.0025,e=.0245;
-  /* profil: wschod (os x=E), polnoc (y=YN), poludnie (y=S); dla kazdego: stopka, sztych, daszek, zagiecie */
-  bx(al,E-.075,E+.0015,-.0375,-.036,YN,S);bx(al,E,E+.0015,-.0375,.004,YN-e,S+e);bx(al,E,E+e,ZT,.004,YN-e,S+e);bx(al,E+.023,E+e,-.008,ZT,YN-e,S+e);
-  bx(al,RS.WX,E+e,-.0375,-.036,S-.075,S+.0015);bx(al,RS.WX,E+e,-.0375,.004,S,S+.0015);bx(al,RS.WX,E+e,ZT,.004,S,S+e);bx(al,RS.WX,E+e,-.008,ZT,S+.023,S+e);
-  bx(al,RS.WB,E+e,-.0375,-.036,YN-.0015,YN+.075);bx(al,RS.WB,E+e,-.0375,.004,YN-.0015,YN);bx(al,RS.WB,E+e,ZT,.004,YN-e,YN);bx(al,RS.WB,E+e,-.008,ZT,YN-e,YN-.023);
-  /* plyty pionowe 20 mm: dopasowane do ukladu szczelin plyt tarasu */
-  RS.e.forEach(r=>bx(rm,E+.0025,E+.0225,ZB,ZT,r[0],r[1]));
-  RS.s.forEach((c,i)=>bx(rm,c[0],c[1]+(i==RS.s.length-1?.0225:0),ZB,ZT,S+.0025,S+.0225));
-  RS.n.forEach((c,i)=>bx(rm,c[0],c[1]+(i==RS.n.length-1?.0225:0),ZB,ZT,YN-.0225,YN-.0025));
-  window.__TERRACE.risers={e:RS.e.length,s:RS.s.length,n:RS.n.length}}
+  ZB=-.295,e=.0245,w=.0015,
+  prof=(yb,yt,xe,ys,yn,xs0,xn0,Re,Rs,Rn)=>{const zt=yt-w,zl=yt-.012;
+   bx(al,xe-.075,xe+w,yb-w,yb,yn-w,ys+w);bx(al,xe,xe+w,yb-w,yt,yn-w,ys+w);bx(al,xe,xe+e,zt,yt,yn-e,ys+e);bx(al,xe+.023,xe+e,zl,zt,yn-e,ys+e);
+   bx(al,xs0,xe+w,yb-w,yb,ys-.075,ys+w);bx(al,xs0,xe+w,yb-w,yt,ys,ys+w);bx(al,xs0,xe+e,zt,yt,ys,ys+e);bx(al,xs0,xe+e,zl,zt,ys+.023,ys+e);
+   bx(al,xn0,xe+w,yb-w,yb,yn-w,yn+.075);bx(al,xn0,xe+w,yb-w,yt,yn-w,yn);bx(al,xn0,xe+e,zt,yt,yn-e,yn);bx(al,xn0,xe+e,zl,zt,yn-e,yn-.023);
+   Re.forEach(r=>bx(rm,xe+.0025,xe+.0225,ZB,zt,r[0],r[1]));
+   Rs.forEach((c,i)=>bx(rm,c[0],c[1]+(i==Rs.length-1?.0225:0),ZB,zt,ys+.0025,ys+.0225));
+   Rn.forEach((c,i)=>bx(rm,c[0],c[1]+(i==Rn.length-1?.0225:0),ZB,zt,yn-.0225,yn-.0025))};
+  prof(-.036,.004,E,S,YN,RS.WX,RS.WB,RS.e,RS.s,RS.n);
+  prof(-.206,-.166,E+SD,S+SD,YN-SD,RS.WX,RS.WB,RS.oe,RS.os,RS.on);
+  window.__TERRACE.risers={e:RS.e.length,s:RS.s.length,n:RS.n.length,oe:RS.oe.length,os:RS.os.length,on:RS.on.length}}
 }
 // meble ogrodowe z aluminium (grafit, malowanie proszkowe): stół 180×90 cm, h 75 cm, blat z lameli; 6 krzeseł (siedzisko 45 cm, wys. całkowita 88 cm, szer. 53 cm) z pochylonym oparciem z lameli; 2+2+1+1 osób, nad szeregiem lamp podbitki
 {const al=M(0x59606a,{roughness:.5,metalness:.3}),CX=12.7,CZ=-12.55,FG=[],bx=(g,w,h,d,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),al);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q)};
