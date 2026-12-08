@@ -1961,7 +1961,7 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
  place=(g,x,z,yaw)=>{g.position.set(x,.004,z);g.rotation.y=yaw;scene.add(g);return g},
  CXs=12.65,CYs=-15.43,
  sofa=place(seat(1.89,3),CXs,-16.565,0),
- fW=place(seat(.63,1),CXs-1.30,CYs,Math.PI/2+.22),fE=place(seat(.63,1),CXs+1.30,CYs,-Math.PI/2-.30),
+ fW=place(seat(.63,1),CXs-1.30,CYs,Math.PI/2-.22),fE=place(seat(.63,1),CXs+1.30,CYs,-Math.PI/2+.30),
  tb=new THREE.Group();
  bx(tb,ST,1.3,.012,.6,0,.386,0);
  [-1,1].forEach(s=>{const x=s*.56;bx(tb,FR,.05,.025,.64,x,.0275,0);bx(tb,FR,.05,.385,.025,x,.2075,.3075);bx(tb,FR,.05,.385,.025,x,.2075,-.3075);bx(tb,FR,.05,.025,.64,x,.3625,0);ft(tb,x,.3);ft(tb,x,-.3)});
