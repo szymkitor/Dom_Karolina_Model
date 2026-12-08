@@ -1892,7 +1892,7 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(Pp,3));G.setAttribute('normal',new THREE.BufferAttribute(Nn,3));return G},
   tm=M(0xc9c6bd,{roughness:.8,transparent:true,opacity:.9,depthWrite:false}),
   t1=new THREE.Mesh(tl(PM,-.036,.004),tm),t2=new THREE.Mesh(tl(PS,-.206,-.166),tm);
-  [t1,t2].forEach(m=>{m.receiveShadow=false;m.castShadow=false;m.renderOrder=3;m.frustumCulled=false;m.userData.terrTiles=1;scene.add(m)});
+  [t1,t2].forEach(m=>{m.receiveShadow=true;m.castShadow=false;m.renderOrder=3;m.frustumCulled=false;m.userData.terrTiles=1;scene.add(m)});
   /* tryb liniowy: wlasne obrysy kazdej plyty (automatyczne wykrywanie krawedzi gubilo szczeliny 3 mm) */
   const lnA=window.__TL=[],ring=(R,y)=>{for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];lnA.push(a[0],y,-a[1],b[0],y,-b[1])}};
   PM.forEach(P=>P.forEach(R=>ring(R,.0046)));PS.forEach(P=>P.forEach(R=>ring(R,-.1654)));
@@ -3199,14 +3199,14 @@ const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',
  sp=(tx,sc,bl)=>{const m=new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false,toneMapped:false,blending:bl||THREE.NormalBlending}),o=new THREE.Sprite(m);o.scale.set(sc,sc,1);o.renderOrder=-5;o.userData.sky=1;return o},
  sCore=sp(mkT(q=>rg(q,[[0,'#ffffff'],[.6,'#ffffff'],[.78,'rgba(255,248,222,.85)'],[1,'rgba(255,244,210,0)']])),20),
  sHalo=sp(mkT(q=>rg(q,[[0,'rgba(255,225,160,.75)'],[.25,'rgba(255,214,140,.32)'],[.6,'rgba(255,200,120,.08)'],[1,'rgba(255,200,120,0)']])),150,THREE.AdditiveBlending),
- mCore=sp(mkT(q=>{rg(q,[[0,'#f4f6fa'],[.7,'#dfe3ea'],[.8,'rgba(215,221,232,.9)'],[1,'rgba(215,221,232,0)']]);q.globalCompositeOperation='source-atop';[[96,104,22],[140,92,18],[150,138,26],[104,150,16],[122,118,12],[84,128,12]].forEach(([x,y,r])=>{q.fillStyle='rgba(150,160,178,.5)';q.beginPath();q.arc(x,y,r,0,6.3);q.fill()})}),28),
- mHalo=sp(mkT(q=>rg(q,[[0,'rgba(170,195,255,.5)'],[.3,'rgba(150,180,255,.18)'],[1,'rgba(150,180,255,0)']])),100,THREE.AdditiveBlending),
- G=new THREE.Group();mCore.material.color.setHex(0xe2e7f2);G.add(sHalo,sCore,mHalo,mCore);G.userData.sky=1;scene.add(G);const sd=new THREE.Vector3(0,1,0),md=new THREE.Vector3(0,1,0);
+ mCore=sp(mkT(q=>{rg(q,[[0,'#c9ccd2'],[.7,'#b4b8c0'],[.86,'rgba(176,181,192,.85)'],[1,'rgba(176,181,192,0)']]);q.globalCompositeOperation='source-atop';[[96,104,22],[140,92,18],[150,138,26],[104,150,16],[122,118,12],[84,128,12]].forEach(([x,y,r])=>{q.fillStyle='rgba(96,102,116,.62)';q.beginPath();q.arc(x,y,r,0,6.3);q.fill()})}),12),
+ mHalo=sp(mkT(q=>rg(q,[[0,'rgba(170,195,255,.22)'],[.3,'rgba(150,180,255,.07)'],[1,'rgba(150,180,255,0)']])),36,THREE.AdditiveBlending),
+ G=new THREE.Group();mCore.material.color.setHex(0xd2d7e2);G.add(sHalo,sCore,mHalo,mCore);G.userData.sky=1;scene.add(G);const sd=new THREE.Vector3(0,1,0),md=new THREE.Vector3(0,1,0);
  const place=()=>{if(typeof cam!=='undefined'&&cam)G.position.copy(cam.position);sCore.position.copy(sd).multiplyScalar(R);sHalo.position.copy(sCore.position);mCore.position.copy(md).multiplyScalar(R);mHalo.position.copy(mCore.position)};
  window.__skyUpd=place;
  window.__skySet=(vx,vy,vz,ed,day)=>{sd.set(vx,vy,vz).normalize();md.set(-vx*60,38,-vz*60).normalize();const so=Math.max(0,Math.min(1,(ed+3)/5)),w=Math.max(0,Math.min(1,ed/20)),c=new THREE.Color(0xffa860).lerp(new THREE.Color(0xfffbe8),w);
   sCore.material.color.copy(c);sHalo.material.color.copy(c);sCore.material.opacity=so;sHalo.material.opacity=so*(.55+.45*(1-w));sCore.visible=sHalo.visible=so>.01;
-  const mo=Math.max(0,Math.min(1,((1-day)-.35)/.4));mCore.material.opacity=mo;mHalo.material.opacity=mo;mCore.visible=mHalo.visible=mo>.01;place()}}
+  const mo=Math.max(0,Math.min(1,((1-day)-.35)/.4));mCore.material.opacity=mo*.85;mHalo.material.opacity=mo*.8;mCore.visible=mHalo.visible=mo>.01;place()}}
 let shReq=false,lastSh=0,tH=14,dN=199,nB=114.3,playing=false;const $=id=>document.getElementById(id),c01=v=>Math.max(0,Math.min(1,v)),mx=(a,b,t)=>new THREE.Color(a).lerp(new THREE.Color(b),t),RD=Math.PI/180;
 const SIM={g:0};var SG=null;const SCK=['f','s','t'],SCI={f:'l5f',s:'l5s',t:'l5t'};
 function updSc(){if(!SG)return;SCK.forEach(k=>{const g=SG[k],a=g.on?Math.min(1,.2+1.0*SIM.g):0;g.glow.opacity=a;g.glow.visible=a>.001;g.lens.color.setHex(g.on?0xffe9c0:0x2a2a2a)});if(window.NUML)NUML.intensity=SG.f.on?3.4*SIM.g:0;dirty=true}
