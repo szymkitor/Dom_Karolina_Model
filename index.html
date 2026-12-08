@@ -1327,7 +1327,7 @@ window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'t
    if(STEP.some(l=>ins(x,y,l)))return -.125;
    for(const r of INN)if(ins(x,y,r))return LOW.some(l=>ins(x,y,l))?-.25:0;return null},INN,LOW,IW}}
 // grill gazowy zamknięty (rodzinny, ok. 1,75×0,65×1,23 m z półkami), tyłem do elewacji x=9,8, środek między oknami y=15,42 i 19,14 → y=17,28; front na wschód
-{const gx=10.47,gz=-18.4,CX=17.45,CZ=-21.0,DY=-.308,ad=(g,m,x,y,z,sh)=>add(g,m,CX+gx-x,y+DY,CZ+gz-z,sh),bk=M(0xaaaeb2,{roughness:.5,metalness:.2}),lidM=M(0xb4b8bc,{roughness:.45,metalness:.22}),ss=M(0xd2d5d8,{roughness:.4,metalness:.25}),dr=M(0xa2a6aa,{roughness:.55,metalness:.2}),gp=M(0x3a3b3d,{roughness:.8}),kn=M(0x0e0e0f,{roughness:.5});
+{const gx=10.47,gz=-18.4,CX=18.1,CZ=-21.0,DY=-.308,ad=(g,m,x,y,z,sh)=>add(g,m,CX+gx-x,y+DY,CZ+gz-z,sh),bk=M(0xaaaeb2,{roughness:.5,metalness:.2}),lidM=M(0xb4b8bc,{roughness:.45,metalness:.22}),ss=M(0xd2d5d8,{roughness:.4,metalness:.25}),dr=M(0xa2a6aa,{roughness:.55,metalness:.2}),gp=M(0x3a3b3d,{roughness:.8}),kn=M(0x0e0e0f,{roughness:.5});
  ad(new THREE.BoxGeometry(.62,.66,1.04),bk,gx,.45,gz);
  ad(new THREE.BoxGeometry(.016,.58,.98),dr,gx+.318,.45,gz);ad(new THREE.BoxGeometry(.018,.58,.008),gp,gx+.319,.45,gz);
  [[-.5],[.5]].forEach(([k])=>ad(new THREE.CylinderGeometry(.012,.012,.1,8).rotateX(Math.PI/2),ss,gx+.335,.6,gz+k*.35));
@@ -1953,7 +1953,7 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
  place(tb,CXs,CYs,0);
  window.__LOUNGE={sofa,fW,fE,tb};
  /* kolizje w trybie spaceru (rzut [x0,y0,x1,y1], y = -z): sofa, 2 fotele, stolik kawowy, stolik z piecem do pizzy */
- window.__BLK=[[11.655,16.18,13.645,16.95],[11.13,15.065,11.9,15.795],[13.4,15.065,14.17,15.795],[12,15.13,13.3,15.73],[10.15,13.185,10.77,14.135],[17.03,20.1,17.82,21.9]]}// meble ogrodowe z aluminium (grafit, malowanie proszkowe): stół 180×90 cm, h 75 cm, blat z lameli; 6 krzeseł (siedzisko 45 cm, wys. całkowita 88 cm, szer. 53 cm) z pochylonym oparciem z lameli; 2+2+1+1 osób, nad szeregiem lamp podbitki
+ window.__BLK=[[11.655,16.18,13.645,16.95],[11.13,15.065,11.9,15.795],[13.4,15.065,14.17,15.795],[12,15.13,13.3,15.73],[10.15,13.185,10.77,14.135],[17.68,20.1,18.47,21.9]]}// meble ogrodowe z aluminium (grafit, malowanie proszkowe): stół 180×90 cm, h 75 cm, blat z lameli; 6 krzeseł (siedzisko 45 cm, wys. całkowita 88 cm, szer. 53 cm) z pochylonym oparciem z lameli; 2+2+1+1 osób, nad szeregiem lamp podbitki
 {const al=M(0x59606a,{roughness:.5,metalness:.3}),CX=12.7,CZ=-12.55,FG=[],bx=(g,w,h,d,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),al);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q)};
  const T=new THREE.Group();for(let i=0;i<8;i++)bx(T,1.8,.03,.105,0,.735,-.3975+i*.1136);
  [-.38,.38].forEach(z=>bx(T,1.7,.05,.04,0,.69,z));[-.84,.84].forEach(x=>bx(T,.04,.05,.72,x,.69,0));[-.84,.84].forEach(x=>[-.38,.38].forEach(z=>bx(T,.06,.72,.06,x,.36,z)));
