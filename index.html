@@ -1915,6 +1915,43 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
   {const sl=document.getElementById('tro'),lb=document.getElementById('trv');if(sl){const ap=()=>{const t=sl.value/100;[window.__TERRACE.tiles.mat,rm].forEach(m=>{m.opacity=1-t;m.transparent=t>0;m.depthWrite=t==0;m.needsUpdate=true});if(lb)lb.textContent=sl.value+' %';if(typeof dirty!=='undefined')dirty=true};sl.addEventListener('input',ap);sl.value=0;ap();window.addEventListener('pageshow',()=>{sl.value=0;ap()})}}
   window.__TERRACE.risers={e:RS.e.length,s:RS.s.length,n:RS.n.length,oe:RS.oe.length,os:RS.os.length,on:RS.on.length}}
 }
+
+/* ZESTAW WYPOCZYNKOWY VONGE 5-miejscowy czarny (JYSK, art. 3726001): 3-osobowa sofa 199 x 77 cm, 2 fotele 73 x 77 cm, stolik 130 x 60 cm; wymiary elementow wg instrukcji montazu (boki 770x640x50, ramy oparc 630x445x30 / 1890x445x30, stelaze siedzisk 630x570x75 / 1890x570x75, siedziska 630x630x120 / 1890x630x120, poduszki oparc 630x430x130, blat spiekany 1300x600, nogi stolika 640x400x50); rama aluminiowa czarna, regulowane stopki; ustawiony pod Tarasola (frontem do domu), bez ruszania innych elementow tarasu */
+{const FR=M(0x25282b,{roughness:.6,metalness:.22}),ST=M(0x7e8286,{roughness:.88}),
+ cv=document.createElement('canvas');cv.width=cv.height=128;const cc=cv.getContext('2d');cc.fillStyle='#8c9097';cc.fillRect(0,0,128,128);
+ for(let i=0;i<2600;i++){cc.fillStyle=['#7d8188','#9a9ea5','#6f737a','#a6aab0'][i%4];cc.fillRect(Math.random()*128,Math.random()*128,1.5,1.5)}
+ const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(3,3);
+ const FB=M(0x9aa0a8,{map:tx,roughness:1}),
+ bx=(g,m,w,h,d,x,y,z,rx)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);if(rx)q.rotation.x=rx;q.castShadow=q.receiveShadow=true;g.add(q);return q},
+ ft=(g,x,z)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.014,.016,.015,12),FR);c.position.set(x,.0075,z);c.castShadow=true;g.add(c)},
+ /* poduszka z zaokraglonymi krawedziami; w x h x d, up = ustawiona pionowo (grubosc h wzdluz z) */
+ cu=(g,w,h,d,x,y,z,up,rx)=>{const b=.012,r=.035,W=w/2-b,D=d/2-b,sh=new THREE.Shape();
+  sh.moveTo(-W+r,-D);sh.lineTo(W-r,-D);sh.quadraticCurveTo(W,-D,W,-D+r);sh.lineTo(W,D-r);sh.quadraticCurveTo(W,D,W-r,D);sh.lineTo(-W+r,D);sh.quadraticCurveTo(-W,D,-W,D-r);sh.lineTo(-W,-D+r);sh.quadraticCurveTo(-W,-D,-W+r,-D);
+  const ge=new THREE.ExtrudeGeometry(sh,{depth:h-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:5});ge.rotateX(-Math.PI/2);ge.computeBoundingBox();const c=ge.boundingBox.getCenter(new THREE.Vector3());ge.translate(-c.x,-c.y,-c.z);if(up)ge.rotateX(Math.PI/2);
+  const q=new THREE.Mesh(ge,FB);q.position.set(x,y,z);if(rx)q.rotation.x=rx;q.castShadow=q.receiveShadow=true;g.add(q)},
+ /* korpus siedziska: Wi = szerokosc miedzy bokami, nb = liczba poduszek oparcia */
+ seat=(Wi,nb)=>{const g=new THREE.Group(),X=Wi/2+.025,T=-15*Math.PI/180;
+  [-X,X].forEach(x=>{bx(g,FR,.05,.025,.77,x,.0275,0);bx(g,FR,.05,.64,.025,x,.335,.3725);bx(g,FR,.05,.64,.025,x,.335,-.3725);bx(g,FR,.05,.025,.77,x,.6425,0);bx(g,FR,.05,.025,.77,x,.2825,0);
+   ft(g,x,.35);ft(g,x,-.35);bx(g,FR,.02,.3,.02,x*(Wi/2-.012)/X,.44,-.316,-.382)});
+  /* stelaz siedziska 570 mm: rama + lamele */
+  bx(g,FR,Wi,.075,.02,0,.2625,.355);bx(g,FR,Wi,.075,.02,0,.2625,-.185);for(let i=0;i<7;i++)bx(g,FR,Wi,.015,.05,0,.2325,-.15+i*.08);
+  /* rama oparcia 445 mm, odchylona 15 st. */
+  const B=new THREE.Group();B.position.set(0,.30,-.26);B.rotation.x=T;bx(B,FR,Wi,.025,.03,0,.0125,0);bx(B,FR,Wi,.025,.03,0,.4325,0);bx(B,FR,Wi,.02,.02,0,.22,0);
+  [-Wi/2+.0125,Wi/2-.0125].forEach(x=>bx(B,FR,.025,.445,.03,x,.2225,0));for(let i=1;i<nb;i++)bx(B,FR,.025,.445,.03,-Wi/2+i*Wi/nb,.2225,0);g.add(B);
+  /* poduszki */
+  cu(g,Wi,.12,.63,0,.36,.055);
+  for(let i=0;i<nb;i++)cu(g,Wi/nb-.004,.13,.43,-Wi/2+(i+.5)*Wi/nb,.6485,-.2706,true,T);
+  return g},
+ place=(g,x,z,yaw)=>{g.position.set(x,.004,z);g.rotation.y=yaw;scene.add(g);return g},
+ CXs=12.65,CYs=-15.43,
+ sofa=place(seat(1.89,3),CXs,-16.565,0),
+ fW=place(seat(.63,1),CXs-1.135,CYs,Math.PI/2),fE=place(seat(.63,1),CXs+1.135,CYs,-Math.PI/2),
+ tb=new THREE.Group();
+ bx(tb,ST,1.3,.012,.6,0,.386,0);
+ [-1,1].forEach(s=>{const x=s*.56;bx(tb,FR,.05,.025,.64,x,.0275,0);bx(tb,FR,.05,.385,.025,x,.2075,.3075);bx(tb,FR,.05,.385,.025,x,.2075,-.3075);bx(tb,FR,.05,.025,.64,x,.3625,0);ft(tb,x,.3);ft(tb,x,-.3)});
+ [-.25,.25].forEach(z=>bx(tb,FR,1.1,.02,.025,0,.37,z));
+ place(tb,CXs,CYs,0);
+ window.__LOUNGE={sofa,fW,fE,tb}}
 // meble ogrodowe z aluminium (grafit, malowanie proszkowe): stół 180×90 cm, h 75 cm, blat z lameli; 6 krzeseł (siedzisko 45 cm, wys. całkowita 88 cm, szer. 53 cm) z pochylonym oparciem z lameli; 2+2+1+1 osób, nad szeregiem lamp podbitki
 {const al=M(0x59606a,{roughness:.5,metalness:.3}),CX=12.7,CZ=-12.55,FG=[],bx=(g,w,h,d,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),al);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q)};
  const T=new THREE.Group();for(let i=0;i<8;i++)bx(T,1.8,.03,.105,0,.735,-.3975+i*.1136);
