@@ -204,7 +204,7 @@ body.walking #wkt{display:flex}
  <section><h3>Siatka</h3><div class="sw"><div>Siatka pomocnicza</div><button id="gr" aria-label="Siatka pomocnicza"></button></div>
   <div class="sw" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between"><span>Wysokość siatki</span><b id="ghv" style="white-space:nowrap">0,00 m</b></div><input type="range" id="gh" min="0" max="6.92" step="0.01" value="0" aria-label="Wysokość siatki pomocniczej" style="width:100%;accent-color:#e8643a"></div>
   <div class="sw"><div>Granice działki</div><button id="plt" class="swb" aria-label="Granice działki"></button></div></section>
- <section><h3>Taras wentylowany</h3><div class="sw" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between"><span>Przezroczystość płyt</span><b id="trv" style="white-space:nowrap">10 %</b></div><input type="range" id="tro" min="0" max="100" step="1" value="10" aria-label="Przezroczystość płyt tarasu wentylowanego" style="width:100%;accent-color:#e8643a"></div></section></div>
+ <section><h3>Taras wentylowany</h3><div class="sw" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between"><span>Przezroczystość płyt</span><b id="trv" style="white-space:nowrap">0 %</b></div><input type="range" id="tro" autocomplete="off" min="0" max="100" step="1" value="0" aria-label="Przezroczystość płyt tarasu wentylowanego" style="width:100%;accent-color:#e8643a"></div></section></div>
 <div class="ui hid" id="pn_cctv">
  <div class="hd"><div class="tt">Podgląd kamer</div><div class="st">Kamery pod podbitką</div></div>
  <section><h3>Kamery</h3><div class="sw"><div>Pole widzenia kamer</div><button id="camv" class="swb" aria-label="Pole widzenia kamer"></button></div>
@@ -1911,7 +1911,7 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
   prof(-.036,.004,E,S,YN,RS.WX,RS.WB,RS.e,RS.s,RS.n);
   prof(-.206,-.166,E+SD,S+SD,YN-SD,RS.WX,RS.WB,RS.oe,RS.os,RS.on);
   {const LG=new THREE.BufferGeometry();LG.setAttribute('position',new THREE.Float32BufferAttribute(window.__TL,3));const LS=new THREE.LineSegments(LG,new THREE.LineBasicMaterial({color:0x10151a}));LS.visible=false;LS.userData.ln=1;LS.frustumCulled=false;scene.add(LS);LN.ls.push(LS)}
-  {const sl=document.getElementById('tro'),lb=document.getElementById('trv');if(sl){const ap=()=>{const t=sl.value/100;[window.__TERRACE.tiles.mat,rm].forEach(m=>{m.opacity=1-t;m.transparent=t>0;m.depthWrite=t==0;m.needsUpdate=true});if(lb)lb.textContent=sl.value+' %'};sl.addEventListener('input',ap);ap()}}
+  {const sl=document.getElementById('tro'),lb=document.getElementById('trv');if(sl){const ap=()=>{const t=sl.value/100;[window.__TERRACE.tiles.mat,rm].forEach(m=>{m.opacity=1-t;m.transparent=t>0;m.depthWrite=t==0;m.needsUpdate=true});if(lb)lb.textContent=sl.value+' %';if(typeof dirty!=='undefined')dirty=true};sl.addEventListener('input',ap);sl.value=0;ap();window.addEventListener('pageshow',()=>{sl.value=0;ap()})}}
   window.__TERRACE.risers={e:RS.e.length,s:RS.s.length,n:RS.n.length,oe:RS.oe.length,os:RS.os.length,on:RS.on.length}}
 }
 // meble ogrodowe z aluminium (grafit, malowanie proszkowe): stół 180×90 cm, h 75 cm, blat z lameli; 6 krzeseł (siedzisko 45 cm, wys. całkowita 88 cm, szer. 53 cm) z pochylonym oparciem z lameli; 2+2+1+1 osób, nad szeregiem lamp podbitki
