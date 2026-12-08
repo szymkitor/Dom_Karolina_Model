@@ -1888,9 +1888,9 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
     const g=new THREE.ExtrudeGeometry(sh,{depth:yt-yb,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,yb,0);gs.push(g);n+=g.attributes.position.count});
    const Pp=new Float32Array(n*3),Nn=new Float32Array(n*3);let o=0;gs.forEach(g=>{Pp.set(g.attributes.position.array,o);Nn.set(g.attributes.normal.array,o);o+=g.attributes.position.count*3;g.dispose()});
    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(Pp,3));G.setAttribute('normal',new THREE.BufferAttribute(Nn,3));return G},
-  tm=M(0xc9c6bd,{roughness:.8}),
+  tm=M(0xc9c6bd,{roughness:.8,transparent:true,opacity:.9,depthWrite:false}),
   t1=new THREE.Mesh(tl(PM,-.036,.004),tm),t2=new THREE.Mesh(tl(PS,-.206,-.166),tm);
-  [t1,t2].forEach(m=>{m.receiveShadow=true;m.castShadow=false;m.renderOrder=0;m.frustumCulled=false;m.userData.terrTiles=1;scene.add(m)});
+  [t1,t2].forEach(m=>{m.receiveShadow=false;m.castShadow=false;m.renderOrder=3;m.frustumCulled=false;m.userData.terrTiles=1;scene.add(m)});
   /* tryb liniowy: wlasne obrysy kazdej plyty (automatyczne wykrywanie krawedzi gubilo szczeliny 3 mm) */
   const lnA=window.__TL=[],ring=(R,y)=>{for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];lnA.push(a[0],y,-a[1],b[0],y,-b[1])}};
   PM.forEach(P=>P.forEach(R=>ring(R,.0046)));PS.forEach(P=>P.forEach(R=>ring(R,-.1654)));
