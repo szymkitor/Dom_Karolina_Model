@@ -1996,7 +1996,9 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
  const ids=['bl0','bl1','bl2','bl3'];bs.forEach((B,i)=>{const b=document.getElementById(ids[i]);if(!b)return;b.onclick=()=>{B.t=B.t?0:1;b.classList.toggle('on',!!B.t)};B.btn=b});
  /* przycisk interakcji w trybie spaceru: wpis w liscie IT (hatch.js) - te same przyciski kontekstowe co drzwi/okna, tylko od wnetrza */
  window.__blk=bs}
-// meble ogrodowe z aluminium (grafit, malowanie proszkowe): stół 180×90 cm, h 75 cm, blat z lameli; 6 krzeseł (siedzisko 45 cm, wys. całkowita 88 cm, szer. 53 cm) z pochylonym oparciem z lameli; 2+2+1+1 osób, nad szeregiem lamp podbitki
+
+/* klikniecie w zegar (lewy gorny rog) otwiera panel Czas i data */
+{const c=document.getElementById('clk'),b=document.querySelector('.fab.sub[data-k=time]');if(c&&b){c.style.pointerEvents='auto';c.style.cursor='pointer';c.title='Czas i data';c.addEventListener('click',e=>{e.stopPropagation();b.click()})}}// meble ogrodowe z aluminium (grafit, malowanie proszkowe): stół 180×90 cm, h 75 cm, blat z lameli; 6 krzeseł (siedzisko 45 cm, wys. całkowita 88 cm, szer. 53 cm) z pochylonym oparciem z lameli; 2+2+1+1 osób, nad szeregiem lamp podbitki
 {const al=M(0x59606a,{roughness:.5,metalness:.3}),CX=12.7,CZ=-12.55,FG=[],bx=(g,w,h,d,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),al);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q)};
  const T=new THREE.Group();for(let i=0;i<8;i++)bx(T,1.8,.03,.105,0,.735,-.3975+i*.1136);
  [-.38,.38].forEach(z=>bx(T,1.7,.05,.04,0,.69,z));[-.84,.84].forEach(x=>bx(T,.04,.05,.72,x,.69,0));[-.84,.84].forEach(x=>[-.38,.38].forEach(z=>bx(T,.06,.72,.06,x,.36,z)));
