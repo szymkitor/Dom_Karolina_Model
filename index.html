@@ -229,6 +229,7 @@ body.walking #wkt{display:flex}
  <section><h3>Ray tracing</h3>
   <div class="two"><label>Tryb<select id="ptm"><option value="p" selected>Ray tracing (GPU)</option><option value="r">Szybki podgląd (bez ray tracingu)</option></select></label><label>Rozdzielczość obrazu<select id="ptr"><option value="1" selected>×1 – jak ekran</option><option value="1.5">×1,5 – ostrzejszy</option><option value="2">×2 – największy</option></select></label></div>
   <div class="two"><label>Jakość (próbki)<select id="ptq"><option value="64">Szybka (64)</option><option value="200" selected>Dobra (200)</option><option value="600">Najlepsza (600)</option><option value="1000">Wnętrza (1000)</option><option value="1500">Wnętrza+ (1500)</option><option value="2000">Maksimum (2000)</option></select></label></div>
+  <div class="sw" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between"><span>Ekspozycja</span><b id="pev" style="white-space:nowrap">0 EV</b></div><input type="range" id="pte" autocomplete="off" min="-2" max="4" step=".25" value="0" aria-label="Ekspozycja renderu (EV)" style="width:100%;accent-color:#e8643a"></div>
   <small class="hint">Jakość = liczba próbek na piksel: im więcej, tym mniej szumu (ważne we wnętrzach, gdzie światło wpada tylko oknami), ale dłuższy render. Rozdzielczość = rozmiar zapisywanego obrazu względem okna przeglądarki, a nie pole widzenia: ×1 daje tyle pikseli, ile ma ekran, ×2 dwa razy więcej w każdą stronę (ostrzejszy, większy plik, dłuższy render). Kadr zostaje taki jak na ekranie.</small>
   <button id="ptgo">Renderuj bieżący widok</button>
   <small class="hint">Używa aktualnej kamery, pory dnia i włączonych świateł. Wymaga WebGL2 i mocnego GPU; obraz doszlifowuje się na żywo.</small></section></div>
@@ -352,7 +353,7 @@ async function rasterRun(me){
    const jx=(hal(i+1,2)-.5)*2/W,jy=(hal(i+1,3)-.5)*2/H;   /* przesuniecie subpikselowe w NDC */
    P.copy(P0);if(A.ortho){P.elements[12]+=jx;P.elements[13]+=jy}else{P.elements[8]-=jx;P.elements[9]-=jy}
    cam.projectionMatrixInverse.copy(P).invert();
-   ren.render(scene,cam);ac.globalAlpha=1/(i+1);ac.drawImage(ren.domElement,0,0,W,H);
+   ren.render(scene,cam);ac.globalAlpha=1/(i+1);{const kx=Math.pow(2,+$('pte').value||0);if('filter' in ac)ac.filter=kx===1?'none':'brightness('+kx+')'}ac.drawImage(ren.domElement,0,0,W,H);
    $('ptbar').style.width=Math.round((i+1)/N*100)+'%';msg('Render rastrowy ('+W+'×'+H+') · próbka '+(i+1)+' / '+N);
    await new Promise(r=>setTimeout(r,0));
   }
@@ -370,7 +371,7 @@ async function go(){
  /* LIMITY ZASOBOW: scena (wnetrze domu, ok. 640 tys. trojkatow statycznych + ok. 460 materialow + 80 tekstur) przekraczala pamiec/czas GPU - strona sie zawieszala i przeladowywala (szczegolnie iPhone) */
  const mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))||((navigator.deviceMemory||8)<=4),MAXMP=mob?6e5:2.0e6,TRI=mob?5e5:1.0e6,MAXTX=mob?20:40;
  const q=+$('ptq').value,scl=+$('ptr').value;let W=Math.round(innerWidth*scl),H=Math.round(innerHeight*scl);const mp=W*H;if(mp>MAXMP){const k=Math.sqrt(MAXMP/mp);W=Math.round(W*k);H=Math.round(H*k)}
- const r=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});r.setPixelRatio(1);r.setSize(W,H,false);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.25;$('ptwrap').prepend(r.domElement);me.r=r;
+ const r=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});r.setPixelRatio(1);r.setSize(W,H,false);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.25*Math.pow(2,+$('pte').value||0);$('ptwrap').prepend(r.domElement);me.r=r;
  const O=A.THREE,sc=new T.Scene(),col=c=>new T.Color().setHex(c.getHex()),texC=new Map();
  let ntx=0;const avg=im=>{try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(im,0,0,1,1);const d=x.getImageData(0,0,1,1).data;return new T.Color(d[0]/255,d[1]/255,d[2]/255).convertSRGBToLinear()}catch(e){return null}};
  const tx=(o,srgb)=>{if(!o||!o.image)return null;const im=o.image;if(!(im instanceof HTMLCanvasElement||im instanceof HTMLImageElement||(typeof ImageBitmap!=='undefined'&&im instanceof ImageBitmap)))return null;const k=o.uuid+srgb;if(texC.has(k))return texC.get(k);if(ntx>=MAXTX||(window.__TXP&&!window.__TXP.has(o.uuid))){texC.set(k,null);return null}ntx++;const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(o.repeat.x,o.repeat.y);t.offset.set(o.offset.x,o.offset.y);t.rotation=o.rotation;t.flipY=o.flipY;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;texC.set(k,t);return t};
@@ -432,7 +433,7 @@ async function go(){
  const loop=()=>{if(st!==me||!me.run)return;try{pt.renderSample()}catch(e){console.error(e);msg('Błąd renderu: '+(e&&e.message||e));return}{const gl=r.getContext();if(gl&&gl.isContextLost&&gl.isContextLost()){msg('Błąd renderu: utracono kontekst WebGL (za mało pamięci GPU) – zmniejsz jakość/rozdzielczość renderu');return}}const s=Math.floor(pt.samples);if(!me.t0)me.t0=performance.now();msg(me.info+' · próbki: '+s+' / '+q+(s>=q?' — gotowe':(s===0&&performance.now()-me.t0>4000?' — kompilacja shadera na GPU trwa już '+Math.round((performance.now()-me.t0)/1000)+' s (przy ciężkiej scenie może to potrwać 1–3 min)':'')));$('ptbar').style.width=Math.min(100,s/q*100)+'%';if(s>=q){$('ptsave').disabled=false;return}requestAnimationFrame(loop)};
  $('ptsave').disabled=false;loop();
  }catch(e){console.error(e);if(st===me)msg('Błąd: '+(e&&e.message||e))}}
-$('ptgo').onclick=go;$('ptclose').onclick=close;
+$('ptgo').onclick=go;$('ptclose').onclick=close;$('pte').oninput=()=>{const v=+$('pte').value;$('pev').textContent=(v>0?'+':'')+String(v).replace('.',',')+' EV'};
 $('ptsave').onclick=async()=>{if(!st||!st.r)return;const c=st.r.domElement,url=c.toDataURL('image/png'),im=$('ptimg');im.src=url;im.onclick=()=>{im.style.display='none'};
  let dl=null;try{dl=await claude.use('downloads')}catch(e){}
  if(dl){const blob=await new Promise(r=>c.toBlob(r,'image/png'));try{await dl.save({filename:'dom-render.png',data:blob});msg('Zapisano obraz.');return}catch(e){if(e&&e.code==='declined')return}}
