@@ -447,7 +447,8 @@ Object.defineProperty(THREE.Material.prototype,'clippingPlanes',{configurable:tr
 const T=Math.tan(Math.PI/6),E=3.22;           // spadek 30°, okap +3,22 (przekrój A-A)
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe2f3);
 const camP=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.5,500);let cam=camP;
-const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));
+/* budzet pikseli: duze okno desktopowe x Retina x MSAA = kilkakrotnie wiecej pikseli niz na telefonie; limit ok. 4 mln pikseli, a gdy klatki sa wolne, window.__prGov obniza go dalej */ window.__prCap=()=>Math.max(.5,Math.min(devicePixelRatio||1,2,Math.sqrt(4e6/Math.max(1,innerWidth*innerHeight)),window.__prGov||9));
+ const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(window.__prCap());
 ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;
 /* odswiezanie cieni podczas animacji (drzwi, brama, rolety): kazdy przebieg cieni to caly render sceny dla KAZDEGO swiatla z cieniem; przy wielu wlaczonych swiatlach nocnych co klatka = zacinanie. Ograniczam czestosc proporcjonalnie do liczby swiatel z cieniem (1 swiatlo: bez limitu) */
 {const sm=ren.shadowMap;let nu=true,pend=false,last=0,nC=0,tC=-1e9;const cnt=()=>{const t=performance.now();if(t-tC>400){tC=t;nC=0;try{scene.children.forEach(o=>{if(o.isLight&&o.visible&&o.castShadow&&o.intensity>0)nC++})}catch(e){}}return nC},iv=()=>Math.min(300,45*Math.max(0,cnt()-1));
@@ -3256,7 +3257,7 @@ function drawGrid(){gcv.width=GC*GP;gcv.height=GR*GP;{const q=gcv.getContext('2d
  for(let i=0;i<GC;i++)for(let j=0;j<GR;j++)for(let sy=0;sy<2;sy++)for(let sx=0;sx<2;sx++){const t=String.fromCharCode(65+GCOL+i)+(j+GROW)+'abcd'[sy*2+sx],cx=i*GP+sx*H2+H2/2,cy=(GR-1-j)*GP+sy*H2+H2/2;q.strokeStyle='rgba(0,0,0,.8)';q.strokeText(t,cx,cy);q.fillStyle='#ffd27a';q.fillText(t,cx,cy)}}
 const gtx=new THREE.CanvasTexture(gcv);gtx.anisotropy=8;gridMats.forEach(m=>{m.map=gtx;m.needsUpdate=true})}
 const gridMesh=new THREE.Group();[[.08,.45]].forEach(([y,op])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(GC*GS,GR*GS).rotateX(-Math.PI/2),(()=>{const mt=new THREE.MeshBasicMaterial({transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide});gridMats.push(mt);return mt})());m.position.set(GX0+GC*GS/2,y,-(GY0+GR*GS/2));m.renderOrder=10;gridMesh.add(m);window.__gridPlane=m});const GHMAX=6.92,ghs=document.getElementById('gh'),ghv=document.getElementById('ghv'),setGH=h=>{h=Math.max(0,Math.min(GHMAX,h));window.__gridPlane.position.y=Math.max(.08,h);if(ghv)ghv.textContent=h.toFixed(2).replace('.',',')+' m';dirty=true};if(ghs){ghs.max=GHMAX;ghs.oninput=()=>setGH(+ghs.value);setGH(+ghs.value||0)}gridMesh.visible=false;scene.add(gridMesh);document.getElementById('gr').onclick=()=>{if(!gridBuilt){gridBuilt=true;drawGrid()}gridMesh.visible=!gridMesh.visible;dirty=true};
-addEventListener('resize',()=>{camP.aspect=innerWidth/innerHeight;camP.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);dirty=true});
+addEventListener('resize',()=>{camP.aspect=innerWidth/innerHeight;camP.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);if(ren.getPixelRatio()>window.__prCap())ren.setPixelRatio(window.__prCap());dirty=true});
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
 
 // symulacja dnia i nocy (Karolina 52.20N, 21.58E; polnoc wg mapy zagospodarowania, korygowana suwakiem)
@@ -3298,7 +3299,7 @@ function addLight(id,lens,spot,p,t){spot.position.copy(p);spot.target.position.c
 const MAXL=(()=>{try{const gl=ren.getContext(),u=gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)||221;return Math.max(6,Math.min(10,Math.floor((u-90)/7)))}catch(e){return 10}})();
 /* budzet swiatel w shaderze: wszystkie wlaczone swiatla naraz = shader ze zbyt wieloma swiatlami (kompilacja trwa tak dlugo, ze apka sie zawiesza/resetuje); nadmiar swiatel zostaje wlaczony w UI (soczewki sie swieca), ale nie oswietla sceny */
 function applyBudget(){let n=0;[...new Set(['l4','l13','l11','l3','l1','l6','l9','l10','l12','l14',...Object.keys(lights)])].forEach(id=>{const L=lights[id];if(!L)return;L.spots.forEach(sp=>{const v=L.on&&n<MAXL;if(sp.visible!==v)sp.visible=v;if(v)n++})})}
-function setL(id,on){const l=lights[id];l.on=on;if(id==='l14'&&window.__ledSync)__ledSync(on);{const n_=Object.values(lights).filter(q=>q.on).length,cap=Math.min(devicePixelRatio||1,2,n_>=10?1.25:n_>=6?1.5:2);if(SIM.g>.5&&ren.getPixelRatio()>cap)ren.setPixelRatio(cap);else if(n_<6&&ren.getPixelRatio()<Math.min(devicePixelRatio||1,2)&&SIM.g<=.5)ren.setPixelRatio(Math.min(devicePixelRatio||1,2))}   /* duzo swiatel naraz = ciezki shader: nizsza rozdzielczosc */
+function setL(id,on){const l=lights[id];l.on=on;if(id==='l14'&&window.__ledSync)__ledSync(on);{const n_=Object.values(lights).filter(q=>q.on).length,cap=Math.min(window.__prCap(),n_>=10?1.25:n_>=6?1.5:2);if(SIM.g>.5&&ren.getPixelRatio()>cap)ren.setPixelRatio(cap);else if(n_<6&&ren.getPixelRatio()<window.__prCap()&&SIM.g<=.5)ren.setPixelRatio(window.__prCap())}   /* duzo swiatel naraz = ciezki shader: nizsza rozdzielczosc */
 if(window.roomSync)roomSync();if(window.shAssign)shAssign();applyBudget();l.lenses.forEach(m=>{m.material.color.setHex(on?(m.userData.cOn||0xfff1cf):(m.userData.cOff||0x7d868c));if(m.userData.em!==undefined)m.material.emissive.setHex(on?m.userData.em:0)});$(id).classList.toggle('on',on);dirty=true;shReq=true;syncM()}
 // oprawa ścienna odchylona o 40° w dół; yaw: 0 = świeci w stronę +z (front domu), π = w stronę -z (tył)
 function flood(id,x,y,z,yaw){const dk=M(0x2a2d31,{roughness:.5,metalness:.6}),g=new THREE.Group(),h=new THREE.Group(),th=.7,
@@ -4336,7 +4337,7 @@ if(W){
   cam.getWorldDirection(fv);const l=Math.hypot(fv.x,fv.z)||1,fx=fv.x/l,fz=fv.z/l,nx=-Math.sin(nB*RD),nz=-Math.cos(nB*RD);$('cma').style.transform='rotate('+Math.atan2(nx*(-fz)+nz*fx,nx*fx+nz*fz)+'rad)';
   drawFrame();
   // dynamiczna rozdzielczość: tylko gdy ciągłe odświeżanie jest wyraźnie wolne
-  if(lastR&&t-lastR<100){ema=ema*.9+(t-lastR)*.1;nS++;const pr=ren.getPixelRatio();if(nS>40&&ema>30&&pr>1){ren.setPixelRatio(Math.max(1,pr-.25));nS=0;ema=16}}else nS=0;lastR=t}})(0);
+  if(lastR&&t-lastR<350){ema=ema*.9+Math.min(t-lastR,250)*.1;nS++;const pr=ren.getPixelRatio();if(nS>30&&ema>30&&pr>.5){const np=Math.max(.5,pr*(ema>70?.7:.85));window.__prGov=np;ren.setPixelRatio(np);nS=0;ema=16}}else nS=0;lastR=t}})(0);
 try{window.__APP={THREE,scene,get cam(){return cam},get ortho(){return ORTHO?ORHH:0},ren,sun,hemi,glassM:(typeof glassM!=='undefined'?glassM:null),roofGlass:(typeof roofGlass!=='undefined'?roofGlass:null)}}catch(e){}
 </script>
 <script>
