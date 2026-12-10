@@ -1328,10 +1328,12 @@ window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'t
  FP.forEach(q=>{const xs=cuts(q[0],q[1],gx),ys=cuts(q[2],q[3],gy);
   for(let i=0;i<xs.length-1;i++){const cx=(xs[i]+xs[i+1])/2;let j=0;while(j<ys.length-1){const cl=isP(cx,(ys[j]+ys[j+1])/2);let k=j+1;while(k<ys.length-1&&isP(cx,(ys[k]+ys[k+1])/2)===cl)k++;
    const r=[xs[i],xs[i+1],ys[j],ys[k]];if(cl){FB.push(bx(r,ZB,-TH));PR.push(r)}else FB.push(bx(r,ZB,0));j=k}}});
- for(let ch=1;ch;){ch=0;outer:for(let a=0;a<PR.length;a++)for(let b=a+1;b<PR.length;b++){const p=PR[a],q=PR[b];
+ const mrg=PR=>{for(let ch=1;ch;){ch=0;outer:for(let a=0;a<PR.length;a++)for(let b=a+1;b<PR.length;b++){const p=PR[a],q=PR[b];
   if(p[0]===q[0]&&p[1]===q[1]&&(p[3]===q[2]||q[3]===p[2])){PR[a]=[p[0],p[1],Math.min(p[2],q[2]),Math.max(p[3],q[3])];PR.splice(b,1);ch=1;break outer}
-  if(p[2]===q[2]&&p[3]===q[3]&&(p[1]===q[0]||q[1]===p[0])){PR[a]=[Math.min(p[0],q[0]),Math.max(p[1],q[1]),p[2],p[3]];PR.splice(b,1);ch=1;break outer}}}
- window.__PANR=PR;
+  if(p[2]===q[2]&&p[3]===q[3]&&(p[1]===q[0]||q[1]===p[0])){PR[a]=[Math.min(p[0],q[0]),Math.max(p[1],q[1]),p[2],p[3]];PR.splice(b,1);ch=1;break outer}}}return PR};
+ mrg(PR);window.__PANR=PR;
+ /* szczelina dylatacyjna 10 mm przy scianach, slupach i na styku z podlogami bez paneli (wg zasad Swiss Krono); panele lezą na podkladzie w obrysie PR zmniejszonym o szczeline, podklad i folia dochodza do scian */
+ const GAP=.01,OBS=sub([0,15,0,21.5],PR).map(o=>[R6(o[0]-GAP),R6(o[1]+GAP),R6(o[2]-GAP),R6(o[3]+GAP)]),ER=[];PR.forEach(r=>sub(r,OBS).forEach(q=>{if(q[1]-q[0]>1e-4&&q[3]-q[2]>1e-4)ER.push([R6(q[0]),R6(q[1]),R6(q[2]),R6(q[3])])}));mrg(ER);window.__PANE=ER;
  wallSolid(FB,M(0xa9a49b,{roughness:.9}),'podlogi','FLOORS');
  if(PR.length){wallSolid(PR.map(r=>bx(r,-TH,-TH+TF)),M(0xf2f5f7,{roughness:.43}),'folia_pe','PEFOIL');wallSolid(PR.map(r=>bx(r,-TH+TF,-TP)),M(0x9db5bd,{roughness:.931}),'podklad_pod_panele','UNDERLAY')}
  /* jodelka: siatka lattice (A: deski wzdluz osi a, B: wzdluz osi b), wektory przesuniecia (W,W) i (L,-L); obrot o 45 st. => deski pod 45 st. do scian, grzbiet jodelki wzdluz osi y planu */
@@ -1352,7 +1354,7 @@ window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'t
     c4=[[ox,oy],[ox+w,oy],[ox+w,oy+h],[ox,oy+h]].map(q=>{const p=toP(q[0],q[1]);return[p[0],p[1],0]});
    const bx0=Math.min(...c4.map(p=>p[0])),bx1=Math.max(...c4.map(p=>p[0])),by0=Math.min(...c4.map(p=>p[1])),by1=Math.max(...c4.map(p=>p[1]));
    let hh=null;
-   for(const r of PR){if(r[1]<=bx0||r[0]>=bx1||r[3]<=by0||r[2]>=by1)continue;
+   for(const r of ER){if(r[1]<=bx0||r[0]>=bx1||r[3]<=by0||r[2]>=by1)continue;
     let p=clipP(c4,a=>a[0]-r[0]);if(p.length>=3)p=clipP(p,a=>r[1]-a[0]);if(p.length>=3)p=clipP(p,a=>a[1]-r[2]);if(p.length>=3)p=clipP(p,a=>r[3]-a[1]);
     if(p.length<3||area(p)<1e-8)continue;
     if(hh===null)hh=hs(i,j,t);const vr=hh%NV,fl=(hh>>>8)&1;cnt++;
@@ -1362,7 +1364,7 @@ window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'t
     for(let k=1;k+1<p.length;k++)TI.push(base,base+k,base+k+1);
     /* boki: tylko krawedzie desek i krawedzie przyciecia na zewnetrznym obrysie (bez wewnetrznych podzialow miedzy prostokatami podlogi) */
     for(let k=0;k<p.length;k++){const a=p[k],b=p[(k+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1],ln=Math.hypot(dx,dy);if(ln<1e-6)continue;const nx=dy/ln,ny=-dx/ln;
-     if(a[2]){const mx=(a[0]+b[0])/2+nx*2e-4,my=(a[1]+b[1])/2+ny*2e-4;if(PR.some(q=>mx>q[0]&&mx<q[1]&&my>q[2]&&my<q[3]))continue}
+     if(a[2]){const mx=(a[0]+b[0])/2+nx*2e-4,my=(a[1]+b[1])/2+ny*2e-4;if(ER.some(q=>mx>q[0]&&mx<q[1]&&my>q[2]&&my<q[3]))continue}
      const sb=SP.length/3;SP.push(a[0],0,-a[1],b[0],0,-b[1],b[0],-TP,-b[1],a[0],-TP,-a[1]);for(let q=0;q<4;q++){SN.push(nx,0,-ny);SU.push(0,0)}SI.push(sb,sb+2,sb+1,sb,sb+3,sb+2)}}}
   window.__PLANKS=cnt}
  const gt=new THREE.BufferGeometry();gt.setAttribute('position',new THREE.Float32BufferAttribute(TP6,3));gt.setAttribute('normal',new THREE.Float32BufferAttribute(TN,3));gt.setAttribute('uv',new THREE.Float32BufferAttribute(TU2,2));gt.setIndex(TI);
