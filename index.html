@@ -348,7 +348,7 @@ async function rasterRun(me){
  const acc=document.createElement('canvas');acc.width=W;acc.height=H;const ac=acc.getContext('2d');
  me.r={domElement:acc,dispose(){},forceContextLoss(){}};$('ptwrap').prepend(acc);
  const P=cam.projectionMatrix,P0=P.clone(),hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
- msg('Render rastrowy ('+W+'×'+H+', '+N+' próbek wygładzania)…');
+ msg((me.auto?'Ray tracing zawiódł na tym telefonie (brak pamięci) – ':'')+'Render rastrowy ('+W+'×'+H+', '+N+' próbek wygładzania)…');
  try{
   ren.setPixelRatio(W/w0);ren.setSize(w0,h0);
   for(let i=0;i<N&&st===me&&me.run;i++){
@@ -365,7 +365,8 @@ async function rasterRun(me){
 async function go(){
  if(st)return;$('ptwrap').querySelectorAll('canvas').forEach(c=>c.remove());const ps=prevStage();let nf=0;try{nf=+localStorage.getItem('rtfail')||0;if(ps&&ps!=='ok'){nf++;localStorage.setItem('rtfail',nf)}}catch(e){}st={run:true,ps:ps,lv:nf,lo:nf>0};const me=st,ov=$('ptov');mark('start');ov.classList.add('show');$('ptsave').disabled=true;$('ptpause').style.display='none';$('ptpause').textContent='Pauza';$('ptmore').classList.remove('show');$('ptbar').style.width='0';$('ptimg').style.display='none';
  const A=window.__APP;if(!A){msg('Model nie jest jeszcze gotowy.');st=null;return}
- if($('ptm').value==='r'){mark('ok');try{await rasterRun(me)}catch(e){console.error(e);if(st===me)msg('Błąd: '+(e&&e.message||e))}return}
+ const mq=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)),auto=mq&&$('ptm').value==='p'&&me.lv>=2;   /* telefon, na ktorym ray tracing padl juz kilka razy: automatycznie render rastrowy zamiast kolejnej awarii strony */
+ if($('ptm').value==='r'||auto){mark('ok');me.auto=auto;try{await rasterRun(me)}catch(e){console.error(e);if(st===me)msg('Błąd: '+(e&&e.message||e))}return}
  try{
  msg(me.lo?'Poprzedni render zakończył się awarią strony (etap: '+me.ps+') – tryb oszczędny, poziom '+Math.min(3,me.lv)+'…':'Ładowanie biblioteki ray tracingu…');
  const [T,PT]=await Promise.all([import('three'),import('three-gpu-pathtracer')]);if(st!==me)return;mark('libs');
