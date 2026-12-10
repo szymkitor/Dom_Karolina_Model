@@ -449,7 +449,7 @@ Object.defineProperty(THREE.Material.prototype,'clippingPlanes',{configurable:tr
 const T=Math.tan(Math.PI/6),E=3.22;           // spadek 30°, okap +3,22 (przekrój A-A)
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe2f3);
 const camP=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.5,500);let cam=camP;
-/* budzet pikseli: duze okno desktopowe x Retina x MSAA = kilkakrotnie wiecej pikseli niz na telefonie; limit ok. 4 mln pikseli, a gdy klatki sa wolne, window.__prGov obniza go dalej */ window.__prCap=()=>Math.max(.5,Math.min(devicePixelRatio||1,2,Math.sqrt(4e6/Math.max(1,innerWidth*innerHeight)),window.__prGov||9));
+/* budzet pikseli: duze okno desktopowe x Retina x MSAA = kilkakrotnie wiecej pikseli niz na telefonie; limit ok. 2 mln pikseli (w bezruchu do 4 mln), a gdy klatki sa wolne, window.__prGov obniza go dalej */ window.__prCap=()=>Math.max(.5,Math.min(devicePixelRatio||1,2,Math.sqrt(2e6/Math.max(1,innerWidth*innerHeight)),window.__prGov||9));window.__prHi=()=>Math.max(window.__prCap(),Math.min(devicePixelRatio||1,2,Math.sqrt(4e6/Math.max(1,innerWidth*innerHeight))));   /* budzet w ruchu/animacji ok. 2 mln pikseli; po ~0,5 s bezruchu jedna klatka w pelnej ostrosci (do ~4 mln) */
  const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(window.__prCap());
 ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;
 /* odswiezanie cieni podczas animacji (drzwi, brama, rolety): kazdy przebieg cieni to caly render sceny dla KAZDEGO swiatla z cieniem; przy wielu wlaczonych swiatlach nocnych co klatka = zacinanie. Ograniczam czestosc proporcjonalnie do liczby swiatel z cieniem (1 swiatlo: bez limitu) */
@@ -4391,13 +4391,16 @@ if(W){
 })();
 
 /* ODSIEWANIE MALYCH OBIEKTOW (wydajnosc na slabszych komputerach): koszt klatki zalezy glownie od liczby wywolan rysowania (ok. 1900 siatek), nie od pikseli. Siatki o malej srednicy ekranowej sa wylaczane z widoku kamery (maska warstw; przy odswiezaniu cieni obowiazuje prog spoczynkowy): w spoczynku tylko to, co ma < ok. 1,2 px promienia (niewidoczne), podczas ruchu kamery prog rosnie zaleznie od zmierzonej plynnosci (na szybkim sprzecie nic nie znika). Raycast i pomiary dzialaja na obiektach widocznych. */
-{const CL=[],V=new THREE.Vector3(),lp=new THREE.Vector3(),lq=new THREE.Quaternion();let lastN=-1,tick=0,mvT=-1e9,was=false,ema=16,pT=0,thr=1.2,lv=0,red=false,rPR=1,lvT=0;const FR=[1,.85,.7,.5];
+{const CL=[],V=new THREE.Vector3(),lp=new THREE.Vector3(),lq=new THREE.Quaternion();let lastN=-1,tick=0,mvT=-1e9,was=false,ema=16,pT=0,thr=1.2,lv=0,red=false,rPR=1,lvT=0,lastAct=0,upg=false;const FR=[1,.85,.7,.5];
  /* DYNAMICZNA ROZDZIELCZOSC PODCZAS RUCHU: gdy klatki w ruchu sa wolne (>28 ms), rozdzielczosc renderu spada stopniami (x0,85 / 0,7 / 0,5, nie ponizej 0,5 px/px), a gdy jest bardzo plynnie (<11 ms) - rosnie; po zatrzymaniu kamery wraca pelna ostrosc. Telefony i szybkie komputery zostaja w pelnej rozdzielczosci. */
  const applyL=()=>{if(!red){rPR=ren.getPixelRatio();red=true}ren.setPixelRatio(lv?Math.max(.5,rPR*FR[lv]):rPR);if(!lv)red=false};
  const rebuild=()=>{CL.length=0;scene.traverse(o=>{if(o.isLight&&o.shadow&&o.shadow.camera)o.shadow.camera.layers.enable(2);if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.noCull)return;const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingSphere)g.computeBoundingSphere();const bs=g.boundingSphere;if(!bs||!(bs.radius>0)||bs.radius*o.matrixWorld.getMaxScaleOnAxis()>1.5)return;CL.push({o,r:bs.radius,c:bs.center,h:0})})},
   setH=(c,h)=>{c.h=h;const m=h?4:1;c.o.layers.mask=m;const ch=c.o.children;for(let i=0;i<ch.length;i++)if(ch[i].isLine)ch[i].layers.mask=m};
    window.__cullFrame=(t,act)=>{
   if(window.__cullOff){if(CL.some(c=>c.h)){CL.forEach(c=>{if(c.h)setH(c,0)});return true}return false}
+  let drop=false;if(!act&&upg&&t-lastAct<=450)upg=false;
+  if(act){lastAct=t;if(upg)upg=false;else{const cp=window.__prCap();if(ren.getPixelRatio()>cp+.02){ren.setPixelRatio(cp);red=false;drop=true}}}
+  else if(!was&&t-lastAct>450&&window.__prHi){upg=false;const hi=window.__prHi();if(hi>ren.getPixelRatio()+.02){ren.setPixelRatio(hi);upg=true;return true}}
   const mv=cam.position.distanceToSquared(lp)>1e-9||Math.abs(cam.quaternion.dot(lq))<1-1e-10;
   if(mv){const dt=t-pT;if(pT&&dt<400)ema=ema*.85+Math.min(dt,250)*.15;mvT=t;lp.copy(cam.position);lq.copy(cam.quaternion)}pT=mv?t:0;
   const moving=t-mvT<280;let tr=false;if(moving!==was){was=moving;tr=true}
@@ -4405,6 +4408,7 @@ if(W){
   if(tr&&!moving&&red){ren.setPixelRatio(Math.min(rPR,window.__prCap?window.__prCap():rPR));red=false}
   if(moving&&t-lvT>500){if(ema>28&&lv<3){lv++;applyL();ema=20;lvT=t;tr=true}else if(ema<11&&lv>0){lv--;applyL();ema=16;lvT=t;tr=true}}
   if(!act&&!tr)return false;
+  tr=tr||drop;
   tick++;if(!CL.length||tick%90===0||scene.children.length!==lastN){rebuild();lastN=scene.children.length}
   const rest=1.2,th=(moving&&!ren.shadowMap.needsUpdate)?(ema>40?14:ema>24?9:ema>18?5:rest):rest;
   const K=cam.isOrthographicCamera?ren.domElement.height/(cam.top-cam.bottom)*cam.zoom:ren.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),P=cam.position;let chg=tr;
