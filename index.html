@@ -4390,6 +4390,24 @@ if(W){
  window.__RIDPICK={fire,hide,cur:()=>cur};
 })();
 
+/* ODSIEWANIE MALYCH OBIEKTOW (wydajnosc na slabszych komputerach): koszt klatki zalezy glownie od liczby wywolan rysowania (ok. 1900 siatek), nie od pikseli. Siatki o malej srednicy ekranowej sa wylaczane z widoku kamery (maska warstw; przy odswiezaniu cieni obowiazuje prog spoczynkowy): w spoczynku tylko to, co ma < ok. 1,2 px promienia (niewidoczne), podczas ruchu kamery prog rosnie zaleznie od zmierzonej plynnosci (na szybkim sprzecie nic nie znika). Raycast i pomiary dzialaja na obiektach widocznych. */
+{const CL=[],V=new THREE.Vector3(),lp=new THREE.Vector3(),lq=new THREE.Quaternion();let lastN=-1,tick=0,mvT=-1e9,was=false,ema=16,pT=0,thr=1.2;
+ const rebuild=()=>{CL.length=0;scene.traverse(o=>{if(o.isLight&&o.shadow&&o.shadow.camera)o.shadow.camera.layers.enable(2);if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.noCull)return;const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingSphere)g.computeBoundingSphere();const bs=g.boundingSphere;if(!bs||!(bs.radius>0)||bs.radius*o.matrixWorld.getMaxScaleOnAxis()>1.5)return;CL.push({o,r:bs.radius,c:bs.center,h:0})})},
+  setH=(c,h)=>{c.h=h;const m=h?4:1;c.o.layers.mask=m;const ch=c.o.children;for(let i=0;i<ch.length;i++)if(ch[i].isLine)ch[i].layers.mask=m};
+ window.__cullFrame=(t,act)=>{
+  if(window.__cullOff){if(CL.some(c=>c.h)){CL.forEach(c=>{if(c.h)setH(c,0)});return true}return false}
+  const mv=cam.position.distanceToSquared(lp)>1e-9||Math.abs(cam.quaternion.dot(lq))<1-1e-10;
+  if(mv){const dt=t-pT;if(pT&&dt<120)ema=ema*.85+dt*.15;mvT=t;lp.copy(cam.position);lq.copy(cam.quaternion)}pT=mv?t:0;
+  const moving=t-mvT<280;let tr=false;if(moving!==was){was=moving;tr=true}
+  if(!act&&!tr)return false;
+  tick++;if(!CL.length||tick%90===0||scene.children.length!==lastN){rebuild();lastN=scene.children.length}
+  const rest=1.2,th=(moving&&!ren.shadowMap.needsUpdate)?(ema>40?14:ema>24?9:ema>18?5:rest):rest;
+  const K=cam.isOrthographicCamera?ren.domElement.height/(cam.top-cam.bottom)*cam.zoom:ren.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),P=cam.position;let chg=tr;
+  for(let i=0;i<CL.length;i++){const c=CL[i],o=c.o,e=o.matrixWorld.elements;V.copy(c.c).applyMatrix4(o.matrixWorld);
+   const sc=Math.sqrt(Math.max(e[0]*e[0]+e[1]*e[1]+e[2]*e[2],e[4]*e[4]+e[5]*e[5]+e[6]*e[6],e[8]*e[8]+e[9]*e[9]+e[10]*e[10])),rw=c.r*sc;
+   let px;if(cam.isOrthographicCamera)px=rw*K;else{const d=V.distanceTo(P);px=d<rw*1.5?1e9:rw*K/d}
+   const h=px<th?1:0;if(h!==c.h){setH(c,h);chg=true}}
+  return chg}}
 (function loop(t){requestAnimationFrame(loop);
  /* gdy otwarta jest nakladka renderu (ray tracing), caly raster, animacje i odtwarzanie czasu sa wstrzymane - inaczej co klatke rysowany jest ciezki widok pod nakladka i path tracer nie dostaje GPU (0 probek) */
  if(document.getElementById('ptov').classList.contains('show')){dirty=true;if(playing){playing=false;document.getElementById('pl').textContent='▶';document.getElementById('spr').style.display='none'}lastG=0;return}
@@ -4410,6 +4428,7 @@ if(W){
  if(shReq&&(!playing||t-lastSh>120)){ren.shadowMap.needsUpdate=true;lastSh=t;shReq=false;dirty=true}
  if(window.WALK&&WALK.on&&window.__walkStep&&!document.getElementById('ptov').classList.contains('show'))window.__walkStep(gdt);   /* podczas renderu (ray tracing) petla spaceru jest wstrzymana: bez tego co klatke rysowany jest raster za nakladka i zabiera GPU ssciezkowemu renderowi */
  const ch=(window.WALK&&WALK.on)?false:ctl.update();
+ if(window.__cullFrame&&__cullFrame(t,ch||dirty))dirty=true;
  if(ch||dirty){dirty=false;
   cam.getWorldDirection(fv);const l=Math.hypot(fv.x,fv.z)||1,fx=fv.x/l,fz=fv.z/l,nx=-Math.sin(nB*RD),nz=-Math.cos(nB*RD);$('cma').style.transform='rotate('+Math.atan2(nx*(-fz)+nz*fx,nx*fx+nz*fz)+'rad)';
   drawFrame();
