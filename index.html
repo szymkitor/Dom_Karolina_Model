@@ -83,6 +83,7 @@ canvas{display:block;width:100%;height:100%}
 .ptbar button{color:#e8eef4;border-color:#3b4856;background:rgba(255,255,255,.07);border-radius:10px;padding:7px 12px}
 .ptbar button:disabled{opacity:.4}
 .ptbar input[type=range]{width:90px}
+#ptmore{display:none}#ptmore.show{display:inline-flex!important}.ptbar select{color:#e8eef4;background:rgba(255,255,255,.07);border:1px solid #3b4856;border-radius:10px;padding:7px 8px;font-size:13px}
 .ptprog{height:3px;background:#1c2430}.ptprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9d4d,#e8643a)}
 #ptwrap{flex:1;min-height:0;position:relative;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
 #ptwrap canvas,#ptimg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain;border-radius:8px}
@@ -228,7 +229,7 @@ body.walking #wkt{display:flex}
  <div class="hd"><div class="tt">Ray tracing</div><div class="st">Render fotorealistyczny</div></div>
  <section><h3>Ray tracing</h3>
   <div class="two"><label>Tryb<select id="ptm"><option value="p" selected>Ray tracing (GPU)</option><option value="r">Szybki podgląd (bez ray tracingu)</option></select></label><label>Rozdzielczość obrazu<select id="ptr"><option value="1" selected>×1 – jak ekran</option><option value="1.5">×1,5 – ostrzejszy</option><option value="2">×2 – największy</option></select></label></div>
-  <div class="two"><label>Jakość (próbki)<select id="ptq"><option value="64">Szybka (64)</option><option value="200" selected>Dobra (200)</option><option value="600">Najlepsza (600)</option><option value="1000">Wnętrza (1000)</option><option value="1500">Wnętrza+ (1500)</option><option value="2000">Maksimum (2000)</option></select></label></div>
+  <div class="two"><label>Jakość (próbki)<select id="ptq"><option value="64">Szybka (64)</option><option value="200" selected>Dobra (200)</option><option value="600">Najlepsza (600)</option><option value="1000">Wnętrza (1000)</option><option value="1500">Wnętrza+ (1500)</option><option value="2000">Maksimum (2000)</option><option value="5000">Ultra (5000)</option></select></label></div>
   <div class="sw" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between"><span>Ekspozycja</span><b id="pev" style="white-space:nowrap">0 EV</b></div><input type="range" id="pte" autocomplete="off" min="-2" max="4" step=".25" value="0" aria-label="Ekspozycja renderu (EV)" style="width:100%;accent-color:#e8643a"></div>
   <small class="hint">Jakość = liczba próbek na piksel: im więcej, tym mniej szumu (ważne we wnętrzach, gdzie światło wpada tylko oknami), ale dłuższy render. Rozdzielczość = rozmiar zapisywanego obrazu względem okna przeglądarki, a nie pole widzenia: ×1 daje tyle pikseli, ile ma ekran, ×2 dwa razy więcej w każdą stronę (ostrzejszy, większy plik, dłuższy render). Kadr zostaje taki jak na ekranie.</small>
   <button id="ptgo">Renderuj bieżący widok</button>
@@ -332,7 +333,7 @@ const gr=document.getElementById('gr');gr.addEventListener('click',()=>gr.classL
  <div class="hd"><div class="tt">Pole</div></div>
  <section><div class="seg2 mtic"><button id="mtp2" class="on" title="Powierzchnia" aria-label="Powierzchnia"><svg viewBox="0 0 24 24"><path d="M3 18 8 6h13l-5 12z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button id="mto2" title="Obiekt" aria-label="Obiekt"><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z M4 7.5 12 12l8-4.5M12 12v9" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div></section>
  <section><div id="mtr2" class="mtr"></div><div class="seg2 mtic"><button id="mtc2" title="Wyczyść" aria-label="Wyczyść"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div></section></div>
-<div id="ptov"><div class="ptbar"><span id="ptmsg"></span><button id="ptsave" disabled>Zapisz PNG</button><button id="ptclose">Zamknij</button></div><div class="ptprog"><i id="ptbar"></i></div><div id="ptwrap"><img id="ptimg" alt="Render"></div></div>
+<div id="ptov"><div class="ptbar"><span id="ptmsg"></span><button id="ptpause" style="display:none">Pauza</button><span id="ptmore" style="display:none;gap:6px;align-items:center"><select id="ptadd" aria-label="Dalsze próbki"><option value="250">+250</option><option value="500">+500</option><option value="1000">+1000</option><option value="2000">+2000</option></select><button id="ptcont">Kontynuuj</button></span><button id="ptsave" disabled>Zapisz PNG</button><button id="ptclose">Zamknij</button></div><div class="ptprog"><i id="ptbar"></i></div><div id="ptwrap"><img id="ptimg" alt="Render"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js","three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js"}}</script>
 <script>(()=>{
 const $=id=>document.getElementById(id),msg=t=>{$('ptmsg').textContent=t};let st=null;
@@ -361,7 +362,7 @@ async function rasterRun(me){
  if(st===me){msg('Render rastrowy ('+W+'×'+H+') — gotowe');$('ptsave').disabled=false}
 }
 async function go(){
- if(st)return;$('ptwrap').querySelectorAll('canvas').forEach(c=>c.remove());st={run:true};const me=st,ov=$('ptov');ov.classList.add('show');$('ptsave').disabled=true;$('ptbar').style.width='0';$('ptimg').style.display='none';
+ if(st)return;$('ptwrap').querySelectorAll('canvas').forEach(c=>c.remove());st={run:true};const me=st,ov=$('ptov');ov.classList.add('show');$('ptsave').disabled=true;$('ptpause').style.display='none';$('ptpause').textContent='Pauza';$('ptmore').classList.remove('show');$('ptbar').style.width='0';$('ptimg').style.display='none';
  const A=window.__APP;if(!A){msg('Model nie jest jeszcze gotowy.');st=null;return}
  if($('ptm').value==='r'){try{await rasterRun(me)}catch(e){console.error(e);if(st===me)msg('Błąd: '+(e&&e.message||e))}return}
  try{
@@ -370,7 +371,7 @@ async function go(){
  if(!document.createElement('canvas').getContext('webgl2')){msg('Ta przeglądarka nie obsługuje WebGL2.');st=null;return}
  /* LIMITY ZASOBOW: scena (wnetrze domu, ok. 640 tys. trojkatow statycznych + ok. 460 materialow + 80 tekstur) przekraczala pamiec/czas GPU - strona sie zawieszala i przeladowywala (szczegolnie iPhone) */
  const mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))||((navigator.deviceMemory||8)<=4),MAXMP=mob?6e5:2.0e6,TRI=mob?5e5:1.0e6,MAXTX=mob?20:40;
- const q=+$('ptq').value,scl=+$('ptr').value;let W=Math.round(innerWidth*scl),H=Math.round(innerHeight*scl);const mp=W*H;if(mp>MAXMP){const k=Math.sqrt(MAXMP/mp);W=Math.round(W*k);H=Math.round(H*k)}
+ let q=+$('ptq').value;const scl=+$('ptr').value;let W=Math.round(innerWidth*scl),H=Math.round(innerHeight*scl);const mp=W*H;if(mp>MAXMP){const k=Math.sqrt(MAXMP/mp);W=Math.round(W*k);H=Math.round(H*k)}
  const r=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});r.setPixelRatio(1);r.setSize(W,H,false);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.25*Math.pow(2,+$('pte').value||0);$('ptwrap').prepend(r.domElement);me.r=r;
  const O=A.THREE,sc=new T.Scene(),col=c=>new T.Color().setHex(c.getHex()),texC=new Map();
  let ntx=0;const avg=im=>{try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(im,0,0,1,1);const d=x.getImageData(0,0,1,1).data;return new T.Color(d[0]/255,d[1]/255,d[2]/255).convertSRGBToLinear()}catch(e){return null}};
@@ -432,14 +433,20 @@ async function go(){
  msg('Budowanie struktury BVH ('+Math.round(tcount/1000)+' tys. trójkątów) – to chwilę potrwa…');await new Promise(r=>setTimeout(r,60));if(st!==me)return;
  const pt=new PT.WebGLPathTracer(r);pt.bounces=mob?3:5;try{if(pt.textureSize&&pt.textureSize.set)pt.textureSize.set(512,512);if(pt.tiles&&pt.tiles.set)pt.tiles.set(mob?8:6,mob?8:6)}catch(e){}   /* tekstury 512 px w tablicy (domyslnie 1024), render dzielony na kafelki - krotsze zadania GPU, bez resetu sterownika */
  pt.filterGlossyFactor=.4;pt.rasterizeScene=false;pt.minSamples=1;me.pt=pt;if(pt.setSceneAsync){msg('Budowanie struktury BVH w tle ('+Math.round(tcount/1000)+' tys. trójkątów)…');try{await pt.setSceneAsync(sc,cam,{onProgress:v=>{if(st===me)$('ptbar').style.width=Math.round(v*40)+'%'}})}catch(e){console.error(e);pt.setScene(sc,cam)}if(st!==me)return}else pt.setScene(sc,cam);   /* BVH w workerze: strona nie zamarza na czas budowy */
- const loop=()=>{if(st!==me||!me.run)return;try{pt.renderSample()}catch(e){console.error(e);msg('Błąd renderu: '+(e&&e.message||e));return}{const gl=r.getContext();if(gl&&gl.isContextLost&&gl.isContextLost()){msg('Błąd renderu: utracono kontekst WebGL (za mało pamięci GPU) – zmniejsz jakość/rozdzielczość renderu');return}}const s=Math.floor(pt.samples);if(!me.t0)me.t0=performance.now();msg(me.info+' · próbki: '+s+' / '+q+(s>=q?' — gotowe':(s===0&&performance.now()-me.t0>4000?' — kompilacja shadera na GPU trwa już '+Math.round((performance.now()-me.t0)/1000)+' s (przy ciężkiej scenie może to potrwać 1–3 min)':'')));$('ptbar').style.width=Math.min(100,s/q*100)+'%';if(s>=q){$('ptsave').disabled=false;return}requestAnimationFrame(loop)};
- $('ptsave').disabled=false;loop();
+ const loop=()=>{if(st!==me||!me.run||me.paused)return;try{pt.renderSample()}catch(e){console.error(e);msg('Błąd renderu: '+(e&&e.message||e));return}{const gl=r.getContext();if(gl&&gl.isContextLost&&gl.isContextLost()){msg('Błąd renderu: utracono kontekst WebGL (za mało pamięci GPU) – zmniejsz jakość/rozdzielczość renderu');return}}const s=Math.floor(pt.samples);if(!me.t0)me.t0=performance.now();msg(me.info+' · próbki: '+s+' / '+q+(s>=q?' — gotowe':(s===0&&performance.now()-me.t0>4000?' — kompilacja shadera na GPU trwa już '+Math.round((performance.now()-me.t0)/1000)+' s (przy ciężkiej scenie może to potrwać 1–3 min)':'')));$('ptbar').style.width=Math.min(100,s/q*100)+'%';if(s>=q){$('ptsave').disabled=false;$('ptpause').style.display='none';$('ptmore').classList.add('show');return}me.raf=requestAnimationFrame(loop)};
+ me.more=n=>{q+=n;me.paused=false;$('ptmore').classList.remove('show');$('ptpause').style.display='';$('ptpause').textContent='Pauza';loop()};
+ me.pause=()=>{if(me.paused){me.paused=false;$('ptpause').textContent='Pauza';loop()}else{me.paused=true;cancelAnimationFrame(me.raf);$('ptpause').textContent='Wznów';msg(me.info+' · próbki: '+Math.floor(pt.samples)+' / '+q+' — wstrzymano (można zapisać PNG)')}};
+ $('ptsave').disabled=false;$('ptpause').style.display='';loop();
  }catch(e){console.error(e);if(st===me)msg('Błąd: '+(e&&e.message||e))}}
 $('ptgo').onclick=go;$('ptclose').onclick=close;$('pte').oninput=()=>{const v=+$('pte').value;$('pev').textContent=(v>0?'+':'')+String(v).replace('.',',')+' EV'};
-$('ptsave').onclick=async()=>{if(!st||!st.r)return;const c=st.r.domElement,url=c.toDataURL('image/png'),im=$('ptimg');im.src=url;im.onclick=()=>{im.style.display='none'};
+$('ptpause').onclick=()=>{if(st&&st.pause)st.pause()};
+$('ptcont').onclick=()=>{if(st&&st.more)st.more(+$('ptadd').value)};
+$('ptsave').onclick=async()=>{if(!st||!st.r)return;const c=st.r.domElement,fn='dom-render-'+(st.pt?Math.floor(st.pt.samples)+'spp-':'')+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.png';
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){msg('Nie udało się utworzyć pliku PNG.');return}
+ if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:fn,types:[{description:'Obraz PNG',accept:{'image/png':['.png']}}]});const w=await h.createWritable();await w.write(blob);await w.close();msg('Zapisano obraz: '+h.name);return}catch(e){if(e&&e.name==='AbortError')return}}
  let dl=null;try{dl=await claude.use('downloads')}catch(e){}
- if(dl){const blob=await new Promise(r=>c.toBlob(r,'image/png'));try{await dl.save({filename:'dom-render.png',data:blob});msg('Zapisano obraz.');return}catch(e){if(e&&e.code==='declined')return}}
- im.style.display='block';msg('Przytrzymaj obraz, aby go zapisać (dotknij, by wrócić).')};
+ if(dl){try{await dl.save({filename:fn,data:blob});msg('Zapisano obraz.');return}catch(e){if(e&&e.code==='declined')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);msg('Pobrano obraz: '+fn)};
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();</script>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
