@@ -205,6 +205,7 @@ body.walking #wkt{display:flex}
  <section><h3>Siatka</h3><div class="sw"><div>Siatka pomocnicza</div><button id="gr" aria-label="Siatka pomocnicza"></button></div>
   <div class="sw" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between"><span>Wysokość siatki</span><b id="ghv" style="white-space:nowrap">0,00 m</b></div><input type="range" id="gh" min="0" max="6.92" step="0.01" value="0" aria-label="Wysokość siatki pomocniczej" style="width:100%;accent-color:#e8643a"></div>
   <div class="sw"><div>Granice działki</div><button id="plt" class="swb" aria-label="Granice działki"></button></div></section>
+ <section><h3>Drzwi wewnętrzne</h3><div class="sw"><div>Ukryj drzwi i ościeżnice</div><button id="hdr" class="swb" aria-label="Ukryj drzwi wewnętrzne i ościeżnice"></button></div></section>
  <section><h3>Taras wentylowany</h3><div class="sw" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between"><span>Przezroczystość płyt</span><b id="trv" style="white-space:nowrap">0 %</b></div><input type="range" id="tro" autocomplete="off" min="0" max="100" step="1" value="0" aria-label="Przezroczystość płyt tarasu wentylowanego" style="width:100%;accent-color:#e8643a"></div></section></div>
 <div class="ui hid" id="pn_cctv">
  <div class="hd"><div class="tt">Podgląd kamer</div><div class="st">Kamery pod podbitką</div></div>
@@ -1681,7 +1682,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
  const mkDoor=cfg=>{const nbk=!!cfg.nb,CX=cfg.x,CY=cfg.y,S=cfg.hs,T=cfg.T,PHI=Math.atan2(cfg.fx,-cfg.fy),CP=Math.cos(PHI),SP=Math.sin(PHI);
   const DOOR={p:0,t:0,g:null,cfg,apply(){if(this.g){const e=this.p*this.p*(3-2*this.p);this.g.rotation.y=-S*(cfg.ang||1.745)*e}}};
   const fm=M(0xf4f3ef,{roughness:.62}),fa=M(0xf3f2ee,{roughness:.58}),hb=M(0x17181a,{roughness:.62,metalness:.25}),sv=M(0xb9bcc0,{roughness:.32,metalness:.85}),kd=M(0x060607,{roughness:.9});
-  const fg=new THREE.Group();fg.position.set(CX,0,-CY);fg.rotation.y=PHI;scene.add(fg);
+  const fg=new THREE.Group();fg.position.set(CX,0,-CY);fg.rotation.y=PHI;scene.add(fg);DOOR.fg=fg;fg.userData.dbatch=1;   /* ukrywanie drzwi i oscieznic (Widok) */
   /* ościeżnica: ksztalt "n" w plaszczyznie (u,z) wyciagniety w v od v0 do v1 (lokalne z = -v); ksztalt symetryczny, wiec bez lustra */
   const arch=(uo,ui,zo,zi,v0,v1,m)=>{const s=new THREE.Shape([[-uo,0],[-ui,0],[-ui,zi],[ui,zi],[ui,0],[uo,0],[uo,zo],[-uo,zo]].map(p=>new THREE.Vector2(p[0],p[1])));
    const me=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:v1-v0,bevelEnabled:false}),m);me.position.z=-v1;me.castShadow=me.receiveShadow=true;fg.add(me);statics.push(me)};
@@ -1813,7 +1814,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
  {const CX=8.35,CY=6.35,T=.24,SX=.731,VH=.006,ANG=1.745,ZB=.007,ZT=2.024,Wa=.720,Wp=.728;
   const DOOR={p:1,t:1,g:null,glass2:1,apply(){const e=this.p*this.p*(3-2*this.p);this.gs.forEach(q=>{q.g.rotation.y=q.sg*ANG*e})}};
   const bk=M(0x141517,{roughness:.8,metalness:.05}),hw=M(0x17181a,{roughness:.55,metalness:.3}),pn=M(0x0b0b0c,{roughness:.85}),st=M(0x1a1b1d,{roughness:.4,metalness:.6}),gl=new THREE.MeshStandardMaterial({color:0xc6dde4,roughness:.04,metalness:.15,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});
-  const fg=new THREE.Group();fg.position.set(CX,0,-CY);fg.rotation.y=0;scene.add(fg);
+  const fg=new THREE.Group();fg.position.set(CX,0,-CY);fg.rotation.y=0;scene.add(fg);DOOR.fg=fg;fg.userData.dbatch=1;
   const bx=(par,u0,u1,z0,z1,v0,v1,m,st,cs=true)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(u1-u0),z1-z0,v1-v0),m);me.position.set((u0+u1)/2,(z0+z1)/2,-((v0+v1)/2));me.castShadow=cs;me.receiveShadow=true;par.add(me);if(st)statics.push(me);return me};
   /* oscieznica: slupki i nadproze 22 mm (swiatlo 1436 x 2016), przylga od strony salonu (skrzydlo w rowku), opaski 70 x 10 mm z obu stron (Typ B 90 st.) */
   [-1,1].forEach(sg=>{bx(fg,sg*.718,sg*.740,0,2.038,.010,T,bk,1);
@@ -3481,15 +3482,18 @@ const PLT=(()=>{const g=new THREE.Group(),Y=-.27,W=(p)=>new THREE.Vector3(p[0],Y
  PL.forEach(P=>{const v=W(P),s1=mk(new THREE.SphereGeometry(.022,12,8),new THREE.MeshBasicMaterial({color:0xd9b840})),s2=mk(new THREE.SphereGeometry(.09,14,10),glow);s1.position.copy(v);s2.position.copy(v);s2.renderOrder=7;g.add(s1,s2)});
  g.visible=false;scene.add(g);return g})();
 document.getElementById('plt').onclick=e=>{PLT.visible=!PLT.visible;e.currentTarget.classList.toggle('on',PLT.visible);dirty=true};
+/* ukrywanie drzwi wewnetrznych (Nemezja, szklane do wiatrolapu) razem z oscieznicami i opaskami, w trybie zwyklym i liniowym - zeby widziec i mierzyc otwory; wyjatki: drzwi wejsciowe, brama i drzwi garazowe (stalowe garaz-kotlownia), wlaz na strych */
+window.__doorHide=on=>{(window.BDS||[]).forEach(b=>{if(b===window.BDS9||!b.fg)return;const v=!on;b.fg.visible=v;(b.fg.userData.merged||[]).forEach(m=>m.visible=v)});ren.shadowMap.needsUpdate=true;shReq=true;dirty=true};
+document.getElementById('hdr').onclick=e=>{const on=!e.currentTarget.classList.contains('on');e.currentTarget.classList.toggle('on',on);window.__doorHide(on)};
 // scalenie statycznych obiektów o tym samym materiale w jeden obiekt: geometria bez zmian, wielokrotnie mniej wywołań rysowania (przezroczyste, wielomateriałowe i ruchome zostają osobno)
 function batchStatics(){scene.updateMatrixWorld(true);
  const mkey=m=>(m.isMeshStandardMaterial&&!m.envMap&&!m.transparent&&m.emissive.getHex()===0&&m.emissiveIntensity===1)?'S'+m.color.getHex()+'|'+m.roughness+'|'+m.metalness+'|'+(m.map?m.map.uuid:'')+'|'+m.side+'|'+m.alphaTest:m.uuid,G=new Map();
- statics.forEach(me=>{const m=me.material;if(!me.parent||Array.isArray(m)||m.transparent)return;const k=mkey(m)+'|'+(me.castShadow?1:0)+(me.receiveShadow?1:0);let g=G.get(k);if(!g){g={m:m,cs:me.castShadow,rs:me.receiveShadow,l:[]};G.set(k,g)}g.l.push(me)});
+ statics.forEach(me=>{const m=me.material;if(!me.parent||Array.isArray(m)||m.transparent)return;let dg=null;for(let p=me.parent;p;p=p.parent)if(p.userData&&p.userData.dbatch){dg=p;break}   /* statyczne czesci drzwi/oscieznic scalane tylko w obrebie jednych drzwi (zeby dalo sie je ukryc) */const k=mkey(m)+'|'+(me.castShadow?1:0)+(me.receiveShadow?1:0)+'|'+(dg?dg.id:0);let g=G.get(k);if(!g){g={m:m,cs:me.castShadow,rs:me.receiveShadow,l:[],dg:dg};G.set(k,g)}g.l.push(me)});
  G.forEach(g=>{if(g.l.length<2)return;try{let nv=0;const gs=g.l.map(me=>{const q=me.geometry.index?me.geometry.toNonIndexed():me.geometry.clone();if(!q.attributes.normal)q.computeVertexNormals();q.applyMatrix4(me.matrixWorld);nv+=q.attributes.position.count;return q});
   const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2);let o=0;
   gs.forEach(q=>{const c=q.attributes.position.count;P.set(q.attributes.position.array,o*3);N.set(q.attributes.normal.array,o*3);if(q.attributes.uv)U.set(q.attributes.uv.array,o*2);o+=c;q.dispose()});
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P,3));bg.setAttribute('normal',new THREE.BufferAttribute(N,3));bg.setAttribute('uv',new THREE.BufferAttribute(U,2));
-  const mm=new THREE.Mesh(bg,g.m);mm.userData.stat=1;mm.castShadow=g.cs;mm.receiveShadow=g.rs;scene.add(mm);g.l.forEach(me=>{me.parent.remove(me);me.geometry.dispose()})}catch(e){console.warn('batch',e)}})}
+  const mm=new THREE.Mesh(bg,g.m);if(g.dg){(g.dg.userData.merged=g.dg.userData.merged||[]).push(mm)}else mm.userData.stat=1;mm.castShadow=g.cs;mm.receiveShadow=g.rs;scene.add(mm);g.l.forEach(me=>{me.parent.remove(me);me.geometry.dispose()})}catch(e){console.warn('batch',e)}})}
 // krany ogrodowe (3 szt.): N14c (ściana wschodnia tyłu, od strony tarasu), K14c (ściana zachodnia, róg: rura spustowa 0,35 m od naroża jak w J7d, potem kran 0,25 m dalej, potem wieszak z wężem 0,45 m dalej), J7d (ściana zachodnia garażu)
 function tap(x,y,z,yaw,hs){const g=new THREE.Group(),br=M(0xb8995a,{roughness:.35,metalness:.85}),hd=M(0x1c1d20,{roughness:.6}),
  cy=(r,h,px,py,pz,m,rx)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),m);q.position.set(px,py,pz);q.rotation.x=rx||0;q.castShadow=true;g.add(q)};
