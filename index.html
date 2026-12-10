@@ -4417,6 +4417,12 @@ if(W){
    let px;if(cam.isOrthographicCamera)px=rw*K;else{const d=V.distanceTo(P);px=d<rw*1.5?1e9:rw*K/d}
    const h=px<th?1:0;if(h!==c.h){setH(c,h);chg=true}}
   return chg}}
+/* DIAGNOSTYKA WYDAJNOSCI: dopisz ?diag do adresu - w rogu pojawia sie karta graficzna (czy jest akceleracja sprzetowa), liczba klatek/s, rozmiar plotna, wywolania rysowania i trojkaty */
+if(/[?&]diag/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:6px;top:6px;z-index:99999;background:rgba(0,0,0,.72);color:#9f9;font:11px/1.35 monospace;padding:5px 8px;border-radius:6px;pointer-events:none;white-space:pre';document.body.appendChild(d);
+ let g='?';try{const gl=ren.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');g=e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}
+ let c0=0,t0=performance.now(),ft=0,lastT=0;window.__rc=0;
+ setInterval(()=>{const t=performance.now(),n=window.__rc,fps=(n-c0)*1000/(t-t0);c0=n;t0=t;const i=ren.info.render,cv=ren.domElement;
+  d.textContent='GPU: '+g+'\nrender/s: '+fps.toFixed(1)+'  PR '+ren.getPixelRatio().toFixed(2)+'\ncanvas '+cv.width+'x'+cv.height+' ('+(cv.width*cv.height/1e6).toFixed(2)+' MP)  okno '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio+'\ncalls '+i.calls+'  tris '+(i.triangles/1e6).toFixed(2)+' M'},500)}
 (function loop(t){requestAnimationFrame(loop);
  /* gdy otwarta jest nakladka renderu (ray tracing), caly raster, animacje i odtwarzanie czasu sa wstrzymane - inaczej co klatke rysowany jest ciezki widok pod nakladka i path tracer nie dostaje GPU (0 probek) */
  if(document.getElementById('ptov').classList.contains('show')){dirty=true;if(playing){playing=false;document.getElementById('pl').textContent='▶';document.getElementById('spr').style.display='none'}lastG=0;return}
@@ -4440,7 +4446,7 @@ if(W){
  if(window.__cullFrame&&__cullFrame(t,ch||dirty))dirty=true;
  if(ch||dirty){dirty=false;
   cam.getWorldDirection(fv);const l=Math.hypot(fv.x,fv.z)||1,fx=fv.x/l,fz=fv.z/l,nx=-Math.sin(nB*RD),nz=-Math.cos(nB*RD);$('cma').style.transform='rotate('+Math.atan2(nx*(-fz)+nz*fx,nx*fx+nz*fz)+'rad)';
-  drawFrame();
+  drawFrame();window.__rc=(window.__rc|0)+1;
   // dynamiczna rozdzielczość: tylko gdy ciągłe odświeżanie jest wyraźnie wolne
   if(lastR&&t-lastR<350){ema=ema*.9+Math.min(t-lastR,250)*.1;nS++;const pr=ren.getPixelRatio();if(nS>30&&ema>30){const A=innerWidth*innerHeight,np=Math.max(.5,Math.sqrt(1.2e6/A),pr*(ema>70?.7:.85));/* tylko duze ekrany: gdy plotno ma ponad ~1,8 mln pikseli; telefony (ok. 1,3 mln) zostaja w pelnej rozdzielczosci */ if(A*pr*pr>1.8e6&&np<pr){window.__prGov=np;ren.setPixelRatio(np)}nS=0;ema=16}}else nS=0;lastR=t}})(0);
 try{window.__APP={THREE,scene,get cam(){return cam},get ortho(){return ORTHO?ORHH:0},ren,sun,hemi,glassM:(typeof glassM!=='undefined'?glassM:null),roofGlass:(typeof roofGlass!=='undefined'?roofGlass:null)}}catch(e){}
