@@ -1764,7 +1764,7 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   arch(UI+.022,UI,ZI+.022,ZI,0,T,fm);          /* futryna MDF 22 mm (boki + nadproze), wzdluz calej grubosci sciany; opaski (10 mm) leza z obu stron na jej brzegach */
   const ab=(u0,u1,z0,z1,v0,v1,m)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(u1-u0,z1-z0,v1-v0),m);me.position.set((u0+u1)/2,(z0+z1)/2,-((v0+v1)/2));me.castShadow=me.receiveShadow=true;fg.add(me);statics.push(me);return me};
   /* opaski STANDARD 80 mm, polaczenie Typ B - 90 st.: boki na cala wysokosc, nadproze wstawione miedzy nie; cut: bok po stronie zawiasow konczy sie w licu otworu (sciana prostopadla w narozniku, brak nachodzenia na mur) */
-  const opa=(v0,v1,cut)=>{[-1,1].forEach(sg=>{const eo=cut&&sg===-S?.45:UI+OW;ab(sg<0?-eo:UI,sg<0?-UI:eo,0,ZI+OW,v0,v1,fa)});ab(-UI,UI,ZI,ZI+OW,v0,v1,fa)};
+  const sm=M(0x6f665d,{roughness:.85}),opa=(v0,v1,cut)=>{[-1,1].forEach(sg=>{const eo=cut&&sg===-S?.45:UI+OW;ab(sg<0?-eo:UI,sg<0?-UI:eo,0,ZI+OW,v0,v1,fa)});const g=.0014,fv=v0<0?[v0+.0007,v1]:[v0,v1-.0007];ab(-UI+g,UI-g,ZI,ZI+OW,v0,v1,fa);[-1,1].forEach(sg=>ab(sg<0?-UI:UI-g,sg<0?-UI+g:UI,ZI,ZI+OW,fv[0],fv[1],sm))};   /* szew polaczenia Typ B (90 st.): nadproze wstawione miedzy boki, miedzy nimi widoczna ciemna rysa 1,4 mm (wcieta 0,7 mm) */
   opa(-.010,0,!!cfg.nf);       /* od strony otwierania */
   if(!cfg.nb)opa(T,T+.010,false);     /* z drugiej strony sciany (pomijana tam, gdzie sciana prostopadla styka sie z krawedzia otworu) */
   /* bryla prostopadloscienna: u0-u1 (kanonicznie, mnozone przez S), z0-z1, v0-v1; (du,dv) = przesuniecie poczatku ukladu (os zawiasu) */
