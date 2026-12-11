@@ -1221,7 +1221,7 @@ const T_=.45,D=.2,wallMat=M(0xf1eee7,{roughness:.95,userData:{lnHid:1}}),frM=M(0
 {const HP=[[0,0],[7.25,0],[7.25,2.5],[14.9,2.5],[14.9,11.3],[9.8,11.3],[9.8,21.35],[1,21.35],[1,8.8],[0,8.8]];HP.dom=1;FOOT.push(HP)}   /* dom: obrys zewnetrznych lic scian (wg BD ponizej) */
 const BD=[['y',0,-1,0,7.25],['x',7.25,1,0,2.5],['y',2.5,-1,6.8,14.9],['x',14.9,1,2.5,11.3],['y',11.3,1,9.35,14.9],['x',9.8,1,11.3,21.35],['y',21.35,1,1,9.8],['x',1,-1,8.8,21.35],['y',8.8,1,0,1.45],['x',0,-1,0,8.8]];
 const U=[],u=(ax,c,s,ctr,w,sill,h,o={})=>U.push(Object.assign({ax,c,s,ctr,w,sill,h,n:1},o));
-u('y',2.5,-1,12.3,3.1,.6,1.75,{n:3,op:['L',0,'R'],nm:'Salon (1) – okno 3-częściowe'});u('y',2.5,-1,8.35,2,0,2.1,{kind:'door'});
+u('y',2.5,-1,12.3,3.1,.6,1.75,{n:3,op:['L',0,'R'],sw:.565,nm:'Salon (1) – okno 3-częściowe'});u('y',2.5,-1,8.35,2,0,2.1,{kind:'door'});
 u('x',9.8,1,19.14,1.8,.85,1.54,{n:2,op:['L','R'],nm:'Sypialnia (3) – okno wschodnie'});u('x',9.8,1,15.42,1.8,.85,1.54,{n:2,op:['L','R'],nm:'Pokój (5)'});u('x',9.8,1,12.05,1.5,.85,1.54,{op:['R'],nm:'Aneks kuchenny (2) – okno na taras'});
 u('x',1,-1,18.37,1,1.25,1.14,{op:['R'],nm:'Łazienka sypialnia (8)'});u('x',1,-1,14.58,1.8,.85,1.54,{n:2,op:['L','R'],nm:'Pokój (4)'});u('x',1,-1,12.16,1,.85,1.54,{op:['R'],nm:'Gabinet (6)'});u('x',1,-1,10.28,.6,1.25,1.14,{op:['R'],nm:'Łazienka główna (9)',pa:1.40});
 u('y',21.35,1,5.4,1,.85,1.54,{op:['L'],nm:'Sypialnia (3) – okno tylne'});u('x',0,-1,4.4,1.6,1.15,1.2,{kind:'lux'});u('y',0,-1,3.66,5,-.25,2.25,{kind:'garage'});
@@ -1598,7 +1598,7 @@ const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,afx=o.op.every(c=>!c),eF=afx?0
   bxm=(par,sx,sy,sz,x,y,z,m,st)=>{const q=new THREE.Mesh(m===frM?fUV(new THREE.BoxGeometry(sx,sy,sz)):new THREE.BoxGeometry(sx,sy,sz),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;par.add(q);if(st)statics.push(q);return q};
  wg.position.set(o.ax=='y'?a:ac,o.sill,o.ax=='y'?-ac:-a);wg.rotation.y=o.ax=='y'?(o.s==1?0:Math.PI):-o.s*Math.PI/2;scene.add(wg);
  if(afx){const Wcl=w/n;for(let i=0;i<n;i++)mkFixCell(wg,Wcl,h,fl*(-w/2+Wcl*(i+.5)),h/2);WINS.push({nm:o.nm,ss:[]});return}
- const Wc=(w-2*fw-(n-1)*mw)/n,nfx=o.op.filter(c=>!c).length,Wf=(w-(n-nfx)*(Wc+2*fw))/nfx,Ws=Wc+2*ov,Hs=h-2*fw+2*ov-eF,yb=fw-ov+eF,W={nm:o.nm,ss:[]};
+ const Wc=o.sw?o.sw-2*fw:(w-2*fw-(n-1)*mw)/n,nfx=o.op.filter(c=>!c).length,Wf=(w-(n-nfx)*(Wc+2*fw))/nfx,Ws=Wc+2*ov,Hs=h-2*fw+2*ov-eF,yb=fw-ov+eF,W={nm:o.nm,ss:[]};
  const body=(par,withH)=>{profRing(par,Ws,Hs,PS,0,Hs/2,0,frM,eS,.019).userData.rb=[[0,.020,-.0175,0],[.020,.080,-.0675,0]];bxm(par,Ws-.118,Hs-.118-eS,.024,0,Hs/2+eS/2,-.038,glM)};
  if(!nfx){profRing(wg,w,h,PF,0,h/2,0,frM,eF,.02).userData.rb=[[0,.041,-.035,.035],[.041,.066,-.035,-.015]];   /* okno bez FIXu: jedna rama + slupki 80 mm */
   for(let i=0;i<n-1;i++){const am=-w/2+fw+Wc*(i+1)+mw*(i+.5);bxm(wg,.028,h-2*fw-eF,.07,fl*am,h/2+eF/2,0,frM,1);[-1,1].forEach(k=>bxm(wg,.026,h-2*fw-eF,.02,fl*am+k*.027,h/2+eF/2,-.025,frM,1))}}
