@@ -1806,6 +1806,8 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   L(-US,US,ZR1,ZT,F0,B1);L(-US,US,ZB,ZL0,F0,B1);    /* rygle: gorny i dolny */
   /* widoczne granice laczenia ramiakow (jak na zdjeciu MODERN, str. 45): waskie ciemne szczeliny 1,8 mm miedzy ramiakami pionowymi a ryglami (gorny i dolny), po obu stronach skrzydla */
   {const jm=M(0x6f665d,{roughness:.9}),jw=.0009;for(const u of[-US,US])for(const [z0,z1] of[[ZR1,ZT],[ZB,ZL0]]){L(u-jw,u+jw,z0,z1,F0-.0005,F0,jm);L(u-jw,u+jw,z0,z1,B1,B1+.0005,jm)}}
+  /* obrys plyciny/szyby (jak na zdjeciu): cienka ciemna linia na krawedzi rygli i ramiakow od strony wnetrza; dzieki temu widac, ze rygiel dolny (190 mm) jest szerszy od gornego (133 mm) */
+  {const jm=M(0x6f665d,{roughness:.9}),jw=.002;for(const [v0,v1] of[[F0-.0005,F0],[B1,B1+.0005]]){L(-US,US,ZR1,ZR1+jw,v0,v1,jm);L(-US,US,ZL0-jw,ZL0,v0,v1,jm);for(const s of[-1,1]){const a=s<0?[-US-jw,-US]:[US,US+jw];L(a[0],a[1],ZL0,ZR1,v0,v1,jm)}}}
   if(cfg.glass)L(-US-.012,US+.012,ZL0-.012,ZR1+.012,.015,.021,mg);   /* D.1: szyba 6 mm osadzona w ramiakach (ukryte brzegi 12 mm) */
   else L(-US-.006,US+.006,ZL0-.006,ZR1+.006,.012,.024);   /* D.0: plycina plaska MDF 12 mm, cofnieta o 14 mm od lica (dwustronnie) */
   bx(lf,.4085,.4102,1.03,1.11,.002,.022,sv,UH,VH);   /* czolo zamka w krawedzi skrzydla */
