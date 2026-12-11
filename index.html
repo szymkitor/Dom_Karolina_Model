@@ -2118,7 +2118,7 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
  window.__LOUNGE={sofa,fW,fE,tb};
  /* kolizje w trybie spaceru (rzut [x0,y0,x1,y1], y = -z): sofa, 2 fotele, stolik kawowy, stolik z piecem do pizzy */
  window.__BLK=[[11.655,16.18,13.645,16.95],[10.89,14.99,11.81,15.87],[13.475,14.97,14.425,15.89],[12,15.13,13.3,15.73],[10.15,13.185,10.77,14.135],[17.68,20.1,18.47,21.9]]}
-/* KRZESLA JADALNIANE JYSK (instrukcja montazu A3640273 + zdjecia produktu): tapicerowane oparcie z podlokietnikami 540 x 505 x 140 mm - jedna miekka bryla w ksztalcie podkowy (przekroj poduszkowy, zaokraglone konce podlokietnikow, wysokosc malejaca od srodka ku koncom), siedzisko tapicerowane 470 x 475 x 55 mm o zaokraglonym obrysie i poduszkowych krawedziach, nogi stalowe w dekorze debu, zwezajace sie ku dolowi: tylna rama 630 mm (nogi pochylone do tylu), przednia 590 mm (do przodu), zaokraglone poprzeczki pod siedziskiem i 2 laczniki 270 x 30 x 20 mm, czarne stopki i 2 czarne sruby w przedniej poprzeczce; tkanina bezowa. 8 szt. wokol (niemodelowanego) stolu 0,95 x 2,0 m, srodek (12,0; 9,0) w obszarze N9b-O9a-O10c-N10d: po 3 z dluzszych bokow, po 1 z koncow (osie wzdluz y), przysuniete pod blat */
+/* KRZESLA JADALNIANE JYSK (instrukcja montazu A3640273 + zdjecia produktu): tapicerowane oparcie z podlokietnikami 540 x 505 x 140 mm - jedna miekka bryla w ksztalcie podkowy (przekroj poduszkowy, zaokraglone konce podlokietnikow, wysokosc malejaca od srodka ku koncom), siedzisko tapicerowane 470 x 475 x 55 mm o zaokraglonym obrysie i poduszkowych krawedziach, nogi stalowe w dekorze debu, zwezajace sie ku dolowi: tylna rama 630 mm (nogi pochylone do tylu), przednia 590 mm (do przodu), zaokraglone poprzeczki pod siedziskiem i 2 laczniki 270 x 30 x 20 mm, czarne stopki i 2 czarne sruby w przedniej poprzeczce; tkanina bezowa. 8 szt. wokol (niemodelowanego) stolu 0,95 x 2,0 m, srodek (12,0; 9,0) w obszarze N9b-O9a-O10c-N10d: po 3 z dluzszych bokow, po 1 z koncow (os stolu wzdluz x), przysuniete pod blat */
 {const krBandData=(flip)=>{
  const dc=.285,a=.275,b=.48,nn=3.4,t=.06,es=2.8,Nu=64,Nt=20,K=6,SC=.05,Ld=.025,pw=(v,p)=>Math.sign(v)*Math.pow(Math.abs(v),p);
  const P=[];for(let k=0;k<=Nu;k++){const ph=Math.PI*k/Nu;P.push([-a*pw(Math.cos(ph),2/nn),b*(1-Math.pow(Math.abs(Math.sin(ph)),2/nn))])}
@@ -2148,11 +2148,10 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
    for(const ox of[-W,0,W])for(const oy of[-W,0,W]){const x=x0+ox,y=y0+oy;if(x<-cw||x>W+cw||y<-ch||y>W+ch)continue;
     g.strokeStyle=pal.dk;g.lineWidth=cw*.34;g.beginPath();g.moveTo(x-cw*.36,y+ch*.78);g.lineTo(x+cw*.36,y+ch*.12);g.stroke();
     g.strokeStyle=pal.lt[(r*7+c*3)%pal.lt.length];g.lineWidth=cw*.28;g.beginPath();g.moveTo(x-cw*.36,y+ch*.58);g.lineTo(x+cw*.36,y-ch*.08);g.stroke()}}};
- const fabP={base:'#ddd2c2',mot:['rgba(255,252,245,.10)','rgba(150,128,102,.07)','rgba(235,226,210,.10)'],dk:'rgba(122,102,80,.6)',lt:['#f1eadf','#ebe2d4','#f6f1e8','#e6dccd']},
-  bmpP={base:'#7a7a7a',mot:['rgba(255,255,255,.04)'],dk:'#2a2a2a',lt:['#f0f0f0','#dcdcdc','#ffffff']};
- const fabT=mkTex(256,256,knit(256,fabP)),fabB=mkTex(256,256,knit(256,bmpP)),fabS=fabT.clone(),fabSB=fabB.clone();[fabS,fabSB].forEach(t=>{t.repeat.set(20,20);t.needsUpdate=true});
+ const fabP={base:'#dcd2c3',mot:['rgba(255,252,245,.06)','rgba(150,128,102,.04)','rgba(235,226,210,.06)'],dk:'rgba(140,120,96,.14)',lt:['#e5ddd0','#e1d8c9','#e9e2d6','#ddd4c5']};
+ const fabT=mkTex(256,256,knit(256,fabP)),fabS=fabT.clone();fabS.repeat.set(20,20);[fabT,fabS].forEach(t=>{try{t.anisotropy=ren.capabilities.getMaxAnisotropy()}catch(e){}t.needsUpdate=true});
  const oakT=mkTex(64,256,g=>{g.fillStyle='#c8975d';g.fillRect(0,0,64,256);for(let i=0;i<260;i++){const x=Math.random()*64;g.fillStyle=['rgba(120,76,36,.22)','rgba(235,190,130,.18)','rgba(150,100,50,.15)'][i%3];g.fillRect(x,Math.random()*256,1+Math.random()*1.5,20+Math.random()*90)}});oakT.repeat.set(1,3);
- const FAB=M(0xffffff,{map:fabT,bumpMap:fabB,bumpScale:1.2,roughness:1}),FABS=M(0xffffff,{map:fabS,bumpMap:fabSB,bumpScale:1.2,roughness:1}),OAK=M(0xffffff,{map:oakT,roughness:.5}),BLK=M(0x1c1d1f,{roughness:.7});
+ const FAB=M(0xffffff,{map:fabT,roughness:1}),FABS=M(0xffffff,{map:fabS,roughness:1}),OAK=M(0xffffff,{map:oakT,roughness:.5}),BLK=M(0x1c1d1f,{roughness:.7});
  const dc=.285,BD=krBandData(false),BG=new THREE.BufferGeometry();
  BG.setAttribute('position',new THREE.Float32BufferAttribute(BD.pos,3));BG.setAttribute('uv',new THREE.Float32BufferAttribute(BD.uv,2));BG.setIndex(BD.idx);BG.computeVertexNormals();
  {const N=BG.attributes.normal;for(let r=0;r<BD.nr;r++){const a=r*BD.M,b=a+BD.M-1,x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)}N.needsUpdate=true}
@@ -2180,8 +2179,8 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
  const put=(x,y,th)=>{const g=chair();g.position.set(x,0,-y);g.rotation.y=th;scene.add(g);CH.push(g);
   const c=Math.cos(th),s=Math.sin(th),xs=[],ys=[];[[-.28,-Bk],[.28,-Bk],[.28,F],[-.28,F]].forEach(([lx,lz])=>{xs.push(x+lx*c+lz*s);ys.push(y-(-lx*s+lz*c))});
   BL.push([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)])};
- [-.65,0,.65].forEach(d=>{put(cx-(hw-tk)-F,cy+d,Math.PI/2);put(cx+(hw-tk)+F,cy+d,-Math.PI/2)});
- put(cx,cy+(hl-tk)+F,0);put(cx,cy-(hl-tk)-F,Math.PI);
+ [-.65,0,.65].forEach(d=>{put(cx+d,cy-(hw-tk)-F,Math.PI);put(cx+d,cy+(hw-tk)+F,0)});
+ put(cx+(hl-tk)+F,cy,-Math.PI/2);put(cx-(hl-tk)-F,cy,Math.PI/2);
  window.__CHAIRS=CH}
 /* ROLETY WEWNETRZNE reczne (z linka), doczepiane do kazdego skrzydla okna w pokoju (5) i sypialni (3): kaseta z walkiem na wsporniczkach u gory skrzydla (lico od wnetrza), szara nieprzezroczysta tkanina z listwa dolna, petla linki przy wsporniku od strony zawiasow; rolety sa dzieckiem skrzydla (otwieraja sie razem z oknem); domyslnie zwiniete */
 {const fabM=M(0x85888c,{roughness:.96,side:THREE.DoubleSide}),barM=M(0xc9ccd0,{roughness:.5,metalness:.35}),capM=M(0xe4e5e6,{roughness:.6}),cordM=M(0xf0efec,{roughness:.8}),
