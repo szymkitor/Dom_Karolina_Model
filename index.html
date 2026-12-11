@@ -420,7 +420,8 @@ async function go(){
  mark('scene:buf');buckets.forEach((b,m)=>{if(!b.i.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(b.p),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(b.n),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(b.u),2));g.setIndex(new T.BufferAttribute(new Uint32Array(b.i),1));sc.add(new T.Mesh(g,m))});
  buckets.clear();let tcount=0;sc.children.forEach(x=>{if(x.isMesh&&x.geometry.index)tcount+=x.geometry.index.count/3});
  mark('scene:lights');let nl=0;const wp=o=>new T.Vector3().setFromMatrixPosition(new T.Matrix4().fromArray(o.matrixWorld.elements));
- A.scene.traverse(o=>{if(!o.isLight||!vis(o)||!(o.intensity>.001)||o===window.NUML)return;   /* reflektor numeru domu pomijamy: numer oswietla gorna soczewka kinkietu */
+ const visL=o=>{if(o.userData&&o.userData.bOn!==undefined){if(!o.userData.bOn)return false;for(let p=o.parent;p;p=p.parent)if(!p.visible)return false;return true}return vis(o)};   /* swiatla wylaczone tylko przez budzet widoku zwyklego (limit swiatel w shaderze) w renderze sa uwzgledniane - o wyborze decyduje tu odleglosc od kamery */
+ A.scene.traverse(o=>{if(!o.isLight||!visL(o)||!(o.intensity>.001)||o===window.NUML)return;   /* reflektor numeru domu pomijamy: numer oswietla gorna soczewka kinkietu */
  const c=col(o.color);let l=null;
   if(o.isDirectionalLight){l=new T.DirectionalLight(c.clone().multiply(new T.Color(1,.93,.80)),o.intensity*3.4);l.position.copy(wp(o));l.target.position.copy(wp(o.target));sc.add(l.target)}
   else if(o.isSpotLight){l=new T.SpotLight(c,o.intensity*10,0,o.angle,o.penumbra,2);l.position.copy(wp(o));l.target.position.copy(wp(o.target));sc.add(l.target)}
@@ -3398,7 +3399,7 @@ function addLight(id,lens,spot,p,t){spot.position.copy(p);spot.target.position.c
 const MAXL=(()=>{try{const gl=ren.getContext(),u=gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)||221;return Math.max(6,Math.min(10,Math.floor((u-90)/7)))}catch(e){return 10}})();
 /* budzet swiatel w shaderze: wszystkie wlaczone swiatla naraz = shader ze zbyt wieloma swiatlami (kompilacja trwa tak dlugo, ze apka sie zawiesza/resetuje); nadmiar swiatel zostaje wlaczony w UI (soczewki sie swieca), ale nie oswietla sceny */
 const bdCam=new THREE.Vector3(1e9,0,0);
-function applyBudget(){const on=[];Object.keys(lights).forEach(id=>{const L=lights[id];if(!L)return;L.spots.forEach(sp=>{if(L.on)on.push(sp);else if(sp.visible)sp.visible=false})});
+function applyBudget(){const on=[];Object.keys(lights).forEach(id=>{const L=lights[id];if(!L)return;L.spots.forEach(sp=>{sp.userData.bOn=!!L.on;if(L.on)on.push(sp);else if(sp.visible)sp.visible=false})});
  /* zostaja swiatla z cieniem (ich liczba jest stala, wiec shader sie nie rekompiluje), a reszta miejsc do limitu to swiatla NAJBLIZSZE kamerze - wczesniej stala kolejnosc: po wlaczeniu wszystkich naraz lampy poza pierwszymi 6-10 (np. nad pompa ciepla, werandą) nie oswietlaly sceny nigdy, niezaleznie od tego, gdzie stoi kamera */
  const cp=cam.position,sh=on.filter(x=>x.castShadow),pl=on.filter(x=>!x.castShadow).sort((a,b)=>a.position.distanceToSquared(cp)-b.position.distanceToSquared(cp)),keep=new Set(sh.concat(pl).slice(0,MAXL));
  on.forEach(sp=>{const v=keep.has(sp);if(sp.visible!==v)sp.visible=v});bdCam.copy(cp)}
