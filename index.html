@@ -627,7 +627,7 @@ const zlRN={value:0},zlRFX={"r_wia": [0], "r_kor": [1, 2, 3], "r_sal": [4, 5], "
   for(let r=52;r<=69;r++)for(let c=136;c<=138;c++)Z(r,c,12,1);
   for(let c=136;c<=138;c++)Z(51,c,0,0);
   for(let c=124;c<=135;c++)Z(69,c,1,1);
-  for(let r=70;r<=71;r++)for(let c=124;c<=138;c++)Z(r,c,0,0)}
+  for(let r=70;r<=71;r++)for(let c=124;c<=138;c++)Z(r,c,0,0)}RT.magFilter=RT.minFilter=THREE.NearestFilter;RT.generateMipmaps=false;RT.needsUpdate=true;const zlRTU={value:RT};
  /* MIEKKIE PRZEJSCIA SWIATLA MIEDZY POMIESZCZENIAMI: dla kazdego pola mapy stref (5 cm) wyliczane jest raz, przy starcie, ktore 2 strefy je oswietlaja i z jaka waga: strefa wlasna = 1, a w strefie sasiedniej swiatlo wpada przez otwarte przejscie (pole z dwiema strefami) i wygasa kwadratowo na ok. 1,2 m (sciany - pola bez strefy - blokuja). Shader normalizuje wagi wlaczonych stref do sumy 1, wiec nie ma prześwietlen ani ostrego szwu na progach */
  const TWd=282,THd=420,Nn=TWd*THd,own=new Uint8Array(Nn),oth=new Uint8Array(Nn);for(let i=0;i<Nn;i++){own[i]=RG[2*i];oth[i]=RG[2*i+1]}
  const Wz=[];for(let z=1;z<=12;z++){const w=new Float32Array(Nn),dist=new Int16Array(Nn).fill(-1),q=[];
