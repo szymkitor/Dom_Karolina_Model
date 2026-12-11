@@ -1619,6 +1619,7 @@ const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,afx=o.op.every(c=>!c),eF=afx?0
   gO.position.set(xh,yb,VP);gT.position.set(xs-xh,0,0);gO.add(gT);wg.add(gO);body(gT);
   const fmCov=o.fm&&code=='R',fmCd=o.fm&&code=='L';   /* okno z plywajacym slupkiem (fm): skrzydlo zakrywajace (R) ma listwe zakladkowa 42 x 12 mm na licu wewnetrznym, zachodzaca na krawedz skrzydla zakrywanego (L); brak slupka w ramie */
   if(fmCov)bxm(gT,.042,Hs-.03,.012,ef*(Ws/2+.009),Hs/2,.0065,frM);
+  if(o.fm)bxm(gT,.020,Hs-.04,.050,ef*(Ws/2-.010),Hs/2,-.0425,frM);   /* wypelnienie komory przylgi (20 x 50 mm) na wolnej krawedzi: bez slupka w ramie nie ma w co sie ona opierac i od zewnatrz bylo widac glebokie czarne szczeliny miedzy skrzydlami */
   /* zawiasy ukryte (wewnetrzne, w komorze przylgi miedzy uskokiem ramy a spodem skrzydla): dwa na krawedzi zawiasowej - plytka na uskoku ramy (stala) i plytka pod skrzydlem (rusza sie z nim); widoczne dopiero po otwarciu */
   [[.05,.17],[Hs-.17,Hs-.05]].forEach(([y0,y1])=>{const ym=(y0+y1)/2,L=y1-y0;
    bxm(wg,.004,L,.03,xh-hs*.005,yb+ym,.010,hwM);
