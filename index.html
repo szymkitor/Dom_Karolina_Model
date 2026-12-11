@@ -1562,8 +1562,9 @@ const profRing=(par,W,H,P,cx,cy,cz,mat,eb=0,sp=0,nb=false)=>{const ro=Math.rando
 const FX=[[0,-.035],[.053,-.035],[.057,-.032],[.058,-.027],[.057,-.024],[.052,-.020],[.048,-.018],[.040,-.018],[.040,.014],[.059,.014],[.043,.035],[0,.035]],
  PBL=[[0,.009],[0,.032],[.012,.032],[.025,.014],[.025,.009]],
  PG=[[0,.006],[0,.014],[.0175,.014],[.0175,.010],[.016,.006]],gkM=M(0x16171a,{roughness:.85});
-const mkFixCell=(par,Wd,Hd,x,y)=>{const gw=Wd-2*.0395,gh=Hd-2*.0395,g=new THREE.Mesh(new THREE.BoxGeometry(gw,gh,.024),glM);g.position.set(x,y,-.006);par.add(g);
- profRing(par,Wd,Hd,FX,x,y,0,frM);profRing(par,gw,gh,PG,x,y,0,gkM)};
+const mkFixCell=(par,Wd,Hd,x,y,eb=0)=>{const gw=Wd-2*.0395,gh=Hd-2*.0395-eb,g=new THREE.Mesh(new THREE.BoxGeometry(gw,gh,.024),glM);g.position.set(x,y+eb/2,-.006);par.add(g);
+ /* eb: jak w skrzydlach - dolny ksztaltownik podwyzszony o 30 mm (dolne 30 mm ramy zasłania parapet zewnetrzny, wiec widoczna szerokosc dolu = gory) */
+ profRing(par,Wd,Hd,FX,x,y,0,frM,eb,.02);profRing(par,gw,gh,PG,x,y+eb/2,0,gkM)};
 const PX=[[0,-.035],[0,.032],[.003,.035],[.045,.035],[.045,.005],[.066,.005],[.066,-.033],[.064,-.035]],
  PBX=[[0,.029],[0,.035],[.019,.035],[.021,.033],[.021,.029]],   /* listwa przyszybowa stalej szyby: prosta, rowna z licem ramy (bez skosu) */
  PFL=[[0,-.015],[0,.005],[.021,.005],[.021,-.015]],   /* wypelnienie uskoku przylgi pod szyba stala w oknie z skrzydlami */
@@ -1605,7 +1606,7 @@ const mkWin=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,afx=o.op.every(c=>!c),eF=afx?0
  let cx0=-w/2;   /* okno z skrzydlami i FIXEM: kazda sekcja we wlasnej ramie, sasiednie sekcje stykaja sie plaszczyznami (FIX: profil FX, skrzydla: profil PF) */
  for(let i=0;i<n;i++){const code=o.op[i],sw=code?Wc+2*fw:Wf,xs=nfx?fl*(cx0+sw/2):fl*(-w/2+fw+Wc*(i+.5)+mw*i);cx0+=sw;
   if(code&&nfx)profRing(wg,sw,h,PF,xs,h/2,0,frM,eF,.02).userData.rb=[[0,.041,-.035,.035],[.041,.066,-.035,-.015]];
-  if(!code){mkFixCell(wg,sw,h,xs,h/2);continue}
+  if(!code){mkFixCell(wg,sw,h,xs,h/2,eF);continue}
   const hs=code=='L'?-fl:fl,ef=-hs,xh=xs+hs*Ws/2,gO=new THREE.Group(),gT=new THREE.Group();   /* hs: strona zawiasow (znak x), ef: kierunek od zawiasow do wolnej krawedzi */
   gO.position.set(xh,yb,VP);gT.position.set(xs-xh,0,0);gO.add(gT);wg.add(gO);body(gT);
   /* zawiasy ukryte (wewnetrzne, w komorze przylgi miedzy uskokiem ramy a spodem skrzydla): dwa na krawedzi zawiasowej - plytka na uskoku ramy (stala) i plytka pod skrzydlem (rusza sie z nim); widoczne dopiero po otwarciu */
