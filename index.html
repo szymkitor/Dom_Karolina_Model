@@ -4784,7 +4784,13 @@ const MTC=(()=>{
   if(mode==='obj'){const o=MTC.comp(M,h.faceIndex);if(o.err)return o;o.pt=hp;return o}
   const s=MTC.analyze(M,h.faceIndex,hp,mode==='edge');if(s.err)return s;
   if(mode==='edge'){const o=MTC.pickEdge(s.outline,hp);if(!o)return{err:'Nie znaleziono krawędzi w tym miejscu.'};return{kind:'edge',a:o.a,b:o.b}}
-  s.pt=hp;if(s.kind==='plane'){const dn=MTC.dot(s.n,[dir.x,dir.y,dir.z]);s.vn=dn>0?MTC.mul(s.n,-1):s.n.slice()}return s}
+  s.pt=hp;if(s.kind==='plane'){const dn=MTC.dot(s.n,[dir.x,dir.y,dir.z]);s.vn=dn>0?MTC.mul(s.n,-1):s.n.slice();if(mode==='plane'&&!s.plot){let w=null;try{w=wallSplit(h,dir,s)}catch(e){console.warn(e)}if(w)s.tris=w}}return s}
+ /* pomiar plaszczyzny sciany: wspolplaszczyznowe sciany roznych pomieszczen (np. wiatrolap + salon + garaz w jednej linii elewacji) to osobne sciany - patch przycinany do zasiegu pomieszczenia: od wewnatrz wg pokoju przed sciana, od zewnatrz wg pokoju za sciana (grupa otwarta salon/aneks/korytarz = jedna) */
+ function wallSplit(h,dir,s){const WP=wallPlane(h,dir);if(!WP)return null;const{vn,hp,tx,tz}=WP,u0=tx*hp[0]+tz*hp[2],gp=r=>(r===1||r===2||r===11)?1:r;let G0,room=WP.room,y0=null,y1=null;
+  const base=[hp[0]-tx*u0,hp[2]-tz*u0],back=u=>{for(let dd=.1;dd<=.601;dd+=.1){const r=window.roomAtS(base[0]+tx*u-vn[0]*dd,-(base[1]+tz*u-vn[2]*dd));if(r)return r}return 0};
+  if(WP.id){G0=gp(WP.id);y0=(WP.id===13||WP.id===14)?-.25:0;y1=2.7}else{const r0=back(u0);if(!r0)return null;G0=gp(r0);room=back}
+  const c=wallClip(Object.assign({},WP,{room}),s.tris,r=>r&&gp(r)===G0,y0,y1);if(!c.length)return null;const e=edgeComp(c,hp);return e.length?e:null}
+
  const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
  function polySurf(P,Y,pt){const idx=THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(p[0],p[1])),[]),tris=[];idx.forEach(t=>t.forEach(k=>tris.push(P[k][0],Y,-P[k][1])));let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]}return{kind:'plane',plot:1,n:[0,1,0],d:Y,vn:[0,1,0],tris,N:idx.length,pt:pt,area:Math.abs(a)/2}}
  function plotSurf(pt){const Y=-.34,idx=THREE.ShapeUtils.triangulateShape(PL.map(p=>new THREE.Vector2(p[0],p[1])),[]),tris=[];idx.forEach(t=>t.forEach(k=>tris.push(PL[k][0],Y,-PL[k][1])));
