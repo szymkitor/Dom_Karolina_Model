@@ -2141,10 +2141,18 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
  return {pos,uv,idx,M,nr:rings.length}};
 
  const mkTex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
- const fabT=mkTex(128,128,g=>{g.fillStyle='#d8cfc1';g.fillRect(0,0,128,128);for(let y=0;y<128;y+=4)for(let x=0;x<128;x+=4){const o=((x+y)/4)%2;g.fillStyle=o?'#cfc5b5':'#e0d8cb';g.fillRect(x,y,4,2);g.fillStyle=o?'#e0d8cb':'#c9bfae';g.fillRect(x,y+2,4,2)}for(let i=0;i<500;i++){g.fillStyle='rgba(120,105,85,.10)';g.fillRect(Math.random()*128,Math.random()*128,2,1)}}),
-  fabS=fabT.clone();fabS.repeat.set(20,20);fabS.needsUpdate=true;
+ const knit=(W,pal)=>g=>{g.fillStyle=pal.base;g.fillRect(0,0,W,W);const cw=W/16,ch=W/16;
+  for(let k=0;k<26;k++){g.fillStyle=pal.mot[k%pal.mot.length];g.beginPath();g.arc(Math.random()*W,Math.random()*W,W*(.08+Math.random()*.16),0,7);g.fill()}
+  g.lineCap='round';
+  for(let r=0;r<16;r++)for(let c=0;c<16;c++){const x0=c*cw+((r%2)?cw/2:0),y0=r*ch;
+   for(const ox of[-W,0,W])for(const oy of[-W,0,W]){const x=x0+ox,y=y0+oy;if(x<-cw||x>W+cw||y<-ch||y>W+ch)continue;
+    g.strokeStyle=pal.dk;g.lineWidth=cw*.34;g.beginPath();g.moveTo(x-cw*.36,y+ch*.78);g.lineTo(x+cw*.36,y+ch*.12);g.stroke();
+    g.strokeStyle=pal.lt[(r*7+c*3)%pal.lt.length];g.lineWidth=cw*.28;g.beginPath();g.moveTo(x-cw*.36,y+ch*.58);g.lineTo(x+cw*.36,y-ch*.08);g.stroke()}}};
+ const fabP={base:'#ddd2c2',mot:['rgba(255,252,245,.10)','rgba(150,128,102,.07)','rgba(235,226,210,.10)'],dk:'rgba(122,102,80,.6)',lt:['#f1eadf','#ebe2d4','#f6f1e8','#e6dccd']},
+  bmpP={base:'#7a7a7a',mot:['rgba(255,255,255,.04)'],dk:'#2a2a2a',lt:['#f0f0f0','#dcdcdc','#ffffff']};
+ const fabT=mkTex(256,256,knit(256,fabP)),fabB=mkTex(256,256,knit(256,bmpP)),fabS=fabT.clone(),fabSB=fabB.clone();[fabS,fabSB].forEach(t=>{t.repeat.set(20,20);t.needsUpdate=true});
  const oakT=mkTex(64,256,g=>{g.fillStyle='#c8975d';g.fillRect(0,0,64,256);for(let i=0;i<260;i++){const x=Math.random()*64;g.fillStyle=['rgba(120,76,36,.22)','rgba(235,190,130,.18)','rgba(150,100,50,.15)'][i%3];g.fillRect(x,Math.random()*256,1+Math.random()*1.5,20+Math.random()*90)}});oakT.repeat.set(1,3);
- const FAB=M(0xffffff,{map:fabT,roughness:1}),FABS=M(0xffffff,{map:fabS,roughness:1}),OAK=M(0xffffff,{map:oakT,roughness:.5}),BLK=M(0x1c1d1f,{roughness:.7});
+ const FAB=M(0xffffff,{map:fabT,bumpMap:fabB,bumpScale:1.2,roughness:1}),FABS=M(0xffffff,{map:fabS,bumpMap:fabSB,bumpScale:1.2,roughness:1}),OAK=M(0xffffff,{map:oakT,roughness:.5}),BLK=M(0x1c1d1f,{roughness:.7});
  const dc=.285,BD=krBandData(false),BG=new THREE.BufferGeometry();
  BG.setAttribute('position',new THREE.Float32BufferAttribute(BD.pos,3));BG.setAttribute('uv',new THREE.Float32BufferAttribute(BD.uv,2));BG.setIndex(BD.idx);BG.computeVertexNormals();
  {const N=BG.attributes.normal;for(let r=0;r<BD.nr;r++){const a=r*BD.M,b=a+BD.M-1,x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)}N.needsUpdate=true}
@@ -2156,15 +2164,17 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
   const g=new THREE.ExtrudeGeometry(sp,{depth:w,bevelEnabled:false,curveSegments:4});g.rotateY(Math.PI/2);g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3());g.translate(-c.x,-c.y,-c.z);return g};
  const Y=new THREE.Vector3(0,1,0);
  const chair=()=>{const g=new THREE.Group(),sh=m=>{m.castShadow=m.receiveShadow=true;g.add(m);return m};
-  sh(new THREE.Mesh(BG,FAB));const st=sh(new THREE.Mesh(SG,FABS));st.position.set(0,.43,0);
+  sh(new THREE.Mesh(BG,FAB));const st=sh(new THREE.Mesh(SG,FABS));st.position.set(0,.4325,0);
   const bx=(w,h,d,x,y,z,m)=>{const q=sh(new THREE.Mesh(rbox(w,h,d),m||OAK));q.position.set(x,y,z);return q};
-  const leg=(x,pb,pt)=>{const A=new THREE.Vector3(x,pb[0],pb[1]-dc),B=new THREE.Vector3(x,pt[0],pt[1]-dc),D=B.clone().sub(A),L=D.length();D.normalize();
+  const leg=(xb,xt,pb,pt)=>{const A=new THREE.Vector3(xb,pb[0],pb[1]-dc),B=new THREE.Vector3(xt,pt[0],pt[1]-dc),D=B.clone().sub(A),L=D.length();D.normalize();
    const m=sh(new THREE.Mesh(new THREE.CylinderGeometry(.014,.0105,L,20),OAK));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,D);
-   const f=sh(new THREE.Mesh(new THREE.CylinderGeometry(.0108,.0108,.012,16),BLK));f.position.copy(A).addScaledVector(D,.006);f.quaternion.copy(m.quaternion)};
-  [-1,1].forEach(s=>{leg(s*.2275,[0,.058],[.665,.058+.2211*.665]);leg(s*.255,[0,.475],[.612,.475-.1142*.612])});
-  const yr=.4075,dF=.475-.1142*yr-dc,dR=.058+.2211*yr-dc;
-  bx(.485,.035,.02,0,yr,dF);bx(.45,.035,.02,0,yr,dR);
-  [-1,1].forEach(s=>{bx(.02,.035,dF-dR,s*.245,yr,(dF+dR)/2);const q=sh(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.004,12),BLK));q.rotation.x=Math.PI/2;q.position.set(s*.13,yr,dF+.012)});
+   const f=sh(new THREE.Mesh(new THREE.CylinderGeometry(.0108,.0108,.012,16),BLK));f.position.copy(A).addScaledVector(D,.006);f.quaternion.copy(m.quaternion);
+   const tb=sh(new THREE.Mesh(new THREE.BoxGeometry(.034,.004,.05),OAK));tb.position.copy(B).addScaledVector(D,-.002);tb.position.y=B.y-.002;};   /* plaska nakladka na gorze nogi (laczenie z oparciem, sruby C) */
+  /* RAMA wg instrukcji: dwie ramy w ksztalcie H (tylna 630 mm i przednia 590 mm; nogi lekko rozchylone na boki ku dolowi), kazda z poprzeczka wchodzaca miedzy nogi (konce przykrecone od zewnetrznej strony nog srubami A); na poprzeczkach leza dwa laczniki 270 x 30 x 20 mm (wewnatrz, przy koncach poprzeczek), na ktorych spoczywa siedzisko (sruby B od spodu) */
+  const yr=.395,dF=.475-.1142*yr-dc,dR=.058+.2211*yr-dc,xF=.255+.008*(1-yr/.612),xR=.2275+.008*(1-yr/.665);
+  [-1,1].forEach(sg=>{leg(sg*(.255+.008),sg*.255,[0,.475],[.612,.475-.1142*.612]);leg(sg*(.2275+.008),sg*.2275,[0,.058],[.665,.058+.2211*.665])});
+  bx(2*(xF-.0125),.035,.02,0,yr,dF);bx(2*(xR-.0125),.035,.02,0,yr,dR);
+  [-1,1].forEach(sg=>{bx(.03,.02,dF-dR-.02,sg*.2,yr+.0275,(dF+dR)/2);const q=sh(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.004,12),BLK));q.rotation.x=Math.PI/2;q.position.set(sg*.13,yr,dF+.012)});
   return g};
  const cx=12,cy=9,hw=.475,hl=1,tk=.08,F=.23,Bk=.285,CH=[],BL=window.__BLK=window.__BLK||[];
  const put=(x,y,th)=>{const g=chair();g.position.set(x,0,-y);g.rotation.y=th;scene.add(g);CH.push(g);
