@@ -4142,7 +4142,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
   mn=document.createElement('div'),MI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   let mT=null,mFor=null,EDIT=null;mn.id='wkm';mn.innerHTML=MI;
   const clampJ=(id,l,t)=>{const e=document.getElementById(id),w=e.offsetWidth,h=e.offsetHeight,vw=document.documentElement.clientWidth,vh=innerHeight;return[Math.max(6,Math.min(vw-w-6,l)),Math.max(6,Math.min(vh-h-6,t))]},
-   hit=(id,l,t)=>{const e=document.getElementById(id),w=e.offsetWidth,h=e.offsetHeight,rs=[],f=document.getElementById('fabm');if(f){const b=f.getBoundingClientRect();rs.push([b.left-8,b.top-8,b.right+8,b.bottom+8])}const o=document.getElementById(id==='wkj'?'wkl':'wkj');if(o&&o.offsetWidth){const b=o.getBoundingClientRect();rs.push([b.left-6,b.top-6,b.right+6,b.bottom+6])}return rs.some(r=>l<r[2]&&l+w>r[0]&&t<r[3]&&t+h>r[1])},
+   hit=(id,l,t)=>{const e=document.getElementById(id),w=e.offsetWidth,h=e.offsetHeight,rs=[],f=document.getElementById('fabm');if(f){const b=f.getBoundingClientRect();rs.push([b.left-8,b.top-8,b.right+8,b.bottom+8])}const o=document.getElementById(id==='wkj'?'wkl':'wkj');if(o&&o.offsetWidth){const b=o.getBoundingClientRect();rs.push([b.left-6,b.top-6,b.right+6,b.bottom+6])}{const sl=window.__actSlot&&window.__actSlot();if(sl)rs.push(sl)}return rs.some(r=>l<r[2]&&l+w>r[0]&&t<r[3]&&t+h>r[1])},
    put=(id,l,t)=>{const e=document.getElementById(id);e.style.left=l+'px';e.style.top=t+'px';e.style.right='auto';e.style.bottom='auto'},
    applyP=()=>{for(const id of ['wkj','wkl']){const q=JP[id],e=document.getElementById(id);if(!q||!e||!e.offsetWidth)continue;const c=clampJ(id,q[0]*document.documentElement.clientWidth,q[1]*innerHeight);put(id,c[0],c[1])}},
    showM=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),vw=document.documentElement.clientWidth;mFor=id;mn.innerHTML=EDIT===id?CK:MI;let t=r.top-54;if(t<8)t=r.bottom+8;mn.style.left=Math.max(8,Math.min(vw-54,r.left+r.width/2-23))+'px';mn.style.top=t+'px';mn.classList.add('show');clearTimeout(mT);if(EDIT===null)mT=setTimeout(hideM,5000)},
@@ -4354,11 +4354,12 @@ if(W){
   return (vx*fx+vy*fy)/l>.82};   /* przycisk tylko gdy gracz patrzy PRZODEM na obiekt: najblizszy punkt obiektu w waskim stozku (~35 st.) przed graczem; stojac bokiem (obiekt z boku) przycisku nie ma */
  const dist=(x,y,px,py)=>Math.hypot(x-px,y-py);
  let ACT=[];
- const layout=()=>{const R=['wkj','wkl'].map(id=>document.getElementById(id)).filter(e=>e&&e.offsetWidth).map(e=>e.getBoundingClientRect());
-  const jl=R.filter(r=>r.left+r.width/2<innerWidth/2).sort((p,q)=>q.right-p.right)[0],jr=R.filter(r=>r.left+r.width/2>=innerWidth/2).sort((p,q)=>p.left-q.left)[0];
-  const L=jl?jl.right:12,Rr=jr?jr.left:innerWidth-12,cx=document.documentElement.clientWidth/2,gap=2*Math.min(cx-L,Rr-cx)-14;   /* przycisk interakcji zawsze na osi ekranu (tej samej co 'Wyjdz ze spaceru'), szerokosc ogranicza blizszy joystick */
-  if(R.length&&gap>=86){box2.style.left=cx+'px';box2.style.width=Math.min(gap,230)+'px';box2.style.bottom=(innerHeight-Math.max(...R.map(r=>r.bottom)))+'px'}   /* na dole ekranu, w przerwie miedzy joystickami */
-  else{const top=R.length?Math.min(...R.map(r=>r.top)):innerHeight-190;box2.style.left='50%';box2.style.width='auto';box2.style.bottom=Math.max(70,innerHeight-top+10)+'px'}};   /* waski ekran: nad joystickami, nigdy na nich */
+ /* STALE miejsce przycisku interakcji (niezalezne od aktualnego polozenia joystickow - nie przesuwa sie, gdy gracz przestawia joystick): na osi ekranu nad 'Wyjdz ze spaceru'; gdy miedzy domyslnymi joystickami jest za waski pas (telefon), nad domyslnymi joystickami. Joysticki nie moga byc ustawione na tym miejscu (hit() w trybie edycji). */
+ const slot=()=>{const vw=document.documentElement.clientWidth,ex=document.getElementById('wkx'),eb=ex&&ex.offsetWidth?ex.getBoundingClientRect():null,sab=eb?Math.max(0,innerHeight-eb.bottom-14):0,strip=vw-2*144;
+  if(strip>=130){const w=Math.min(230,strip);return{x:vw/2,w,b:(eb?innerHeight-eb.top:52)+8}}
+  return{x:vw/2,w:0,b:186+sab+10}};
+ window.__actSlot=()=>{const q=slot(),ww=q.w||Math.min(230,document.documentElement.clientWidth-24);return[q.x-ww/2-6,innerHeight-q.b-96,q.x+ww/2+6,innerHeight-q.b+4]};
+ const layout=()=>{const q=slot();box2.style.left='50%';box2.style.width=q.w?q.w+'px':'auto';box2.style.bottom=q.b+'px'};
  const refresh=()=>{
   if(!W.on||CL.on){box2.style.display='none';ACT=[];return}
   const x=W.x,y=-W.z,att=!!window.ATTIC,p=H.open,moving=Math.abs(H.open-H.target)>1e-3,L=[];
