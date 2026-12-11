@@ -4412,6 +4412,19 @@ if(W){
  window.__RIDPICK={fire,hide,cur:()=>cur};
 })();
 
+/* PODWOJNE DOTKNIECIE = LEKKIE PRZYBLIZENIE (jak w galerii zdjec w telefonie): dwa szybkie dotkniecia w tym samym miejscu przyblizaja widok o ok. 30% w kierunku dotknietego punktu (jednokrotna jednokladnosc kamery i punktu patrzenia wzgledem tego punktu, kierunek patrzenia sie nie zmienia). Dotyczy ekranu dotykowego; nie dziala w trybie spaceru ani w widoku ortogonalnym. */
+{const cv=ren.domElement,ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),P=new THREE.Vector3(),n2=new THREE.Vector2();let d0=null,last=null,anim=0;
+ const stop=()=>{if(anim){cancelAnimationFrame(anim);anim=0}};
+ cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;stop();d0={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}},{passive:true});
+ cv.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!d0||d0.id!==e.pointerId)return;const t=performance.now(),mv=Math.hypot(e.clientX-d0.x,e.clientY-d0.y);d0=null;if(mv>10)return;
+  if(last&&t-last.t<320&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<32){last=null;zoomAt(e.clientX,e.clientY)}else last={x:e.clientX,y:e.clientY,t};},{passive:true});
+ function zoomAt(x,y){if(ORTHO||(window.WALK&&WALK.on)||(window.__MEASST&&window.__MEASST.on))return;
+  const r=cv.getBoundingClientRect();n2.set((x-r.left)/r.width*2-1,-((y-r.top)/r.height)*2+1);cam.updateMatrixWorld();ray.setFromCamera(n2,cam);
+  const tg=ctl.target,dist=cam.position.distanceTo(tg);pl.constant=-tg.y;
+  if(!ray.ray.intersectPlane(pl,P)||P.distanceTo(cam.position)>dist*3||P.distanceTo(cam.position)<.05)ray.ray.at(dist,P);
+  const f=.7,minD=Math.max(ctl.minDistance||0,.4);let k=1-f;if(dist*f<minD)k=1-minD/dist;if(k<=.001)return;
+  const p0=cam.position.clone(),t0=tg.clone(),p1=p0.clone().lerp(P,k),t1=t0.clone().lerp(P,k),T0=performance.now(),D=240;stop();
+  const step=now=>{const u=Math.min(1,(now-T0)/D),e=1-Math.pow(1-u,3);cam.position.lerpVectors(p0,p1,e);ctl.target.lerpVectors(t0,t1,e);ctl.update();dirty=true;anim=u<1?requestAnimationFrame(step):0};anim=requestAnimationFrame(step)}}
 /* ODSIEWANIE MALYCH OBIEKTOW (wydajnosc na slabszych komputerach): koszt klatki zalezy glownie od liczby wywolan rysowania (ok. 1900 siatek), nie od pikseli. Siatki o malej srednicy ekranowej sa wylaczane z widoku kamery (maska warstw; przy odswiezaniu cieni obowiazuje prog spoczynkowy): w spoczynku tylko to, co ma < ok. 1,2 px promienia (niewidoczne), podczas ruchu kamery prog rosnie zaleznie od zmierzonej plynnosci (na szybkim sprzecie nic nie znika). Raycast i pomiary dzialaja na obiektach widocznych. */
 {const CL=[],V=new THREE.Vector3(),lp=new THREE.Vector3(),lq=new THREE.Quaternion();let lastN=-1,tick=0,mvT=-1e9,was=false,ema=16,pT=0,thr=1.2,lv=0,red=false,rPR=1,lvT=0,lastAct=0,upg=false;const FR=[1,.85,.7,.5];
  /* DYNAMICZNA ROZDZIELCZOSC PODCZAS RUCHU: gdy klatki w ruchu sa wolne (>28 ms), rozdzielczosc renderu spada stopniami (x0,85 / 0,7 / 0,5, nie ponizej 0,5 px/px), a gdy jest bardzo plynnie (<11 ms) - rosnie; po zatrzymaniu kamery wraca pelna ostrosc. Telefony i szybkie komputery zostaja w pelnej rozdzielczosci. */
