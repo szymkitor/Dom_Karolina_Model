@@ -3389,7 +3389,12 @@ const lights={};
 function addLight(id,lens,spot,p,t){spot.position.copy(p);spot.target.position.copy(t);scene.add(spot,spot.target);const l=lights[id]=lights[id]||{on:true,spots:[],lenses:[]};l.spots.push(spot);l.lenses.push(lens)}
 const MAXL=(()=>{try{const gl=ren.getContext(),u=gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)||221;return Math.max(6,Math.min(10,Math.floor((u-90)/7)))}catch(e){return 10}})();
 /* budzet swiatel w shaderze: wszystkie wlaczone swiatla naraz = shader ze zbyt wieloma swiatlami (kompilacja trwa tak dlugo, ze apka sie zawiesza/resetuje); nadmiar swiatel zostaje wlaczony w UI (soczewki sie swieca), ale nie oswietla sceny */
-function applyBudget(){let n=0;[...new Set(['l4','l13','l11','l3','l1','l6','l9','l10','l12','l14',...Object.keys(lights)])].forEach(id=>{const L=lights[id];if(!L)return;L.spots.forEach(sp=>{const v=L.on&&n<MAXL;if(sp.visible!==v)sp.visible=v;if(v)n++})})}
+const bdCam=new THREE.Vector3(1e9,0,0);
+function applyBudget(){const on=[];Object.keys(lights).forEach(id=>{const L=lights[id];if(!L)return;L.spots.forEach(sp=>{if(L.on)on.push(sp);else if(sp.visible)sp.visible=false})});
+ /* zostaja swiatla z cieniem (ich liczba jest stala, wiec shader sie nie rekompiluje), a reszta miejsc do limitu to swiatla NAJBLIZSZE kamerze - wczesniej stala kolejnosc: po wlaczeniu wszystkich naraz lampy poza pierwszymi 6-10 (np. nad pompa ciepla, werandą) nie oswietlaly sceny nigdy, niezaleznie od tego, gdzie stoi kamera */
+ const cp=cam.position,sh=on.filter(x=>x.castShadow),pl=on.filter(x=>!x.castShadow).sort((a,b)=>a.position.distanceToSquared(cp)-b.position.distanceToSquared(cp)),keep=new Set(sh.concat(pl).slice(0,MAXL));
+ on.forEach(sp=>{const v=keep.has(sp);if(sp.visible!==v)sp.visible=v});bdCam.copy(cp)}
+window.__budgetTick=()=>{if(cam.position.distanceToSquared(bdCam)>.64){applyBudget();dirty=true}};
 function setL(id,on){const l=lights[id];l.on=on;if(id==='l14'&&window.__ledSync)__ledSync(on);{const n_=Object.values(lights).filter(q=>q.on).length,cap=Math.min(window.__prCap(),n_>=10?1.25:n_>=6?1.5:2);if(SIM.g>.5&&ren.getPixelRatio()>cap)ren.setPixelRatio(cap);else if(n_<6&&ren.getPixelRatio()<window.__prCap()&&SIM.g<=.5)ren.setPixelRatio(window.__prCap())}   /* duzo swiatel naraz = ciezki shader: nizsza rozdzielczosc */
 if(window.roomSync)roomSync();if(window.shAssign)shAssign();applyBudget();l.lenses.forEach(m=>{m.material.color.setHex(on?(m.userData.cOn||0xfff1cf):(m.userData.cOff||0x7d868c));if(m.userData.em!==undefined)m.material.emissive.setHex(on?m.userData.em:0)});$(id).classList.toggle('on',on);dirty=true;shReq=true;syncM()}
 // oprawa ścienna odchylona o 40° w dół; yaw: 0 = świeci w stronę +z (front domu), π = w stronę -z (tył)
@@ -4441,6 +4446,7 @@ if(/[?&]diag/.test(location.search)){const d=document.createElement('div');d.sty
  setInterval(()=>{const t=performance.now(),n=window.__rc,fps=(n-c0)*1000/(t-t0);c0=n;t0=t;const i=ren.info.render,cv=ren.domElement;
   d.textContent='GPU: '+g+'\nrender/s: '+fps.toFixed(1)+'  PR '+ren.getPixelRatio().toFixed(2)+'\ncanvas '+cv.width+'x'+cv.height+' ('+(cv.width*cv.height/1e6).toFixed(2)+' MP)  okno '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio+'\ncalls '+i.calls+'  tris '+(i.triangles/1e6).toFixed(2)+' M'},500)}
 (function loop(t){requestAnimationFrame(loop);
+ if(window.__budgetTick)__budgetTick();
  /* gdy otwarta jest nakladka renderu (ray tracing), caly raster, animacje i odtwarzanie czasu sa wstrzymane - inaczej co klatke rysowany jest ciezki widok pod nakladka i path tracer nie dostaje GPU (0 probek) */
  if(document.getElementById('ptov').classList.contains('show')){dirty=true;if(playing){playing=false;document.getElementById('pl').textContent='▶';document.getElementById('spr').style.display='none'}lastG=0;return}
  if(window.RL){const R=window.RL;if(R.p!==R.t){const d=R.t-R.p;R.p=Math.abs(d)<.002?R.t:R.p+d*.05;R.apply();ren.shadowMap.needsUpdate=true;dirty=true}}
