@@ -1332,7 +1332,7 @@ WB.length=0;nb.forEach(b=>WB.push(b))}
  /* wneka pod ościeżnice drzwi ukrytych ECLISSE Syntesis STANDARD 40 SLIM (kat. str. 86-91, bez gornej belki, do sciany murowanej) w otworze kuchnia - spizarka (os y 9,94, lico po stronie aneksu x 6,99): szczelina na boczne profile ramy (ksztalt wg przekroju z kat.): przy licu, kieszen na korpus profilu (glebokosc 12-41 mm od lica) i rowek na hak kotwiacy (do 52 mm); profile do wys. H1 = 2049 mm; swiatlo przejscia 800 x 2009 mm (nadproze 2,009 m), skrzydlo 816 x 2011 mm (od 6 mm nad posadzka) */
  {const YC=9.94,ZH=2.049,cutBox=(B,c)=>{const o=[0,1,2].map(k=>[Math.max(B[2*k],c[2*k]),Math.min(B[2*k+1],c[2*k+1])]);if(o.some(q=>q[1]-q[0]<1e-6))return[B];const out=[],r=B.slice();
    for(let k=0;k<3;k++){if(o[k][0]>r[2*k]+1e-9){const q=r.slice();q[2*k+1]=o[k][0];out.push(q)}if(o[k][1]<r[2*k+1]-1e-9){const q=r.slice();q[2*k]=o[k][1];out.push(q)}r[2*k]=o[k][0];r[2*k+1]=o[k][1]}return out},CUTS=[];
-  [-1,1].forEach(sg=>{const add=(x0,x1,l0,l1)=>{const a=YC+sg*l0,b=YC+sg*l1;CUTS.push([x0,x1,0,ZH,-Math.max(a,b),-Math.min(a,b)])};add(6.9453,6.99,.400,.4101);add(6.943,6.9453,.400,.4015);add(6.9446,6.9764,.4101,.439);add(6.9346,6.9446,.432,.439);add(6.9764,6.99,.4101,.417)});CUTS.push([6.9453,6.99,2.009,2.0195,-(YC+.4101),-(YC-.4101)]);   /* gorna szczelina na skrzydlo (bez gornej belki): swiatlo H 2009 mm, skrzydlo zachodzi o 8 mm */
+  [-1,1].forEach(sg=>{const add=(x0,x1,l0,l1,zt=ZH)=>{const a=YC+sg*l0,b=YC+sg*l1;CUTS.push([x0,x1,0,zt,-Math.max(a,b),-Math.min(a,b)])};add(6.9453,6.99,.400,.4101,2.019);add(6.943,6.9453,.400,.4015);add(6.9446,6.9764,.4101,.439);add(6.9346,6.9446,.432,.439);add(6.9764,6.99,.4101,.417,2.019)});CUTS.push([6.9453,6.99,2.009,2.019,-(YC+.4101),-(YC-.4101)]);   /* gorna szczelina na skrzydlo (bez gornej belki): swiatlo H 2009 mm, skrzydlo zachodzi o 8 mm */
  
   for(let i=PW.length-1;i>=0;i--){const B=PW[i];let L=[B];CUTS.forEach(c=>{L=L.flatMap(b=>cutBox(b,c))});if(L.length!==1||L[0]!==B)PW.splice(i,1,...L)}}
  wallSolid(PW,M(0xffffff,{roughness:.95}),'sciany_dzialowe','INTWALLS');window.IL=new THREE.PointLight(0xfff3e0,0,9,2);scene.add(IL);   /* latarka wnetrza: slabe swiatlo przy kamerze w trybie spaceru, tylko gdy stoimy w domu (daje cieniowanie scian bez swiatla slonecznego) */
@@ -1985,15 +1985,15 @@ GD.apply();DR.apply();document.getElementById('dd').onclick=()=>{DR.t=DR.t?0:1;d
   const fb=(sg,x0,x1,l0,l1,z0,z1,m)=>{const a=YC+sg*l0,b=YC+sg*l1,y0=Math.min(a,b),y1=Math.max(a,b),me=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,z1-z0,y1-y0),m);me.position.set((x0+x1)/2,(z0+z1)/2,-(y0+y1)/2);me.castShadow=me.receiveShadow=true;fg.add(me);statics.push(me)};
   [-1,1].forEach(sg=>{
    /* profil wg przekroju z kat. str. 85 (sciana murowana, otwierane na zewnatrz); l = odleglosc od osi otworu, krawedz skrzydla l = 0,408, glebokosc od lica sciany x = 6,99 - d */
-   fb(sg,6.9456,6.99,.4101,.4121,0,ZH,al);                /* scianka przednia profilu (2 mm, 44 mm w glab), szczelina 2 mm do skrzydla */
+   fb(sg,6.9456,6.99,.4101,.4121,0,2.019,al);                /* scianka przednia profilu (2 mm, 44 mm w glab), szczelina 2 mm do skrzydla */
    fb(sg,6.9453,6.9475,.400,.439,0,ZH,al);                /* polka tylna (zderzak skrzydla, 8 mm w swiatlo przejscia, luz 2,5 mm do tylu skrzydla) i gorna scianka korpusu */
    fb(sg,6.943,6.9453,.400,.4015,0,ZH,al);                /* odgiecie krawedzi polki */
    fb(sg,6.9742,6.9764,.4102,.439,0,ZH,al);               /* dno komory korpusu (14-16 mm od lica) */
    fb(sg,6.9446,6.9764,.437,.439,0,ZH,al);                /* zewnetrzna scianka korpusu (komora 29 mm) */
    fb(sg,6.9486,6.9742,.423,.4245,0,ZH,al);               /* zebro komory */
    fb(sg,6.9684,6.9698,.4102,.423,0,ZH,al);               /* przegroda komory (gniazdo zawiasu ANSELMI - ukryte) */
-   fb(sg,6.9764,6.979,.4121,.422,0,ZH,al);                /* zebra mocujace tynk */
-   fb(sg,6.9853,6.99,.4121,.417,0,ZH,al);                 /* stopka przy licu (listwa przytrzymujaca tynk) */
+   fb(sg,6.9764,6.979,.4121,.422,0,2.019,al);                /* zebra mocujace tynk */
+   fb(sg,6.9853,6.99,.4121,.417,0,2.019,al);                 /* stopka przy licu (listwa przytrzymujaca tynk) */
    fb(sg,6.9346,6.9446,.432,.4338,0,ZH,al);               /* hak kotwiacy */
    fb(sg,6.9346,6.9366,.432,.439,0,ZH,al)});
   /* skrzydlo 816 x 2011 x 40 mm: lokalnie a = od krawedzi zawiasow do klamki, b = wysokosc, c = od lica (c<0 w glab); wspolna grupa obracana wokol pionowej osi w narozu lica */
