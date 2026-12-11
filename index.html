@@ -2186,7 +2186,7 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
   const yr=.4175,dF=.475-.1142*yr-dc,dR=.058+.2211*yr-dc,xF=.255+.008*(1-yr/.612),xR=.2275+.008*(1-yr/.665);
   [-1,1].forEach(sg=>{leg(sg*(.255+.008),sg*.255,[0,.475],[.612,.475-.1142*.612]);leg(sg*(.2275+.008),sg*.2275,[0,.058],[.665,.058+.2211*.665])});
   bx(2*(xF-.0125),.03,.02,0,yr,dF);bx(2*(xR-.0125),.03,.02,0,yr,dR);
-  [-1,1].forEach(sg=>{bx(.02,.03,dF-dR-.02,sg*.232,yr,(dF+dR)/2);const q=sh(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.004,12),BLK));q.rotation.x=Math.PI/2;q.position.set(sg*.13,yr,dF+.012)});
+  [-1,1].forEach(sg=>{bx(.02,.03,dF-dR-.02,sg*.116,yr,(dF+dR)/2);const q=sh(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.004,12),BLK));q.rotation.x=Math.PI/2;q.position.set(sg*.116,yr,dF+.012)});
   return g};
  const cx=12,cy=9,hw=.475,hl=1,tk=.08,F=.23,Bk=.285,CH=[],BL=window.__BLK=window.__BLK||[];
  const put=(x,y,th)=>{const g=chair();g.position.set(x,0,-y);g.rotation.y=th;scene.add(g);CH.push(g);
