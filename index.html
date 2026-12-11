@@ -2161,8 +2161,21 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
   const g=new THREE.ExtrudeGeometry(shp,{depth:.015,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:6,curveSegments:6});g.rotateX(-Math.PI/2);g.translate(0,.02,0);return g})();
  const rbox=(w,h,d)=>{const r=Math.min(.007,h/2-.001,d/2-.001),sp=new THREE.Shape();sp.moveTo(-d/2+r,-h/2);sp.lineTo(d/2-r,-h/2);sp.quadraticCurveTo(d/2,-h/2,d/2,-h/2+r);sp.lineTo(d/2,h/2-r);sp.quadraticCurveTo(d/2,h/2,d/2-r,h/2);sp.lineTo(-d/2+r,h/2);sp.quadraticCurveTo(-d/2,h/2,-d/2,h/2-r);sp.lineTo(-d/2,-h/2+r);sp.quadraticCurveTo(-d/2,-h/2,-d/2+r,-h/2);
   const g=new THREE.ExtrudeGeometry(sp,{depth:w,bevelEnabled:false,curveSegments:4});g.rotateY(Math.PI/2);g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3());g.translate(-c.x,-c.y,-c.z);return g};
+ /* miekki cien kontaktowy pod kazdym krzeslem (wnetrze nie ma cieni od swiatel pokojowych): zaciemnienie pod siedziskiem, przy stopkach nog i delikatny cien oparcia; tekstura 0,8 x 0,8 m w ukladzie krzesla */
+ const SHT=(()=>{const W=320,c=document.createElement('canvas');c.width=c.height=W;const q=c.getContext('2d'),K=W/.8,X=x=>(x+.4)*K,Z=z=>(z+.4)*K;
+  const pw=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
+  try{q.filter='blur(7px)'}catch(e){}
+  q.strokeStyle='rgba(0,0,0,.13)';q.lineWidth=.075*K;q.lineCap='round';q.lineJoin='round';q.beginPath();
+  for(let k=0;k<=48;k++){const ph=Math.PI*k/48,x=-.25*pw(Math.cos(ph),2/3.4),d=.48*(1-Math.pow(Math.abs(Math.sin(ph)),2/3.4)),zz=d-.285;k?q.lineTo(X(x),Z(zz)):q.moveTo(X(x),Z(zz))}q.stroke();
+  try{q.filter='blur(14px)'}catch(e){}
+  q.fillStyle='rgba(0,0,0,.30)';q.beginPath();q.ellipse(X(0),Z(0),.19*K,.19*K,0,0,7);q.fill();
+  try{q.filter='blur(4px)'}catch(e){}
+  [[-.236,-.227],[.236,-.227],[-.263,.19],[.263,.19]].forEach(([x,z])=>{const g=q.createRadialGradient(X(x),Z(z),0,X(x),Z(z),.035*K);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(X(x)-.04*K,Z(z)-.04*K,.08*K,.08*K)});
+  return new THREE.CanvasTexture(c)})(),
+  SHM=new THREE.MeshBasicMaterial({map:SHT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,userData:{lnHid:1}});
  const Y=new THREE.Vector3(0,1,0);
  const chair=()=>{const g=new THREE.Group(),sh=m=>{m.castShadow=m.receiveShadow=true;g.add(m);return m};
+  {const kq=new THREE.Mesh(new THREE.PlaneGeometry(.8,.8),SHM);kq.rotation.x=-Math.PI/2;kq.position.set(0,.005,0);kq.renderOrder=2;kq.userData.hl=1;g.add(kq)}
   sh(new THREE.Mesh(BG,FAB));const st=sh(new THREE.Mesh(SG,FABS));st.position.set(0,.4325,0);
   const bx=(w,h,d,x,y,z,m)=>{const q=sh(new THREE.Mesh(rbox(w,h,d),m||OAK));q.position.set(x,y,z);return q};
   const leg=(xb,xt,pb,pt)=>{const A=new THREE.Vector3(xb,pb[0],pb[1]-dc),B=new THREE.Vector3(xt,pt[0],pt[1]-dc),D=B.clone().sub(A),L=D.length();D.normalize();
