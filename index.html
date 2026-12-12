@@ -4480,9 +4480,9 @@ if(W){
   return (vx*fx+vy*fy)/l>.82};   /* przycisk tylko gdy gracz patrzy PRZODEM na obiekt: najblizszy punkt obiektu w waskim stozku (~35 st.) przed graczem; stojac bokiem (obiekt z boku) przycisku nie ma */
  const dist=(x,y,px,py)=>Math.hypot(x-px,y-py);
  let ACT=[];
- /* STALE miejsce przycisku interakcji (niezalezne od aktualnego polozenia joystickow - nie przesuwa sie, gdy gracz przestawia joystick): na osi ekranu nad 'Wyjdz ze spaceru'; gdy miedzy domyslnymi joystickami jest za waski pas (telefon), nad domyslnymi joystickami. Joysticki nie moga byc ustawione na tym miejscu (hit() w trybie edycji). */
+ /* STALE miejsce przycisku interakcji (niezalezne od aktualnego polozenia joystickow - nie przesuwa sie, gdy gracz przestawia joystick): na osi ekranu nad 'Wyjdz ze spaceru'; gdy miedzy domyslnymi joystickami jest za waski pas (< 100 px, b. waskie telefony), nad domyslnymi joystickami; na typowym telefonie (pas ok. 114-134 px) przycisk stoi miedzy joystickami nad 'Wyjdz ze spaceru', dluzsze podpisy zawijaja sie do 2-3 wierszy. Joysticki nie moga byc ustawione na tym miejscu (hit() w trybie edycji). */
  const slot=()=>{const vw=document.documentElement.clientWidth,ex=document.getElementById('wkx'),eb=ex&&ex.offsetWidth?ex.getBoundingClientRect():null,sab=eb?Math.max(0,innerHeight-eb.bottom-14):0,strip=vw-2*144;
-  if(strip>=130){const w=Math.min(230,strip);return{x:vw/2,w,b:(eb?innerHeight-eb.top:52)+8}}
+  if(strip>=100){const w=Math.min(230,strip);return{x:vw/2,w,b:(eb?innerHeight-eb.top:52)+8}}
   return{x:vw/2,w:0,b:186+sab+10}};
  window.__actSlot=()=>{const q=slot(),ww=q.w||Math.min(230,document.documentElement.clientWidth-24);return[q.x-ww/2-6,innerHeight-q.b-96,q.x+ww/2+6,innerHeight-q.b+4]};
  const layout=()=>{const q=slot();box2.style.left='50%';box2.style.width=q.w?q.w+'px':'auto';box2.style.bottom=q.b+'px'};
