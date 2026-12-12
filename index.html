@@ -4316,28 +4316,33 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
   bi.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.6"/><circle cx="12" cy="7.7" r=".8" fill="currentColor" stroke-width="1.2"/></svg>';
   pn.id='wkip';pn.innerHTML='<button type="button" class="x" aria-label="Zamknij">×</button><h4>Ekran dotykowy</h4><ul><li>Lewy joystick – chodzenie</li><li>Prawy joystick lub przeciąganie palcem po ekranie – rozglądanie się</li><li>Przycisk przy obiekcie – otwórz / zamknij (drzwi, brama, okno, roleta)</li><li>Przytrzymaj joystick ok. pół sekundy, aby przesunąć go w inne miejsce</li><li>Ten bąbelek też można przesunąć</li></ul><h4>Klawiatura i mysz</h4><ul><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> lub strzałki – chodzenie</li><li><kbd>Shift</kbd> – szybszy chód</li><li>Przeciąganie myszką – rozglądanie się</li><li><kbd>E</kbd> – użyj najbliższego obiektu</li></ul>';
   document.body.append(bi,pn);
-  const VW=()=>document.documentElement.clientWidth,VH=()=>innerHeight,
+  const VW=()=>document.documentElement.clientWidth,VH=()=>innerHeight,ign=new Set(),
    rects=(slots)=>{const r=[];document.querySelectorAll('.fab,#clk,#wkj,#wkl,#wkx,#wkt,#wkc').forEach(e=>{if(!e.offsetWidth)return;const b=e.getBoundingClientRect();r.push([b.left-MG,b.top-MG,b.right+MG,b.bottom+MG])});
-    if(slots&&window.__fabSlots)window.__fabSlots().forEach(q=>{if(q.p&&!q.dis)r.push([q.p[0]-25-4,q.p[1]-25-4,q.p[0]+25+4,q.p[1]+25+4])});
+    if(slots&&window.__fabSlots)window.__fabSlots().forEach(q=>{if(q.p&&!q.dis){const a=[q.p[0]-25-4,q.p[1]-25-4,q.p[0]+25+4,q.p[1]+25+4];if(!ign.has(a.join()))r.push(a)}});
     if(slots&&window.__actSlot)r.push(window.__actSlot());return r},
-   ok=(l,t)=>l>=MG&&t>=MG&&l+SZ<=VW()-MG&&t+SZ<=VH()-MG&&!rects(true).some(r=>l<r[2]&&l+SZ>r[0]&&t<r[3]&&t+SZ>r[1]),
-   near=(l,t)=>{l=Math.max(MG,Math.min(VW()-SZ-MG,l));t=Math.max(MG,Math.min(VH()-SZ-MG,t));if(ok(l,t))return[l,t];let b=null,bd=1e9;for(let R=8;R<=Math.max(VW(),VH())&&!b;R+=8)for(let a=0;a<360;a+=10){const x=l+R*Math.cos(a*Math.PI/180),y=t+R*Math.sin(a*Math.PI/180);if(ok(x,y)){const d=Math.hypot(x-l,y-t);if(d<bd){bd=d;b=[x,y]}}}return b||[l,t]},
-   ST={v:(()=>{try{return JSON.parse(localStorage.getItem('walkI2')||'null')}catch(e){return null}})()},
-   save=()=>{const b=bi.getBoundingClientRect();ST.v=[b.left/VW(),b.top/VH()];try{localStorage.setItem('walkI2',JSON.stringify(ST.v))}catch(e){}},
+   ok=(l,t,ns)=>l>=MG&&t>=MG&&l+SZ<=VW()-MG&&t+SZ<=VH()-MG&&!rects(!ns).some(r=>l<r[2]&&l+SZ>r[0]&&t<r[3]&&t+SZ>r[1]),
+   near=(l,t,ns)=>{l=Math.max(MG,Math.min(VW()-SZ-MG,l));t=Math.max(MG,Math.min(VH()-SZ-MG,t));if(ok(l,t,ns))return[l,t];let b=null,bd=1e9;for(let R=8;R<=Math.max(VW(),VH())&&!b;R+=8)for(let a=0;a<360;a+=10){const x=l+R*Math.cos(a*Math.PI/180),y=t+R*Math.sin(a*Math.PI/180);if(ok(x,y,ns)){const d=Math.hypot(x-l,y-t);if(d<bd){bd=d;b=[x,y]}}}return b||[l,t]},
+   ST={v:(()=>{try{return JSON.parse(localStorage.getItem('walkI3')||'null')}catch(e){return null}})()},
+   save=()=>{const b=bi.getBoundingClientRect();ST.v=[b.left/VW(),b.top/VH()];try{localStorage.setItem('walkI3',JSON.stringify(ST.v))}catch(e){}},
    setP=(l,t)=>{bi.style.left=l+'px';bi.style.top=t+'px'};
   let open=false;
   const placeP=()=>{if(!open)return;const pw=Math.min(310,VW()-16),b=bi.getBoundingClientRect();pn.style.width=pw+'px';pn.style.maxHeight='none';const nat=pn.scrollHeight,obs=rects(false);obs.push([b.left-MG,b.top-MG,b.right+MG,b.bottom+MG]);const m=8,cx=b.left+SZ/2,cy=b.top+SZ/2,ov=(l,t,h)=>obs.some(r=>l<r[2]&&l+pw>r[0]&&t<r[3]&&t+h>r[1]);let best=null;
    for(let hh=Math.min(nat,VH()-2*m);hh>=Math.min(nat,140)&&!best;hh-=Math.max(20,Math.round(nat/10))){let bs=1e9;for(let l=m;l<=VW()-pw-m+.5;l+=8)for(let t=m;t<=VH()-hh-m+.5;t+=8){if(ov(l,t,hh))continue;const d=Math.hypot(l+pw/2-cx,t+hh/2-cy);if(d<bs){bs=d;best=[l,t,hh]}}}
    if(!best)best=[Math.max(m,Math.min(VW()-pw-m,b.left)),Math.max(m,Math.min(VH()-140-m,b.bottom+MG)),Math.min(nat,140)];pn.style.left=best[0]+'px';pn.style.top=best[1]+'px';pn.style.maxHeight=best[2]+'px'},
    toggle=()=>{open=!open;pn.classList.toggle('show',open);bi.classList.toggle('open',open);bi.setAttribute('aria-expanded',open?'true':'false');if(open)placeP();if(window.__fabLayout)window.__fabLayout()},
-   apply=()=>{if(!bi.offsetWidth)return;const xb=document.getElementById('wkx'),xr=xb&&xb.offsetWidth?xb.getBoundingClientRect():null;if(xr){SZ=Math.round(xr.height);bi.style.width=bi.style.height=SZ+'px'}const JI=ST.v,d=JI&&isFinite(JI[0])?[JI[0]*VW(),JI[1]*VH()]:(xr?[xr.right+8,xr.top]:[14,96]),q=near(d[0],d[1]);setP(q[0],q[1]);if(open)placeP()};
+   apply=()=>{if(!bi.offsetWidth)return;const xb=document.getElementById('wkx');let xr=xb&&xb.offsetWidth?xb.getBoundingClientRect():null;
+   if(xr){SZ=Math.round(xr.height);bi.style.width=bi.style.height=SZ+'px';
+    /* 'Wyjdz ze spaceru' + 'i' to jedna para: centrowana w poziomie, ale przesunieta w lewo tak, by 'i' zmiescilo sie obok (takze na waskim telefonie) i nie wchodzilo na glowny babelek */
+    const ew=xb.offsetWidth,P=ew+8+SZ,fb=document.getElementById('fabm'),fr=fb&&fb.offsetWidth?fb.getBoundingClientRect():null,lim=fr&&fr.right>VW()/2&&fr.bottom>VH()-100?fr.left-MG-MG:VW()-12,pl=Math.max(12,Math.min((VW()-P)/2,lim-P));
+    xb.style.left=(pl+ew/2)+'px';xr=xb.getBoundingClientRect()}
+   const JI=ST.v,def=!(JI&&isFinite(JI[0])),d=def?(xr?[xr.right+8,xr.top]:[14,96]):[JI[0]*VW(),JI[1]*VH()],q=near(d[0],d[1],def);setP(q[0],q[1]);if(open)placeP();if(window.__fabLayout)window.__fabLayout()};
   window.__walkInfoApply=apply;window.__walkInfoClose=()=>{if(open)toggle()};
   pn.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();toggle()});['pointerdown','touchstart'].forEach(t=>pn.addEventListener(t,e=>e.stopPropagation()));
   let pid=null,sx=0,sy=0,ol=0,ot=0,mv=false,cl=0,ct=0;
-  bi.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;const b=bi.getBoundingClientRect();ol=cl=b.left;ot=ct=b.top;mv=false;try{bi.setPointerCapture(pid)}catch(x){}e.stopPropagation()});
+  bi.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;const b=bi.getBoundingClientRect();ol=cl=b.left;ot=ct=b.top;mv=false;ign.clear();if(window.__fabSlots)window.__fabSlots().forEach(q=>{if(q.p&&!q.dis){const a=[q.p[0]-29,q.p[1]-29,q.p[0]+29,q.p[1]+29];if(b.left<a[2]&&b.right>a[0]&&b.top<a[3]&&b.bottom>a[1])ign.add(a.join())}});try{bi.setPointerCapture(pid)}catch(x){}e.stopPropagation()});
   const mvTo=(l,t)=>{const n=Math.max(1,Math.ceil(Math.hypot(l-cl,t-ct)/4));let x0=cl,y0=ct;for(let i=1;i<=n;i++){const x=x0+(l-x0)*i/n,y=y0+(t-y0)*i/n;if(ok(x,y)){cl=x;ct=y}else{if(ok(x,ct))cl=x;else if(ok(cl,y))ct=y;else break}}};   /* krokami co 4 px: nie 'przeskakuje' przez inne babelki */
   bi.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<7)return;mv=true;mvTo(ol+dx,ot+dy);setP(cl,ct);if(open)placeP()});
-  const end=e=>{if(e.pointerId!==pid)return;pid=null;if(mv){save();if(window.__fabLayout)window.__fabLayout()}else toggle()};
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;ign.clear();if(mv){save();if(window.__fabLayout)window.__fabLayout()}else toggle()};
   bi.addEventListener('pointerup',end);bi.addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;pid=null;if(mv)save()});
   addEventListener('resize',()=>{if(W.on)apply()});addEventListener('keydown',e=>{if(e.key==='Escape'&&open)toggle()});
   window.__walkInfoReapply=apply}
