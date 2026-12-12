@@ -4317,7 +4317,7 @@ const fv=new THREE.Vector3();let lastR=0,ema=16,nS=0,lastG=0;
   pn.id='wkip';pn.innerHTML='<button type="button" class="x" aria-label="Zamknij">×</button><h4>Ekran dotykowy</h4><ul><li>Lewy joystick – chodzenie</li><li>Prawy joystick lub przeciąganie palcem po ekranie – rozglądanie się</li><li>Przycisk przy obiekcie – otwórz / zamknij (drzwi, brama, okno, roleta)</li><li>Przytrzymaj joystick ok. pół sekundy, aby przesunąć go w inne miejsce</li><li>Ten bąbelek też można przesunąć</li></ul><h4>Klawiatura i mysz</h4><ul><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> lub strzałki – chodzenie</li><li><kbd>Shift</kbd> – szybszy chód</li><li>Przeciąganie myszką – rozglądanie się</li><li><kbd>E</kbd> – użyj najbliższego obiektu</li></ul>';
   document.body.append(bi,pn);
   const VW=()=>document.documentElement.clientWidth,VH=()=>innerHeight,ign=new Set(),
-   rects=(slots)=>{const r=[];document.querySelectorAll('.fab,#clk,#wkj,#wkl,#wkx,#wkt,#wkc').forEach(e=>{if(!e.offsetWidth)return;const b=e.getBoundingClientRect();r.push([b.left-MG,b.top-MG,b.right+MG,b.bottom+MG])});
+   rects=(slots)=>{const r=[];document.querySelectorAll('.fab,#clk,#wkj,#wkl,#wkx,#wkt,#wkc').forEach(e=>{if(!e.offsetWidth||(e.classList.contains('sub')&&!e.classList.contains('show')))return;const b=e.getBoundingClientRect();r.push([b.left-MG,b.top-MG,b.right+MG,b.bottom+MG])});
     if(slots&&window.__fabSlots)window.__fabSlots().forEach(q=>{if(q.p&&!q.dis){const a=[q.p[0]-25-4,q.p[1]-25-4,q.p[0]+25+4,q.p[1]+25+4];if(!ign.has(a.join()))r.push(a)}});
     if(slots&&window.__actSlot)r.push(window.__actSlot());return r},
    ok=(l,t,ns)=>l>=MG&&t>=MG&&l+SZ<=VW()-MG&&t+SZ<=VH()-MG&&!rects(!ns).some(r=>l<r[2]&&l+SZ>r[0]&&t<r[3]&&t+SZ>r[1]),
