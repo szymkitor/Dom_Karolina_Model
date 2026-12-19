@@ -2303,7 +2303,7 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
    P(bx(.06,.06,.012),wwM,0,YG,.006);P(bx(.03,.0016,.004),wkM,0,YG-.0305,.004);   /* wejscie tasmy w sciane na wysokosci bebna rolety (os bebna 2,32 m) */
    scene.add(g);return g};
  WN.forEach(([nm,cy0,cw])=>{const B=mkS(cy0,nm);mkW('x',9.35,cw);bs.push(B)});   /* os rolety = os okna */
- if(window.RL)mkW('y',20.9,5.95);   /* okno tylne sypialni (istniejaca roleta): zwijacz przy prawej krawedzi okna (x 5,90) */
+ if(window.RL)mkW('y',20.9,4.85);   /* okno tylne sypialni (waskie, istniejaca roleta): zwijacz przy lewej krawedzi okna (x 4,90) */
  window.BLINDS=bs;
  /* przyciski w Elementy (bl0..bl3) */
  const ids=['bl0','bl1'];bs.forEach((B,i)=>{const b=document.getElementById(ids[i]);if(!b)return;b.onclick=()=>{B.t=B.t?0:1;b.classList.toggle('on',!!B.t)};B.btn=b})}
