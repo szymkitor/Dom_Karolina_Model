@@ -2287,7 +2287,7 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
     let n=0;for(let y=yT-PIT;y>yT-h+.004;y-=PIT){lp.set([X(.08)+.0075,y,-(c-wC/2),X(.08)+.0075,y,-(c+wC/2)],n*6);n++;if(n>=NL)break}lg.setDrawRange(0,n*2);lg.attributes.position.needsUpdate=true}};
   B.apply();return B};
  /* ZWIJACZE TASMOWE od wnetrza: natynkowy zwijacz wg rysunku producenta: wysuniecie 121 mm, wysokosc obudowy 123 mm (146 mm z uszami), szerokosc 25 mm; wg zdjec produktu: obudowa stoi PROSTOPADLE do sciany (waski bok 25 mm wzdluz sciany, wystaje 121 mm w glab pokoju), uszka z otworami (gora/dol) przylegaja do sciany; czarna tasma 24 mm wchodzi w gorna scianke przy przednim koncu i biegnie ukosnie do wejscia w sciane na wysokosci bebna rolety; os zwijacza 0,93 m nad podloga (tuz nad parapetem) */
- const wwM=M(0xf4f4f0,{roughness:.42}),wbM=M(0xc9c9c5,{roughness:.5}),wkM=M(0x16171a,{roughness:.85,side:THREE.DoubleSide}),wsM=M(0x9a9da0,{roughness:.35,metalness:.7}),YC=.93,YG=2.32,
+ const wwM=M(0xd2d2cd,{roughness:.68}),wbM=M(0xb0b0ac,{roughness:.7}),wkM=M(0x16171a,{roughness:.85,side:THREE.DoubleSide}),wsM=M(0x9a9da0,{roughness:.35,metalness:.7}),YC=.93,YG=2.32,
  wsh=k=>{const P=[[0,-.0615],[.085,-.0615],[.11,-.048],[.121,-.028],[.121,.028],[.113,.04],[.095,.05],[.045,.0615],[0,.0615]],sx=(.121-2*k)/.121,sy=(.123-2*k)/.123,s=new THREE.Shape();   /* profil boczny: x = wysuniecie od sciany, y = wysokosc */
   P.forEach((p,i)=>{const x=.0605+(p[0]-.0605)*sx,y=p[1]*sy;i?s.lineTo(x,y):s.moveTo(x,y)});s.closePath();return s},
  mkW=(ax,wall,c)=>{const g=new THREE.Group();if(ax=='x'){g.position.set(wall,0,-c);g.rotation.y=-Math.PI/2}else g.position.set(c,0,-wall);   /* lokalnie: x wzdluz sciany, y wysokosc, z od sciany do pokoju */
