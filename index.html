@@ -1806,12 +1806,13 @@ U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.
    for(let k=0;k<90;k++){const x0=r()*W,y0=r()*H,l=40+r()*160,wv=(r()-.5)*6;x.strokeStyle='rgba('+(r()<.5?'35,18,8':'120,76,42')+','+(.10+.16*r())+')';x.lineWidth=.6+r()*1.2;x.beginPath();x.moveTo(x0,y0);for(let y=0;y<=l;y+=8)x.lineTo(x0+wv*Math.sin(y*.05+k)+(y*.01),y0+y);x.stroke()}
    for(let k=0;k<6;k++){const cx=40+r()*176,cy=40+r()*430;for(let j=1;j<=5;j++){x.strokeStyle='rgba(100,58,26,'+(.12-j*.015)+')';x.lineWidth=1;x.beginPath();x.ellipse(cx,cy,5+j*5,30+j*26,0,0,7);x.stroke()}}
    const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t})();
-  const oakM=M(0xffffff,{map:oakTx,roughness:.55}),
+  const oakM=frM,plU=(xc,zc2,w2,h2,t,off,m)=>add(fUV(new THREE.BoxGeometry(w2,h2,t)),m,xc,zc2,-(ac+o.s*off),false),   /* okleina skrzydla = ta sama co ramy okienne (Winchester, material frM) */
+  
    mosM=M(0x0a0a0b,{roughness:.4,metalness:.1}),frgM=M(0xc9cfd3,{roughness:.4,metalness:0}),
    sx=a+.16,fW=.21,gW=.11;   /* srodek pasa szyby: ok. 63-78% szerokosci skrzydla liczac od zawiasow */
   /* skrzydlo: forniroawane pola po obu stronach pionowej czarnej ramki; w ramce szyba PRZEZROCZYSTA (widoczna z obu stron, ciemna uszczelka dookola) */
   const x0L=a-.472,x1R=a+.472,bL=sx-fW/2,bR=sx+fW/2,gz0=Lz1-Lh*.89,gz1=Lz1-Lh*.118,gcx=sx,gcz=(gz0+gz1)/2,gh=gz1-gz0,fb=(fW-gW)/2;
-  pl((x0L+bL)/2,Lc,bL-x0L,Lh+.002,.07,.05,oakM);pl((bR+x1R)/2,Lc,x1R-bR,Lh+.002,.07,.05,oakM);   /* pola fornirowane (lico .085 od osi ramy) */
+  plU((x0L+bL)/2,Lc,bL-x0L,Lh+.002,.07,.05,oakM);plU((bR+x1R)/2,Lc,x1R-bR,Lh+.002,.07,.05,oakM);   /* pola fornirowane (lico .085 od osi ramy) */
   pl(sx,(gz1+Lz1)/2,fW,Lz1-gz1,.074,.05,mosM);pl(sx,(Lz0+gz0)/2,fW,gz0-Lz0,.074,.05,mosM);   /* czarna ramka: gora i dol */
   [-1,1].forEach(k=>pl(sx+k*(gW/2+fb/2),gcz,fb,gh,.074,.05,mosM));   /* czarna ramka: boki szyby */
   pl(gcx,gcz,gW,gh,.012,.05,glM);   /* szyba w skrzydle - przezroczysta */
