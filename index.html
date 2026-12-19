@@ -3690,6 +3690,19 @@ const ROOMLAMPS=[
    const r=new THREE.Mesh(new THREE.TorusGeometry(.155,.006,6,32),rim);r.rotation.x=Math.PI/2;r.position.set(x,CY-.036,-y);scene.add(r);statics.push(r);
    const gm=new THREE.MeshBasicMaterial({color:0xd9dcde});gm.userData={cOn:0xfff3d0,cOff:0xd9dcde};const d=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.006,32),gm);d.position.set(x,CY-.0385,-y);scene.add(d);bulbs.push(d)});
   lights[id]={on:false,spots:[],lenses:bulbs}})}
+/* WENTYLACJA MECHANICZNA (rekuperacja) wg rzutu parteru A-1, legenda "Rozmieszczenie wentylacji mechanicznej": nawiewniki (strzalki na zewnatrz) i wywiewniki (strzalki do srodka) w suficie, spod stropu +2,70 m; biale zawory/anemostaty fi 125. Pozycje odczytane z rysunku (rzut obrocony: poziomo = y modelu, pionowo = x; skala 1:100; y = (px-401,8)/43,42 m, x = (py-216,4)/43,42 m). Garaz: wentylacja grawitacyjna (bez zaworow w suficie). */
+{const VW=M(0xf4f4f0,{roughness:.42,side:THREE.DoubleSide}),VK=M(0x1f2224,{roughness:.8,side:THREE.DoubleSide}),ZCV=2.70,
+ lat=(pts,seg)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg||28),
+ /* nawiewnik: anemostat talerzowy - kolnierz przy suficie, wysoka obejma, talerz z krawedzia i piasta w srodku (szczelina nawiewu miedzy talerzem a obejma) */
+ NG=[lat([[.066,0],[.094,0],[.094,-.005],[.066,-.005],[.066,0]]),lat([[.064,-.005],[.069,-.005],[.069,-.024],[.064,-.024],[.064,-.005]]),lat([[0,-.0135],[.050,-.0135],[.056,-.0155],[.056,-.0195],[.050,-.022],[0,-.022]]),lat([[0,-.022],[.012,-.022],[.012,-.0275],[0,-.0275]])],
+ /* wywiewnik: zawor wywiewny (dysk regulacyjny) - kolnierz, niska obejma, plaski dysk z gwintowana piasta */
+ WG=[lat([[.062,0],[.089,0],[.089,-.0045],[.062,-.0045],[.062,0]]),lat([[.060,-.0045],[.064,-.0045],[.064,-.013],[.060,-.013],[.060,-.0045]]),lat([[0,-.010],[.050,-.010],[.050,-.0145],[.045,-.016],[0,-.016]]),lat([[0,-.016],[.010,-.016],[.010,-.0195],[0,-.0195]])],
+ DK=new THREE.CircleGeometry(.066,28).rotateX(Math.PI/2),
+ mk=(kind,x,y)=>{const G=kind=='N'?NG:WG,add1=(g,m,dy)=>{const q=new THREE.Mesh(g,m);q.position.set(x,ZCV+(dy||0),-y);scene.add(q);statics.push(q);return q};
+  G.forEach(g=>add1(g,VW));add1(DK,VK,-.0008)};   /* ciemne tlo: widoczna szczelina miedzy talerzem a obejma */
+ window.VENTS=[['N',2.26,11.27],['N',8.54,16.83],['N',2.91,16.46],['N',8.54,18.55],['N',13.64,3.73],['N',13.64,6.87],['N',1.06,7.45],   /* nawiew: pokoj 6 (gabinet), 5, 4, sypialnia 3, salon x2 (przy oknach), pom. techniczne */
+  ['W',2.25,18.30],['W',2.25,9.57],['W',2.25,20.0],['W',6.39,9.24],['W',7.07,12.57],['W',2.29,7.43]];   /* wywiew: lazienka 8, lazienka 9, garderoba 7, spizarka 10, aneks kuchenny 2, pom. techniczne 13 */
+ VENTS.forEach(v=>mk(v[0],v[1],v[2]))}
 /* cienie od sztucznych swiatel: kazde swiatlo z cieniem dolacza do shadera tekstury i zmienne (varying), a przelaczenie liczby cieni przekompilowuje materialy - za duzo cieni naraz = wolne wlaczanie swiatel albo bledy shadera na telefonach. Dlatego naraz cien rzuca tylko kilka WLACZONYCH swiatel (wg priorytetu), budzet zalezy od karty */
 {const gl=ren.getContext(),MV=(gl&&gl.getParameter&&gl.getParameter(gl.MAX_VARYING_VECTORS))||15,MT=(ren.capabilities&&ren.capabilities.maxTextures)||16,MAXC=Math.max(2,Math.min(3,MV-8,MT-8));
  const cfg=(l,sz,nr)=>{l.shadow.mapSize.set(sz,sz);if(l.isSpotLight){l.shadow.camera.near=nr;l.shadow.camera.far=18;l.shadow.bias=-.0008;l.shadow.normalBias=.02}else{l.shadow.camera.near=.12;l.shadow.camera.far=9;l.shadow.bias=-.002}return l};
