@@ -497,7 +497,7 @@ let ORTHO=false,ORHH=0;
 function applyProj(){if(!ORTHO)return;const d=cam.position.distanceTo(ctl.target),hh=d*Math.tan(cam.fov*Math.PI/360),hw=hh*cam.aspect;cam.projectionMatrix.makeOrthographic(-hw,hw,hh,-hh,cam.near,cam.far);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();ORHH=hh}
 function setProj(o){ORTHO=o;if(!o){ORHH=0;cam.updateProjectionMatrix()}dirty=true}
 const LN={on:false,built:false,ls:[],sw:[],hid:[],occ:null,lm:null,pav:null},LNX=[];window.FOOT=[];   /* obrysy budynkow w rzucie [x,y] wg zewnetrznego lica elewacji - tryb liniowy pokazuje przerywane linie spod dachu tylko POZA tymi obrysami (czyli pod okapami) */
-function lnEdges(g,thr){const pa=g.attributes.position,idx=g.index,n=idx?idx.count:pa.count,T=Math.floor(n/3);if(!T||T>700000)return null;
+async function lnEdges(g,thr,YF){const pa=g.attributes.position,idx=g.index,n=idx?idx.count:pa.count,T=Math.floor(n/3);if(!T||T>700000)return null;
  const key=new Map(),vp=[],vid=new Int32Array(pa.count);
  for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i),k=Math.round(x*1e4)+','+Math.round(y*1e4)+','+Math.round(z*1e4);let id=key.get(k);if(id===undefined){id=vp.length/3;key.set(k,id);vp.push(x,y,z)}vid[i]=id}
  const tv=[],nr=[];let allUp=true;
@@ -525,7 +525,7 @@ function lnEdges(g,thr){const pa=g.attributes.position,idx=g.index,n=idx?idx.cou
   let c=tv[3*f];if(c===a||c===b)c=tv[3*f+1];if(c===a||c===b)c=tv[3*f+2];
   if((vp[3*c]-vp[3*a])*ox+(vp[3*c+1]-vp[3*a+1])*oy+(vp[3*c+2]-vp[3*a+2])*oz>0){ox=-ox;oy=-oy;oz=-oz}return[ox,oy,oz]};
  const ct=Math.cos(thr*Math.PI/180),out=[],OFF=.012;
- em.forEach(l=>{if(!built)build();const a=l[0],b=l[1],nf=l.length-2,ax=vp[3*a],ay=vp[3*a+1],az=vp[3*a+2],dx=vp[3*b]-ax,dy=vp[3*b+1]-ay,dz=vp[3*b+2]-az,Ln=Math.hypot(dx,dy,dz);if(Ln<1e-6)return;
+ let TT=performance.now();for(const l of em.values()){if(YF&&performance.now()-TT>30){await YF();TT=performance.now()}if(!built)build();const a=l[0],b=l[1],nf=l.length-2,ax=vp[3*a],ay=vp[3*a+1],az=vp[3*a+2],dx=vp[3*b]-ax,dy=vp[3*b+1]-ay,dz=vp[3*b+2]-az,Ln=Math.hypot(dx,dy,dz);if(Ln<1e-6)continue;
   const info=[];for(let i=2;i<l.length;i++)info.push({f:l[i],o:outd(l[i],a,b)});
   const dot=(f,o)=>nr[3*f]*o[0]+nr[3*f+1]*o[1]+nr[3*f+2]*o[2],N=Math.min(80,Math.max(1,Math.ceil(Ln/.04)));
   const visAt=t=>{const px=ax+dx*t,py=ay+dy*t,pz=az+dz*t,cont=[];
@@ -540,7 +540,7 @@ function lnEdges(g,thr){const pa=g.attributes.position,idx=g.index,n=idx?idx.cou
   const bis=(t0,v0,t1)=>{for(let it=0;it<7;it++){const tm=(t0+t1)/2;if(visAt(tm)===v0)t0=tm;else t1=tm}return(t0+t1)/2};
   const vs=[];for(let k=0;k<N;k++)vs.push(visAt((k+.5)/N));
   let st=-1;for(let k=0;k<N;k++){if(vs[k]&&st<0)st=k===0?0:bis((k-.5)/N,false,(k+.5)/N);
-   if(st>=0&&(!vs[k+1]||k===N-1)){const en=k===N-1?1:bis((k+.5)/N,true,(k+1.5)/N);if(en-st>.002/Ln)out.push(ax+dx*st,ay+dy*st,az+dz*st,ax+dx*en,ay+dy*en,az+dz*en);st=-1}}});
+   if(st>=0&&(!vs[k+1]||k===N-1)){const en=k===N-1?1:bis((k+.5)/N,true,(k+1.5)/N);if(en-st>.002/Ln)out.push(ax+dx*st,ay+dy*st,az+dz*st,ax+dx*en,ay+dy*en,az+dz*en);st=-1}}}
  if(!out.length)return null;const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(out,3));return eg}
 function lnSlice(P,y0){const o=[],n=P.length/9;for(let t=0;t<n;t++){const b=t*9,y=[P[b+1],P[b+4],P[b+7]];if(Math.min(y[0],y[1],y[2])>=y0-1e-4||Math.max(y[0],y[1],y[2])<=y0+1e-4)continue;
   const pts=[];for(let i=0;i<3;i++){const j=(i+1)%3,ya=y[i]-y0,yb=y[j]-y0;if((ya<0&&yb>0)||(ya>0&&yb<0)){const k=ya/(ya-yb);pts.push(P[b+3*i]+(P[b+3*j]-P[b+3*i])*k,y0,P[b+3*i+2]+(P[b+3*j+2]-P[b+3*i+2])*k)}else if(Math.abs(ya)<=1e-4&&Math.abs(yb)>1e-4)pts.push(P[b+3*i],y0,P[b+3*i+2])}
@@ -548,7 +548,7 @@ function lnSlice(P,y0){const o=[],n=P.length/9;for(let t=0;t<n;t++){const b=t*9,
 function lnDrop(e){const a=e.attributes.position.array,o=[];for(let i=0;i<a.length;i+=6){const x0=a[i],y0=a[i+1],z0=a[i+2],x1=a[i+3],y1=a[i+4],z1=a[i+5];
   if(Math.abs(x0-6.8)<.012&&Math.abs(x1-6.8)<.012&&z0<.05&&z1<.05&&z0>-3.1&&z1>-3.1&&Math.abs(y1-y0)>.05)continue;   // pionowa linia przy kinkiecie, na prawo od bramy garazowej
   o.push(x0,y0,z0,x1,y1,z1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o,3));return g}
-function lnBuild(){if(LN.built)return;LN.built=true;LN.occ=new THREE.MeshBasicMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:1.5,side:THREE.DoubleSide});LN.lm=new THREE.LineBasicMaterial({color:0x10151a});LN.ghost=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
+async function lnBuild(YF){if(LN.built)return;LN.built=true;LN.occ=new THREE.MeshBasicMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:1.5,side:THREE.DoubleSide});LN.lm=new THREE.LineBasicMaterial({color:0x10151a});LN.ghost=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
  {const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,512);x.strokeStyle='#3a4046';x.lineWidth=2;const bw=102.4,bh=51.2;   // kostka 20 x 10 cm w uklad. polowkowym, kafelek 1 x 1 m (jak tekstura kolorowa)
   for(let r=0;r<10;r++)for(let k=-1;k<6;k++){const ox=(r%2)*bw/2;x.strokeRect(k*bw+ox+1,r*bh+1,bw,bh)}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;LN.pav=new THREE.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:1.5,side:THREE.DoubleSide})}
@@ -588,13 +588,13 @@ function lnBuild(){if(LN.built)return;LN.built=true;LN.occ=new THREE.MeshBasicMa
  const hlA=o=>{for(let p=o;p;p=p.parent)if(p.userData&&p.userData.hl)return true;return false};const grp=new Map();
  ms.forEach(o=>{const m=o.material;if(!o.userData.stat||Array.isArray(m)||o.userData.plant||(m&&m.userData&&m.userData.plant)||hlA(o)||(m&&m.blending===THREE.AdditiveBlending)||!o.geometry.attributes.position)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius>150)return;
   const k=(m.color?m.color.getHex():0)+'|'+(m.map?m.map.uuid:'')+'|'+!!m.transparent;let g=grp.get(k);if(!g){g=[];grp.set(k,g)}g.push(o);o.userData.lnG=1});
- grp.forEach(list=>{let nv=0;list.forEach(o=>nv+=o.geometry.attributes.position.count);const P=new Float32Array(nv*3);let off=0;list.forEach(o=>{const a=o.geometry.attributes.position.array;P.set(a,off);off+=a.length});
-  const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P,3));let e=lnEdges(bg,12);const gs=lnSlice(P,G0);if(e)e=lnDrop(e);if(gs.length){const pe=e?Array.from(e.attributes.position.array):[];e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(pe.concat(gs),3))}if(!e)return;
-  const ls=new THREE.LineSegments(e,LN.lm);ls.visible=false;ls.userData.ln=1;ls.frustumCulled=false;scene.add(ls);LN.ls.push(ls);hid(ls,list[0],false)});
- ms.forEach(o=>{if(o.isInstancedMesh||hlA(o)||o.userData.lnG)return;const m=o.material,g=o.geometry;if(!g.attributes.position||(m&&!Array.isArray(m)&&m.blending===THREE.AdditiveBlending))return;
-  if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius>150)return;
-  if(o.userData.plant||(m&&m.userData&&m.userData.plant))return;let e=cache.get(g.uuid);if(e===undefined){e=lnEdges(g,12);cache.set(g.uuid,e)}if(!e)return;
-  const ls=new THREE.LineSegments(e,LN.lm);ls.visible=false;ls.userData.ln=1;o.add(ls);LN.ls.push(ls);hid(ls,o,true)})}
+ for(const list of grp.values()){let nv=0;list.forEach(o=>nv+=o.geometry.attributes.position.count);const P=new Float32Array(nv*3);let off=0;list.forEach(o=>{const a=o.geometry.attributes.position.array;P.set(a,off);off+=a.length});
+  const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P,3));let e=null;try{e=await lnEdges(bg,12,YF)}catch(x){console.warn('lnEdges grupa',x)}const gs=lnSlice(P,G0);if(e)e=lnDrop(e);if(gs.length){const pe=e?Array.from(e.attributes.position.array):[];e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(pe.concat(gs),3))}if(!e)continue;
+  const ls=new THREE.LineSegments(e,LN.lm);ls.visible=false;ls.userData.ln=1;ls.frustumCulled=false;scene.add(ls);LN.ls.push(ls);hid(ls,list[0],false)}
+ for(const o of ms){if(o.isInstancedMesh||hlA(o)||o.userData.lnG)continue;const m=o.material,g=o.geometry;if(!g.attributes.position||(m&&!Array.isArray(m)&&m.blending===THREE.AdditiveBlending))continue;
+  if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius>150)continue;
+  if(o.userData.plant||(m&&m.userData&&m.userData.plant))continue;let e=cache.get(g.uuid);if(e===undefined){try{e=await lnEdges(g,12,YF)}catch(x){console.warn('lnEdges mesh',x);e=null}cache.set(g.uuid,e)}if(!e)continue;
+  const ls=new THREE.LineSegments(e,LN.lm);ls.visible=false;ls.userData.ln=1;o.add(ls);LN.ls.push(ls);hid(ls,o,true)}}
 function lnMat(m){if(Array.isArray(m))return m.map(lnMat);return (m===fenM||m===glassM||m===roofGlass)?LN.ghost:(m===pvM||m===pvD)?LN.pav:(m&&m.userData&&m.userData.lnTex&&LN[m.userData.lnTex])||(m&&m.userData&&m.userData.lnRoof?LN.roofO:LN.occ)}
 function lnSet(on){if(on===LN.on)return;if(on){lnBuild();LN.sw=[];LN.hid=[];if(window.CCTV&&CCTV.grp&&CCTV.grp.visible){CCTV.grp.visible=false;const cb=document.getElementById('camv');if(cb)cb.classList.remove('on')}   /* tryb liniowy zawsze wylacza bryly pola widzenia kamer */
  scene.traverse(o=>{if(o.userData.ln||o.userData.mt||o.userData.cctv||o===gridMesh||o.parent===gridMesh)return;   /* siatka pomocnicza zostaje bez zmian */
@@ -606,7 +606,7 @@ function lnSet(on){if(on===LN.on)return;if(on){lnBuild();LN.sw=[];LN.hid=[];if(w
 function drawFrame(){if(window.__skyUpd)__skyUpd();if(window.__shFlush)__shFlush();if(!window.__ZL){try{const reg=new Set();Object.values(lights).forEach(l=>l.spots.forEach(x=>reg.add(x)));const zl=[];scene.traverse(x=>{if((x.isPointLight||x.isSpotLight)&&!reg.has(x))zl.push(x)});window.__ZL=zl}catch(e){}}(window.__ZL||[]).forEach(q=>{const v=q.intensity>0;if(q.visible!==v)q.visible=v});applyProj();if(window.__mtUpd)window.__mtUpd();if(!LN.on){ren.render(scene,cam);return}
  ren.shadowMap.needsUpdate=false;const bg=scene.background,sv=bg&&bg.clone?bg.clone():null;if(sv)bg.set(0xffffff);ren.render(scene,cam);if(sv)bg.copy(sv)}
 document.getElementById('orth').onclick=e=>{const o=!ORTHO;setProj(o);e.currentTarget.classList.toggle('on',o)};
-document.getElementById('lnm').onclick=async e=>{const b=e.currentTarget,t=b.parentElement.querySelector('div'),tx=t.textContent;if(!LN.on&&!LN.built){b.disabled=true;t.textContent='Przygotowywanie linii…';await new Promise(r=>setTimeout(r,40))}lnSet(!LN.on);b.disabled=false;t.textContent=tx;b.classList.toggle('on',LN.on)};
+document.getElementById('lnm').onclick=async e=>{const b=e.currentTarget,t=b.parentElement.querySelector('div'),tx=t.textContent;if(!LN.on&&!LN.built){b.disabled=true;let n=0;t.textContent='Przygotowywanie linii…';await new Promise(r=>setTimeout(r,40));try{await lnBuild(()=>new Promise(r=>{t.textContent='Przygotowywanie linii'+'.'.repeat(1+(n++%3));setTimeout(r,0)}))}catch(x){console.error('lnBuild',x)}}try{lnSet(!LN.on)}catch(x){console.error('lnSet',x)}b.disabled=false;t.textContent=tx;b.classList.toggle('on',LN.on)};   /* budowa linii w kawalkach (co ok. 30 ms oddaje sterowanie przegladarce): strona nie 'zamarza' i nie jest resetowana; blad nie zostawia przycisku zablokowanego */
 document.getElementById('snp').onclick=async e=>{const b=e.currentTarget,txt=b.textContent;try{const pr=ren.getPixelRatio();ren.setPixelRatio(Math.min(3,Math.max(pr,2)));ren.setSize(innerWidth,innerHeight);drawFrame();const url=ren.domElement.toDataURL('image/png');ren.setPixelRatio(pr);ren.setSize(innerWidth,innerHeight);dirty=true;
   const blob=await (await fetch(url)).blob(),dl=await claude.use('downloads');if(!dl){b.textContent='Zapis niedostępny w tym widoku';setTimeout(()=>b.textContent=txt,2500);return}
   await dl.save({filename:(ORTHO?'dom-rzut-':'dom-widok-')+(LN.on?'liniowy':'kolor')+'.png',data:blob})}catch(x){if(!x||x.code!=='declined'){b.textContent='Nie udało się zapisać';setTimeout(()=>b.textContent=txt,2500)}}};
@@ -3763,7 +3763,7 @@ document.getElementById('hpn').onclick=e=>{const on=!e.currentTarget.classList.c
 // scalenie statycznych obiektów o tym samym materiale w jeden obiekt: geometria bez zmian, wielokrotnie mniej wywołań rysowania (przezroczyste, wielomateriałowe i ruchome zostają osobno)
 function batchStatics(){scene.updateMatrixWorld(true);
  const mkey=m=>(m.isMeshStandardMaterial&&!m.envMap&&!m.transparent&&m.emissive.getHex()===0&&m.emissiveIntensity===1)?'S'+m.color.getHex()+'|'+m.roughness+'|'+m.metalness+'|'+(m.map?m.map.uuid:'')+'|'+m.side+'|'+m.alphaTest:m.uuid,G=new Map();
- statics.forEach(me=>{const m=me.material;if(!me.parent||Array.isArray(m)||m.transparent)return;let dg=null;for(let p=me.parent;p;p=p.parent)if(p.userData&&p.userData.dbatch){dg=p;break}   /* statyczne czesci drzwi/oscieznic scalane tylko w obrebie jednych drzwi (zeby dalo sie je ukryc) */const k=mkey(m)+'|'+(me.castShadow?1:0)+(me.receiveShadow?1:0)+'|'+(dg?dg.id:0);let g=G.get(k);if(!g){g={m:m,cs:me.castShadow,rs:me.receiveShadow,l:[],dg:dg};G.set(k,g)}g.l.push(me)});
+ statics.forEach(me=>{const m=me.material;if(!me.parent||Array.isArray(m)||m.transparent||me.userData.koperta)return;let dg=null;for(let p=me.parent;p;p=p.parent)if(p.userData&&p.userData.dbatch){dg=p;break}   /* statyczne czesci drzwi/oscieznic scalane tylko w obrebie jednych drzwi (zeby dalo sie je ukryc) */const k=mkey(m)+'|'+(me.castShadow?1:0)+(me.receiveShadow?1:0)+'|'+(dg?dg.id:0);let g=G.get(k);if(!g){g={m:m,cs:me.castShadow,rs:me.receiveShadow,l:[],dg:dg};G.set(k,g)}g.l.push(me)});
  G.forEach(g=>{if(g.l.length<2)return;try{let nv=0;const gs=g.l.map(me=>{const q=me.geometry.index?me.geometry.toNonIndexed():me.geometry.clone();if(!q.attributes.normal)q.computeVertexNormals();q.applyMatrix4(me.matrixWorld);nv+=q.attributes.position.count;return q});
   const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2);let o=0;
   gs.forEach(q=>{const c=q.attributes.position.count;P.set(q.attributes.position.array,o*3);N.set(q.attributes.normal.array,o*3);if(q.attributes.uv)U.set(q.attributes.uv.array,o*2);o+=c;q.dispose()});
