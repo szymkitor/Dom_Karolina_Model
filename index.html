@@ -1305,6 +1305,19 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
  const NADPR=[[1.99,2.89,6.35,6.59],[7.23,7.35,3.008,3.878],[4.35,4.59,9.03,9.93],[4.35,4.59,11.76,12.66],[4.35,4.59,13.68,14.58],[4.35,4.59,17.93,18.83],[4.35,4.59,19.40,20.30],[5.82,5.94,14.53,15.43],[6.87,6.99,9.54,10.34],[7.595,9.105,6.35,6.59],[4.755,5.655,16.94,17.06]];
  INN.forEach(r=>{sub(r,LX.concat(STEP,IW)).forEach(q=>FP.push(q));STEP.forEach(l=>{const q=isc(r,l);if(q)FB.push(bx(q,ZB,-.125))});LX.forEach(l=>{const q=isc(r,l);if(q)sub(q,IW).forEach(p=>FB.push(bx(p,ZB,ZG)))});   /* posadzka garazu/kotlowni tez nie wchodzi pod sciany dzialowe (krawedz styku sciana-podloga) */sub(r,IW.concat(NADPR,[[3.38,4.58,5.05,5.85]])).forEach(q=>C1.push(bx(q,ZC,ZS)));C2.push(bx(r,ZS,ZU))});   /* posadzka i spod stropu NIE przechodza pod scianami dzialowymi (sciana wypelnia ten obszar) - dzieki temu na styku sciana-podloga i sciana-sufit sa krawedzie (linie w trybie liniowym) */
  FB.push([1.16,6.16,ZB,ZG,-.45,-.24]);
+ /* SPADKI POSADZKI (KOPERTA): garaz (14) i kotlownia (13) maja odplyw do jednej kratki, wiec posadzka jest lekko pochylona do niej w ksztalcie koperty - 4 plaszczyzny schodzace sie w kratce (zlewy biegna do naroznikow prostokata). Obrys koperty = NAJWIEKSZY prostokat wpisany w pomieszczenie: garaz x 0,45-6,58 / y 0,45-6,35 (6,13 x 5,90 m, kratka w srodku 3,515 / 3,40), kotlownia x 0,45-3,89 / y 6,59-8,06 (3,44 x 1,47 m = 5,06 z 6,28 m2, kratka 2,17 / 7,325); wneki poza prostokatem (kotlownia: x 0,45-2,89 y 8,06-8,71, garaz: przedsionek x 6,58-6,8) zostaja plaskie. Obrzeze koperty zostaje na -0,25 (prog bramy, drzwi, schodek bez zmian), kratka najnizej: garaz 30 mm (spadek ok. 1,0%), kotlownia 15 mm (0,9% wzdluz, 2,0% w poprzek wąskiego pomieszczenia). */
+ {const EV=[{r:[.45,6.58,.45,6.35],D:.030},{r:[.45,3.89,6.59,8.06],D:.015}];
+  window.__ENV=EV.map(e=>({r:e.r,D:e.D,cx:(e.r[0]+e.r[1])/2,cy:(e.r[2]+e.r[3])/2,a:(e.r[1]-e.r[0])/2,b:(e.r[3]-e.r[2])/2}));
+  window.__envDepth=(x,y)=>{for(const e of window.__ENV)if(x>=e.r[0]&&x<=e.r[1]&&y>=e.r[2]&&y<=e.r[3])return e.D*(1-Math.max(Math.abs(x-e.cx)/e.a,Math.abs(y-e.cy)/e.b));return 0};
+  {const nb=[];FB.forEach(b=>{if(b[2]!==ZB||b[3]!==ZG){nb.push(b);return}sub([b[0],b[1],-b[5],-b[4]],EV.map(e=>e.r)).forEach(q=>nb.push(bx(q,ZB,ZG)))});FB.length=0;nb.forEach(b=>FB.push(b))}   /* plaska plyta pod koperta wycieta - zastepuje ja bryla ze spadkiem */
+  const mat=M(0xa9a49b,{roughness:.9});
+  window.__ENV.forEach(e=>{const pos=[],uv=[],tri=(a,b,c,nd)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(n[0]*nd[0]+n[1]*nd[1]+n[2]*nd[2]<0){const t=b;b=c;c=t}[a,b,c].forEach(p=>{pos.push(p[0],p[1],p[2]);uv.push(p[0],p[2])})},
+    [x0,x1,y0,y1]=e.r,W=(x,h,y)=>[x,h,-y],C=W(e.cx,ZG-e.D,e.cy),Q=[W(x0,ZG,y0),W(x1,ZG,y0),W(x1,ZG,y1),W(x0,ZG,y1)],B=[W(x0,ZB,y0),W(x1,ZB,y0),W(x1,ZB,y1),W(x0,ZB,y1)],ON=[[0,0,1],[1,0,0],[0,0,-1],[-1,0,0]];
+   for(let i=0;i<4;i++){const j=(i+1)%4;tri(Q[i],Q[j],C,[0,1,0]);tri(B[i],B[j],Q[j],ON[i]);tri(B[i],Q[j],Q[i],ON[i])}   /* 4 trojkaty spadku, 4 boki */
+   tri(B[0],B[1],B[2],[0,-1,0]);tri(B[0],B[2],B[3],[0,-1,0]);
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+   const me=add(g,mat,0,0,0);me.name='podlogi';me.material.shadowSide=THREE.FrontSide;me.userData.koperta=1});
+ }
  /* nadproza nad drzwiami wewnetrznymi (wg rzutu: otwory w murze 90x210, 80x210, 150x210 cm; wysokosc od podlogi) - lita czesc sciany od gory otworu do stropu, w jednej bryle ze scianami dzialowymi */
  (window.NADP=[[1.99,2.89,6.35,6.59,1.85],[7.23,7.35,3.008,3.878,2.05],[4.35,4.59,9.03,9.93,2.10],[4.35,4.59,11.76,12.66,2.10],[4.35,4.59,13.68,14.58,2.10],[4.35,4.59,17.93,18.83,2.10],[4.35,4.59,19.40,20.30,2.10],[5.82,5.94,14.53,15.43,2.10],[6.87,6.99,9.54,10.34,2.009],[7.595,9.105,6.35,6.59,2.055],[4.755,5.655,16.94,17.06,2.10]]).forEach(d=>PW.push(bx(d.slice(0,4),d[4],ZS)));
  window.WINU=U;wbox(9.35,9.59,-.305,ZS,-10.85,-10.35);   /* slupek 24x50 cm przy scianie salonu (rzut) jest czescia JEDNEJ bryly scian: lico x=9.35 laczy sie bez szwu ze sciana (brak sztucznej krawedzi) */
@@ -1372,10 +1385,10 @@ window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'t
  /* powierzchnia pomieszczenia id jako obiekt wyniku narzedzia pomiarowego: pole = ZMIERZONE z geometrii siatki posadzki (lub spodu stropu) wewnatrz pokoju; pole z zestawienia projektu podawane obok jako odniesienie */
  const HZ={};const horiz=(name,up)=>{const k=name+up;if(HZ[k])return HZ[k];const out=[];scene.traverse(o=>{if(!o.isMesh||o.name!==name)return;o.updateMatrixWorld(true);const g=o.geometry,P=g.attributes.position,ix=g.index?g.index.array:null,T=ix?ix.length/3:P.count/3,v=new THREE.Vector3();
    for(let t=0;t<T;t++){const V=[0,1,2].map(q=>{const i=ix?ix[3*t+q]:3*t+q;return v.set(P.getX(i),P.getY(i),P.getZ(i)).applyMatrix4(o.matrixWorld).toArray()});
-    const e1=[V[1][0]-V[0][0],V[1][2]-V[0][2]],e2=[V[2][0]-V[0][0],V[2][2]-V[0][2]],ny=e1[1]*e2[0]-e1[0]*e2[1];if(Math.abs(V[1][1]-V[0][1])>1e-4||Math.abs(V[2][1]-V[0][1])>1e-4||Math.abs(ny)<1e-9)continue;if((ny>0)!==up)continue;out.push(V)}});return HZ[k]=out};
+    const e1=[V[1][0]-V[0][0],V[1][2]-V[0][2]],e2=[V[2][0]-V[0][0],V[2][2]-V[0][2]],ny=e1[1]*e2[0]-e1[0]*e2[1];if(Math.abs(V[1][1]-V[0][1])>1e-4+.05*Math.hypot(V[1][0]-V[0][0],V[1][2]-V[0][2])||Math.abs(V[2][1]-V[0][1])>1e-4+.05*Math.hypot(V[2][0]-V[0][0],V[2][2]-V[0][2])||Math.abs(ny)<1e-9)continue;if((ny>0)!==up)continue;out.push(V)}});return HZ[k]=out};
  window.roomSurf=(pt,floor)=>{const id=window.roomAt(pt.x,-pt.z);if(!id)return null;const rc=rects(id),src=horiz(floor?'podlogi':'strop',floor),tris=[],off=floor?.004:-.004,hy=pt.y;
   const clip=(poly,keep)=>{const o=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],fa=keep(a),fb=keep(b);if(fa>=0)o.push(a);if((fa>=0)!==(fb>=0)){const r=fa/(fa-fb);o.push([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r])}}return o};
-  for(const V of src){const bx0=Math.min(V[0][0],V[1][0],V[2][0]),bx1=Math.max(V[0][0],V[1][0],V[2][0]),bz0=Math.min(V[0][2],V[1][2],V[2][2]),bz1=Math.max(V[0][2],V[1][2],V[2][2]),Y=V[0][1]+off+(floor&&V[0][1]<-.005&&V[0][1]>-.02?(window.__PTH||0):0);
+  for(const V of src){const bx0=Math.min(V[0][0],V[1][0],V[2][0]),bx1=Math.max(V[0][0],V[1][0],V[2][0]),bz0=Math.min(V[0][2],V[1][2],V[2][2]),bz1=Math.max(V[0][2],V[1][2],V[2][2]),vy=(V[0][1]+V[1][1]+V[2][1])/3,Y=vy+off+(floor&&vy<-.005&&vy>-.02?(window.__PTH||0):0);
    for(const q of rc){if(q[1]<=bx0||q[0]>=bx1||-q[2]<=bz0||-q[3]>=bz1)continue;let p=V.map(w=>[w[0],w[2]]);p=clip(p,w=>w[0]-q[0]);if(p.length>=3)p=clip(p,w=>q[1]-w[0]);if(p.length>=3)p=clip(p,w=>w[1]+q[3]);if(p.length>=3)p=clip(p,w=>-q[2]-w[1]);
     for(let i=1;i+1<p.length;i++)tris.push(p[0][0],Y,p[0][1],p[i][0],Y,p[i][1],p[i+1][0],Y,p[i+1][1])}}
   if(!tris.length)return null;let ar=0;for(let i=0;i<tris.length;i+=9){ar+=.5*Math.abs((tris[i+3]-tris[i])*(tris[i+8]-tris[i+2])-(tris[i+6]-tris[i])*(tris[i+5]-tris[i+2]))}
@@ -1458,7 +1471,7 @@ window.ROOMS={1:['Salon',39.11,'panele / terakota'],2:['Aneks kuchenny',13.44,'t
   floorAt(x,y){if(window.ATTIC){return zAt(x,y)>0?ZU:null}if(x>=1.16&&x<=6.16&&y>=0&&y<=.45)return -.25;for(const r of dor)if(x>=r[0]&&x<=r[2]&&y>=2.3&&y<=r[3]+.01)return 0;
    for(const r of hsd)if(x>=r[0]-.3&&x<=r[2]+.3&&y>=r[1]-.01&&y<=r[3]+.01)return 0;   /* prog drzwi HS (grubosc sciany y 10,85-11,3): poziom podlogi 0,00 jak w salonie i na tarasie - bez zapadania sie postaci */
    if(STEP.some(l=>ins(x,y,l)))return -.125;
-   for(const r of INN)if(ins(x,y,r))return LOW.some(l=>ins(x,y,l))?-.25:0;return null},INN,LOW,IW}}
+   for(const r of INN)if(ins(x,y,r))return LOW.some(l=>ins(x,y,l))?-.25-(window.__envDepth?window.__envDepth(x,y):0):0;return null},INN,LOW,IW}}
 // grill gazowy zamknięty (rodzinny, ok. 1,75×0,65×1,23 m z półkami), tyłem do elewacji x=9,8, środek między oknami y=15,42 i 19,14 → y=17,28; front na wschód
 {const gx=10.47,gz=-18.4,CX=18.1,CZ=-21.0,DY=-.308,ad=(g,m,x,y,z,sh)=>add(g,m,CX+gx-x,y+DY,CZ+gz-z,sh),bk=M(0xaaaeb2,{roughness:.5,metalness:.2}),lidM=M(0xb4b8bc,{roughness:.45,metalness:.22}),ss=M(0xd2d5d8,{roughness:.4,metalness:.25}),dr=M(0xa2a6aa,{roughness:.55,metalness:.2}),gp=M(0x3a3b3d,{roughness:.8}),kn=M(0x0e0e0f,{roughness:.5});
  ad(new THREE.BoxGeometry(.62,.66,1.04),bk,gx,.45,gz);
@@ -3838,14 +3851,14 @@ hoseHook(0,.40,-1.05,-Math.PI/2);hoseHook(1,.40,-20.3,-Math.PI/2);hoseHook(9.8,.
   [-.15,.15].forEach(x=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.006,6),st);b.rotation.x=Math.PI/2;b.position.set(x,.56,R+.038);g.add(b)})}
  g.position.set(.716,.55,-7.70);g.rotation.y=-Math.PI/2;scene.add(g);g.traverse(o=>{if(o.isMesh)statics.push(o)});window.BUFOR60=g}
 /* WPUSTY PODLOGOWE: odplyw DN160 (fi 16 cm) na srodku garazu i kotlowni, kratka ze stali nierdzewnej 200 x 200 mm w ramce 220 x 220 mm (otwor w swietle 196 mm obejmuje rure fi 160), 8 pretow plaskich + poprzeczka; pod kratka ciemny odplyw; gora kratki ok. 5 mm ponad posadzka (podloga garazu/kotlowni -0,25) */
-{const sn=M(0xc9ced2,{roughness:.32,metalness:.85}),dkp=M(0x050607,{roughness:.95}),mk=(x,y)=>{const Z=-.25,g=new THREE.Group();g.position.set(x,Z,-y);scene.add(g);
+{const sn=M(0xc9ced2,{roughness:.32,metalness:.85}),dkp=M(0x050607,{roughness:.95}),mk=(x,y,dp)=>{const Z=-.25-(dp||0),g=new THREE.Group();g.position.set(x,Z,-y);scene.add(g);
   const b=(sx,sy,sz,px,py,pz,m)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);me.position.set(px,py,pz);me.castShadow=false;me.receiveShadow=true;g.add(me);statics.push(me);return me};
   b(.196,.002,.196,0,.001,0,dkp);   /* ciemny odplyw pod kratka */
   b(.22,.005,.012,0,.0025,.104,sn);b(.22,.005,.012,0,.0025,-.104,sn);b(.012,.005,.196,.104,.0025,0,sn);b(.012,.005,.196,-.104,.0025,0,sn);   /* ramka */
   for(let i=0;i<8;i++)b(.010,.004,.196,-.0857+i*.0245,.0030,0,sn);   /* prety kratki */
   b(.196,.003,.008,0,.0020,0,sn);   /* poprzeczka */
   return g};
- window.DRAIN_GAR=mk(3.515,3.4);window.DRAIN_KOT=mk(2.17,7.325)}
+ window.DRAIN_GAR=mk(3.515,3.4,.030);window.DRAIN_KOT=mk(2.17,7.325,.015)}
 // gniazdo siłowe CEE 16 A / 400 V (5-biegunowe, czerwone, IP44, natynkowe) na krótkim załamaniu ściany (kotłownia, y 8,8, x 0–1) obok pompy ciepła (K10), x 0,12, na wys. 1,0 m
 {const g=new THREE.Group(),rd=M(0xc1272d,{roughness:.5}),bk=M(0x1c1d20,{roughness:.6}),mt=M(0xd9dcdf,{roughness:.4,metalness:.6}),bx=(w,h,d,x,y,z,m,rx)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.x=rx||0;q.castShadow=true;g.add(q)};
  bx(.1,.17,.045,0,0,.0225,rd);const sk=new THREE.Mesh(new THREE.CylinderGeometry(.043,.043,.05,20),rd);sk.rotation.x=Math.PI/2-.6;sk.position.set(0,-.01,.07);sk.castShadow=true;g.add(sk);
@@ -4451,7 +4464,7 @@ box(foot,-FL,0,-.017,.017,-WID/2-.05,-WID/2-.005,steel);box(foot,-FL,0,-.017,.01
 box(foot,-FL-.02,-FL+.05,-.02,.02,-WID/2-.06,-WID/2+.0,rub);box(foot,-FL-.02,-FL+.05,-.02,.02,WID/2-.0,WID/2+.06,rub);
 box(foot,-FL-.015,-FL+.01,-.012,.012,-WID/2-.005,WID/2+.005,steel);   /* poprzeczka u stop - w stanie zlozonym przylega do konca ostatniej sekcji */
 /* kat spoczynkowy: stopa na posadzce garazu */
-const EXT=.6,TOT=3*LL+EXT,ALPHA=Math.asin((AZ-ZG-.04)/TOT);
+const EXT=.6,TOT=3*LL+EXT,ALPHA0=Math.asin((AZ-ZG-.04)/TOT),DEP=window.__envDepth?window.__envDepth(AX-TOT*Math.cos(ALPHA0),CY):0,ALPHA=Math.asin((AZ-ZG+DEP-.04)/TOT);   /* posadzka garazu ma koperte: stopa drabiny stoi na jej poziomie */
 window.__HATCH.alpha=ALPHA;window.__HATCH.foot=[AX-(TOT)*Math.cos(ALPHA),CY];window.__HATCH.top=[AX,CY,AZ];
 /* --- napęd: silownik liniowy 24 V (korpus + trzpien) miedzy tylna sciana ramy a klapa; sterownik z diodami w obudowie na ramie --- */
 const MP=new THREE.Vector3(CX-.38,ZC+.31,-(IY1-.012));   /* mocowanie silownika (wspornik na ramie) */
