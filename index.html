@@ -593,7 +593,7 @@ async function lnBuild(YF){if(LN.built)return;LN.built=true;LN.occ=new THREE.Mes
   const ls=new THREE.LineSegments(e,LN.lm);ls.visible=false;ls.userData.ln=1;ls.frustumCulled=false;scene.add(ls);LN.ls.push(ls);hid(ls,list[0],false)}
  for(const o of ms){if(o.isInstancedMesh||hlA(o)||o.userData.lnG)continue;const m=o.material,g=o.geometry;if(!g.attributes.position||(m&&!Array.isArray(m)&&m.blending===THREE.AdditiveBlending))continue;
   if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius>150)continue;
-  if(o.userData.plant||(m&&m.userData&&m.userData.plant))continue;let e=cache.get(g.uuid);if(e===undefined){try{e=await lnEdges(g,12,YF)}catch(x){console.warn('lnEdges mesh',x);e=null}cache.set(g.uuid,e)}if(!e)continue;
+  if(o.userData.plant||(m&&m.userData&&m.userData.plant))continue;if(o.userData.kopL){const kg=new THREE.BufferGeometry();kg.setAttribute('position',new THREE.Float32BufferAttribute(o.userData.kopL,3));const kl=new THREE.LineSegments(kg,LN.lm);kl.visible=false;kl.userData.ln=1;o.add(kl);LN.ls.push(kl)}let e=cache.get(g.uuid);if(e===undefined){try{e=await lnEdges(g,12,YF)}catch(x){console.warn('lnEdges mesh',x);e=null}cache.set(g.uuid,e)}if(!e)continue;
   const ls=new THREE.LineSegments(e,LN.lm);ls.visible=false;ls.userData.ln=1;o.add(ls);LN.ls.push(ls);hid(ls,o,true)}}
 function lnMat(m){if(Array.isArray(m))return m.map(lnMat);return (m===fenM||m===glassM||m===roofGlass)?LN.ghost:(m===pvM||m===pvD)?LN.pav:(m&&m.userData&&m.userData.lnTex&&LN[m.userData.lnTex])||(m&&m.userData&&m.userData.lnRoof?LN.roofO:LN.occ)}
 function lnSet(on){if(on===LN.on)return;if(on){lnBuild();LN.sw=[];LN.hid=[];if(window.CCTV&&CCTV.grp&&CCTV.grp.visible){CCTV.grp.visible=false;const cb=document.getElementById('camv');if(cb)cb.classList.remove('on')}   /* tryb liniowy zawsze wylacza bryly pola widzenia kamer */
@@ -1316,7 +1316,7 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
    for(let i=0;i<4;i++){const j=(i+1)%4;tri(Q[i],Q[j],C,[0,1,0]);tri(B[i],B[j],Q[j],ON[i]);tri(B[i],Q[j],Q[i],ON[i])}   /* 4 trojkaty spadku, 4 boki */
    tri(B[0],B[1],B[2],[0,-1,0]);tri(B[0],B[2],B[3],[0,-1,0]);
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
-   const me=add(g,mat,0,0,0);me.name='podlogi';me.material.shadowSide=THREE.FrontSide;me.userData.koperta=1});
+   const me=add(g,mat,0,0,0);me.name='podlogi';me.material.shadowSide=THREE.FrontSide;me.userData.koperta=1;me.userData.kopL=Q.flatMap(q=>[C[0],C[1],C[2],q[0],q[1],q[2]])});   /* kopL: 4 zlewy (od kratki do naroznikow) - tryb liniowy rysuje je jawnie, bo kat miedzy plaszczyznami spadku (<1 stopnia) jest ponizej progu wykrywania krawedzi */
  }
  /* nadproza nad drzwiami wewnetrznymi (wg rzutu: otwory w murze 90x210, 80x210, 150x210 cm; wysokosc od podlogi) - lita czesc sciany od gory otworu do stropu, w jednej bryle ze scianami dzialowymi */
  (window.NADP=[[1.99,2.89,6.35,6.59,1.85],[7.23,7.35,3.008,3.878,2.05],[4.35,4.59,9.03,9.93,2.10],[4.35,4.59,11.76,12.66,2.10],[4.35,4.59,13.68,14.58,2.10],[4.35,4.59,17.93,18.83,2.10],[4.35,4.59,19.40,20.30,2.10],[5.82,5.94,14.53,15.43,2.10],[6.87,6.99,9.54,10.34,2.009],[7.595,9.105,6.35,6.59,2.055],[4.755,5.655,16.94,17.06,2.10]]).forEach(d=>PW.push(bx(d.slice(0,4),d[4],ZS)));
