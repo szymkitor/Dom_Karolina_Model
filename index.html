@@ -2286,8 +2286,8 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
    apply(){const h=Math.max(.0005,HM*this.p);cur.scale.y=h;cur.position.y=yT-h/2;cur.visible=this.p>.002;tx.repeat.set(1,h/PIT);tx.needsUpdate=true;rail.position.y=yT-h-.02;
     let n=0;for(let y=yT-PIT;y>yT-h+.004;y-=PIT){lp.set([X(.08)+.0075,y,-(c-wC/2),X(.08)+.0075,y,-(c+wC/2)],n*6);n++;if(n>=NL)break}lg.setDrawRange(0,n*2);lg.attributes.position.needsUpdate=true}};
   B.apply();return B};
- /* ZWIJACZE TASMOWE od wnetrza: natynkowy zwijacz 141 x 155 x 22 mm (z uszami montazowymi 165 mm), biala obudowa z sciętymi dolnymi narozami, czarna tasma 24 mm prowadzona od bialej prowadnicy (przepust przy nadprozu) do wlotu w gornej scianie obudowy; dolna krawedz tuz nad parapetem (os 0,95 m), tasma pionowo wzdluz okna */
- const wwM=M(0xf4f4f0,{roughness:.42}),wbM=M(0xc9c9c5,{roughness:.5}),wkM=M(0x16171a,{roughness:.85,side:THREE.DoubleSide}),wsM=M(0x9a9da0,{roughness:.35,metalness:.7}),YC=.95,YG=2.1,
+ /* ZWIJACZE TASMOWE od wnetrza: natynkowy zwijacz 141 x 155 x 22 mm (z uszami montazowymi 165 mm), biala obudowa z sciętymi dolnymi narozami, czarna tasma 24 mm prowadzona tuz przy scianie od wejscia w sciane na wysokosci bebna rolety do wlotu w gornej scianie obudowy; dolna krawedz tuz nad parapetem (os 0,95 m), tasma pionowo wzdluz okna */
+ const wwM=M(0xf4f4f0,{roughness:.42}),wbM=M(0xc9c9c5,{roughness:.5}),wkM=M(0x16171a,{roughness:.85,side:THREE.DoubleSide}),wsM=M(0x9a9da0,{roughness:.35,metalness:.7}),YC=.95,YG=2.32,
  wsh=(w,h)=>{const s=new THREE.Shape(),a=w/2,b=h/2,c=.03,r=.014;s.moveTo(-a+c,-b);s.lineTo(a-c,-b);s.lineTo(a,-b+c);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+c);s.closePath();return s},
  mkW=(ax,wall,c,sg)=>{const g=new THREE.Group();if(ax=='x'){g.position.set(wall,0,-c);g.rotation.y=-Math.PI/2}else g.position.set(c,0,-wall);   /* lokalnie: x wzdluz sciany, y wysokosc, z od sciany do pokoju */
    const P=(geo,m,x,y,z)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q},bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),
@@ -2296,9 +2296,9 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
    P(new THREE.ExtrudeGeometry(wsh(.137,.151),{depth:.011,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:2}),wwM,0,YC,.009);   /* pokrywa, z=.007..022 */
    P(bx(.045,.012,.004),wwM,UT,YC+.0765,.002);P(bx(.045,.012,.004),wwM,UT,YC-.0765,.002);   /* ucha gora/dol */
    P(sc(),wsM,UT,YC+.0785,.0046);P(sc(),wsM,UT,YC-.0785,.0046);   /* wkrety w uchach */
-   P(bx(.027,.0016,.0075),wkM,UB,YC+.0777,.011);   /* szczelina wlotu tasmy w gornej scianie */
-   const yb=YC+.0777,yg=YG-.045+.0005;P(bx(.024,yg-yb,.0016),wkM,UB,(yb+yg)/2,.011);   /* tasma */
-   P(bx(.06,.09,.014),wwM,UB,YG,.007);P(bx(.03,.0016,.0045),wkM,UB,YG-.0455,.011);   /* prowadnica tasmy przy nadprozu */
+   P(bx(.027,.0016,.006),wkM,UB,YC+.0777,.005);   /* szczelina wlotu tasmy w gornej scianie */
+   const yb=YC+.0777,yg=YG-.03+.0005;P(bx(.024,yg-yb,.0016),wkM,UB,(yb+yg)/2,.004);   /* tasma tuz przy scianie */
+   P(bx(.06,.06,.012),wwM,UB,YG,.006);P(bx(.03,.0016,.004),wkM,UB,YG-.0305,.004);   /* wejscie tasmy w sciane na wysokosci bebna rolety (os bebna 2,32 m) */
    scene.add(g);return g};
  WN.forEach(([nm,cy0,cw])=>{const B=mkS(cy0,nm);mkW('x',9.35,cw,1);bs.push(B)});   /* os rolety = os okna */
  if(window.RL)mkW('y',20.9,6.02,-1);   /* okno tylne sypialni (istniejaca roleta): zwijacz na scianie przy prawej krawedzi okna (x 6,07) */
