@@ -2707,18 +2707,18 @@ PIPES.forEach(([px,py,wx,wy,rd=.045],k)=>{
  put(new THREE.CylinderGeometry(.011,.011,.16,10),ins,.04,-.17,W/2+.03,0,Math.PI/2);
  put(new THREE.CylinderGeometry(.016,.016,.16,10),ins,.04,-.12,W/2+.03,0,Math.PI/2);
 }
-// czerpnia i wyrzutnia rekuperatora (jednostka na strychu nad garazem): dwa przejscia scienne O160 w zachodniej scianie strychu, os prostopadla do elewacji, z zaluzja przeciwdeszczowa i siatka; na osiach wolnych odcinkow sciany (z dala od okna garazu i rury spustowej), pod podbitka
+// czerpnia i wyrzutnia rekuperatora (jednostka na strychu nad garazem): dwa przejscia O160 w PODBITCE zachodniego okapu (os pionowa, wylot w dol), z zaluzja przeciwdeszczowa i siatka; w tych samych liniach w rzucie (y 1,8 i 7,0) co wczesniej na scianie, na polowie szerokosci podbitki (x = -0,385), z dala od rur spustowych (y 0,35 i 8,2)
 {const vm=M(0x3b4045,{roughness:.42,metalness:.55,side:THREE.DoubleSide}),gr=M(0x0c0d0f,{roughness:.9,side:THREE.DoubleSide});
- const vent=(wx,y,zc,r,L)=>{const g=new THREE.Group();g.position.set(wx,zc,-y);g.rotation.y=Math.PI;scene.add(g);   /* lokalnie: +X = na zewnatrz, prostopadle do sciany */
+ const vent=(wx,y,r,L)=>{const g=new THREE.Group();g.position.set(wx,E-.33,-y);g.rotation.z=-Math.PI/2;scene.add(g);   /* lokalnie: +X = w dol, prostopadle do podbitki (plaszczyzna E-0,33) */
   const put=(geo,m,x,yy,z,rz)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,yy,z);if(rz)me.rotation.z=rz;me.castShadow=true;g.add(me);statics.push(me);return me};
-  put(new THREE.CylinderGeometry(r*1.38,r*1.38,.012,32).rotateZ(Math.PI/2),vm,.006,0,0);                                  /* okragla rozeta przy scianie */
-  put(new THREE.CylinderGeometry(r,r,L,32,1,true).rotateZ(Math.PI/2),vm,L/2+.012,0,0);                                    /* rura O160 prostopadla do sciany */
+  put(new THREE.CylinderGeometry(r*1.38,r*1.38,.012,32).rotateZ(Math.PI/2),vm,.006,0,0);                                  /* okragla rozeta przy podbitce */
+  put(new THREE.CylinderGeometry(r,r,L,32,1,true).rotateZ(Math.PI/2),vm,L/2+.012,0,0);                                    /* rura O160 prostopadla do podbitki */
   put(new THREE.TorusGeometry(r*1.02,r*.09,8,32).rotateY(Math.PI/2),vm,.03,0,0);                                          /* opaska montazowa */
   put(new THREE.TorusGeometry(r*1.02,r*.1,8,32).rotateY(Math.PI/2),vm,L+.012,0,0);                                        /* obrecz wylotu */
   put(new THREE.CircleGeometry(r*.97,32).rotateY(Math.PI/2),gr,L-.04,0,0);                                                /* ciemne tlo: siatka przeciw owadom */
   for(let k=-3;k<=3;k++){const yy=k*r*.27,ch=2*Math.sqrt(Math.max(0,r*r*.94-yy*yy));put(new THREE.BoxGeometry(.034,.007,ch),vm,L-.002,yy,0,-.55)}};   /* zaluzja przeciwdeszczowa, lamele skosem w dol */
- vent(0,1.8,2.55,.08,.13);                   /* czerpnia: srodek wolnego odcinka sciany przed oknem garazu (y 0–3,6) */
- vent(0,7.0,2.55,.08,.13)}                   /* wyrzutnia: srodek wolnego odcinka za oknem (y 5,2–8,8); 5,2 m od czerpni */
+ vent(-.385,1.8,.08,.13);                   /* czerpnia: y 1,8 (jak dotad), polowa szerokosci podbitki */
+ vent(-.385,7.0,.08,.13)}                   /* wyrzutnia: y 7,0; 5,2 m od czerpni */
 // wyrzutnia okapu kuchennego Ø150: kratka scienna z okapnikiem (grafit) wg zdjec uzytkownika (kwadratowa rama, daszek-okapnik skosnie w dol, szczeliny wylotu od dolu); plyta w kuchni przy polnocnej scianie (x ok. 7,9; y ok. 13,2), najkrotsza droga kanalu = prosto na wschod ok. 1,7 m do sciany x 9,8 (strona tarasu tylnego), miedzy oknem kuchni (do y 12,8) a kinkietem (y 13,665), na wys. 2,05 m (pod stropem tarasu 2,39)
 {const gm=M(0x35383b,{roughness:.55,metalness:.1,side:THREE.DoubleSide}),gl=M(0x4a4e52,{roughness:.4,metalness:.15,side:THREE.DoubleSide}),bk=M(0x070708,{roughness:.9,side:THREE.DoubleSide});
  const g=new THREE.Group();g.position.set(9.8,2.05,-13.2);scene.add(g);   /* lokalnie: +X = na zewnatrz, prostopadle do sciany */
