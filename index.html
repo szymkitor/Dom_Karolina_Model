@@ -2275,7 +2275,7 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
  window.__CHAIRS=CH}
 /* ROLETY ZEWNETRZNE jednoskrzydlowe (jedna roleta na cale okno, nie na skrzydlo) na oknach pokoju (5) i sypialni (okno wschodnie, x=9,8; okno 1,8 m = 1 roleta 1,8 m), takie same jak roleta w oknie tylnym sypialni: czarna kaseta pod nadprozem wneki (2 cm za licem elewacji), prowadnice na oscieznicach, pancerz z listew (skok 3,7 cm) z listwa koncowa; zwiniete domyslnie; przyciski w Elementy (bl0, bl1) i w trybie spaceru (tylko od wnetrza); w trybie liniowym linie poziome = zawiasy listew */
 {const blk=M(0x1f2124,{roughness:.5,metalness:.4}),WX=9.8,yT=2.25,yB=.88,WL=1.8,wC=WL-.04,HM=yT-yB-.04,PIT=.037,X=o=>WX-o,   /* o = odleglosc od lica elewacji do wnetrza */
- WN=[['Pokój (5)',15.42,16.49],['Sypialnia (3) – okno wschodnie',19.14,20.21]],bs=[];   /* [okno, os okna (y), polozenie zwijacza na scianie obok okna (y)] */
+ WN=[['Pokój (5)',15.42,16.44],['Sypialnia (3) – okno wschodnie',19.14,20.16]],bs=[];   /* [okno, os okna (y), polozenie zwijacza na scianie obok okna (y)] */
  const mkS=(c,nm)=>{const cv=document.createElement('canvas');cv.width=cv.height=64;{const q=cv.getContext('2d');q.fillStyle='#232427';q.fillRect(0,0,64,64);q.fillStyle='#34363a';q.fillRect(0,0,64,5);q.fillStyle='#0d0e0f';q.fillRect(0,58,64,6)}
   const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=4;const cm=new THREE.MeshStandardMaterial({map:tx,roughness:.45,metalness:.45});
   add(new THREE.BoxGeometry(.13,.14,WL-.01),blk,X(.085),yT+.07,-c);   /* kaseta w nadprozu wneki */
@@ -2284,17 +2284,24 @@ const wuvT=(g,x,y,z)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.a
   const NL=Math.ceil(HM/PIT)+1,lp=new Float32Array(NL*6),lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));const ll=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x10151a}));ll.visible=false;ll.userData.ln=1;ll.frustumCulled=false;scene.add(ll);LNX.push(ll);
   const B={nm,t:0,p:0,rect:[WX-.25,c-WL/2,WX,c+WL/2],cond:(x,y)=>x<9.4&&!window.ATTIC,   /* roleta tylko od wnetrza domu (z pokoju) */
    apply(){const h=Math.max(.0005,HM*this.p);cur.scale.y=h;cur.position.y=yT-h/2;cur.visible=this.p>.002;tx.repeat.set(1,h/PIT);tx.needsUpdate=true;rail.position.y=yT-h-.02;
-    let n=0;for(let y=yT-PIT;y>yT-h+.004;y-=PIT){lp.set([X(.08)+.0075,y,-(c-wC/2),X(.08)+.0075,y,-(c+wC/2)],n*6);n++;if(n>=NL)break}lg.setDrawRange(0,n*2);lg.attributes.position.needsUpdate=true;if(this.wd)this.wd(this.p)}};
+    let n=0;for(let y=yT-PIT;y>yT-h+.004;y-=PIT){lp.set([X(.08)+.0075,y,-(c-wC/2),X(.08)+.0075,y,-(c+wC/2)],n*6);n++;if(n>=NL)break}lg.setDrawRange(0,n*2);lg.attributes.position.needsUpdate=true}};
   B.apply();return B};
- /* ZWIJACZE TASMOWE od wnetrza (podtynkowe, biala plytka 14 x 23 cm ze szczelina, czarna tasma 24 mm z zaslepka): na scianie obok okna, os ok. 1,15 m nad podloga; tasma wysuwa sie przy podnoszeniu rolety (roleta zwinieta = tasma dluga, opuszczona = tasma wciagnieta) */
- const wwM=M(0xf4f4f0,{roughness:.45}),wkM=M(0x16171a,{roughness:.8,side:THREE.DoubleSide}),YC=1.15,
- mkW=(ax,wall,sg,c)=>{const bx=(t,h,w)=>ax=='x'?new THREE.BoxGeometry(t,h,w):new THREE.BoxGeometry(w,h,t),ps=(d,y)=>ax=='x'?[wall+sg*d,y,-c]:[c,y,-(wall+sg*d)],
-   pl=(g,m,d,y)=>{const p=ps(d,y);return add(g,m,p[0],p[1],p[2],false)},mm=(g,m,d)=>{const q=new THREE.Mesh(g,m);q.position.set(...ps(d,0));scene.add(q);return q};
-  pl(bx(.012,.23,.14),wwM,.006,YC);pl(bx(.0125,.008,.036),wkM,.0063,YC-.1);   /* plytka i szczelina wylotu tasmy */
-  const yt=YC-.104,belt=mm(bx(.0016,1,.024),wkM,.0128),stp=mm(bx(.009,.022,.032),wkM,.0145);
-  return p=>{const L=.08+.67*(1-p),y=yt-L/2;belt.scale.y=L;belt.position.y=y;stp.position.y=yt-L-.011}};
- WN.forEach(([nm,cy0,cw])=>{const B=mkS(cy0,nm);B.wd=mkW('x',9.35,-1,cw);B.apply();bs.push(B)});   /* os rolety = os okna */
- if(window.RL){const wd=mkW('y',20.9,-1,6.07),ra=RL.apply;RL.apply=function(){ra.call(this);wd(this.p)};RL.apply()}   /* okno tylne sypialni (istniejaca roleta): zwijacz na scianie przy prawej krawedzi okna (x 6,07) */
+ /* ZWIJACZE TASMOWE od wnetrza: natynkowy zwijacz 141 x 155 x 22 mm (z uszami montazowymi 165 mm), biala obudowa z sciętymi dolnymi narozami, czarna tasma 24 mm prowadzona od bialej prowadnicy (przepust przy nadprozu) do wlotu w gornej scianie obudowy; dolna krawedz tuz nad parapetem (os 0,95 m), tasma pionowo wzdluz okna */
+ const wwM=M(0xf4f4f0,{roughness:.42}),wbM=M(0xc9c9c5,{roughness:.5}),wkM=M(0x16171a,{roughness:.85,side:THREE.DoubleSide}),wsM=M(0x9a9da0,{roughness:.35,metalness:.7}),YC=.95,YG=2.1,
+ wsh=(w,h)=>{const s=new THREE.Shape(),a=w/2,b=h/2,c=.03,r=.014;s.moveTo(-a+c,-b);s.lineTo(a-c,-b);s.lineTo(a,-b+c);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+c);s.closePath();return s},
+ mkW=(ax,wall,c,sg)=>{const g=new THREE.Group();if(ax=='x'){g.position.set(wall,0,-c);g.rotation.y=-Math.PI/2}else g.position.set(c,0,-wall);   /* lokalnie: x wzdluz sciany, y wysokosc, z od sciany do pokoju */
+   const P=(geo,m,x,y,z)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q},bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),
+   sc=()=>{const t=new THREE.CylinderGeometry(.002,.002,.0012,12);t.rotateX(Math.PI/2);return t},UB=sg*.035,UT=-sg*.03;   /* UB: os tasmy (od strony okna), UT: osie uch */
+   P(new THREE.ExtrudeGeometry(wsh(.138,.152),{depth:.007,bevelEnabled:false}),wbM,0,YC,0);   /* podstawa */
+   P(new THREE.ExtrudeGeometry(wsh(.137,.151),{depth:.011,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:2}),wwM,0,YC,.009);   /* pokrywa, z=.007..022 */
+   P(bx(.045,.012,.004),wwM,UT,YC+.0765,.002);P(bx(.045,.012,.004),wwM,UT,YC-.0765,.002);   /* ucha gora/dol */
+   P(sc(),wsM,UT,YC+.0785,.0046);P(sc(),wsM,UT,YC-.0785,.0046);   /* wkrety w uchach */
+   P(bx(.027,.0016,.0075),wkM,UB,YC+.0777,.011);   /* szczelina wlotu tasmy w gornej scianie */
+   const yb=YC+.0777,yg=YG-.045+.0005;P(bx(.024,yg-yb,.0016),wkM,UB,(yb+yg)/2,.011);   /* tasma */
+   P(bx(.06,.09,.014),wwM,UB,YG,.007);P(bx(.03,.0016,.0045),wkM,UB,YG-.0455,.011);   /* prowadnica tasmy przy nadprozu */
+   scene.add(g);return g};
+ WN.forEach(([nm,cy0,cw])=>{const B=mkS(cy0,nm);mkW('x',9.35,cw,1);bs.push(B)});   /* os rolety = os okna */
+ if(window.RL)mkW('y',20.9,6.02,-1);   /* okno tylne sypialni (istniejaca roleta): zwijacz na scianie przy prawej krawedzi okna (x 6,07) */
  window.BLINDS=bs;
  /* przyciski w Elementy (bl0..bl3) */
  const ids=['bl0','bl1'];bs.forEach((B,i)=>{const b=document.getElementById(ids[i]);if(!b)return;b.onclick=()=>{B.t=B.t?0:1;b.classList.toggle('on',!!B.t)};B.btn=b})}
