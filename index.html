@@ -1695,9 +1695,15 @@ const SILL=[];
 U.forEach(o=>{const a=o.ctr,w=o.w,z=o.sill,h=o.h,x0=a-w/2,x1=a+w/2,zc=z+h/2,fw=.07;
  if(z>.3){{const wp=(w+.1)/2,yb=z,yt=z+.03,P=o.ax=='y'?[[a-wp,-o.c],[a+wp,-o.c]]:[[o.c,-(a+wp)],[o.c,-(a-wp)]];{const d=.2,ox=o.ax=='y'?0:-o.s*d,oz=o.ax=='y'?o.s*d:0,xa=o.ax=='y'?a-w/2:o.c,xb=o.ax=='y'?a+w/2:o.c,za=o.ax=='y'?-o.c:-(a+w/2),zb=o.ax=='y'?-o.c:-(a-w/2);SILL.push(xa,yt,za,xa+ox,yt,za+oz,xb,yt,zb,xb+ox,yt,zb+oz)}
   SILL.push(P[0][0],yb,P[0][1],P[1][0],yb,P[1][1],P[0][0],yt,P[0][1],P[1][0],yt,P[1][1],P[0][0],yb,P[0][1],P[0][0],yt,P[0][1],P[1][0],yb,P[1][1],P[1][0],yt,P[1][1])}const ac=o.c-o.s*.08;add(o.ax=='y'?new THREE.BoxGeometry(w+.1,.03,D+.04):new THREE.BoxGeometry(D+.04,.03,w+.1),sillM,o.ax=='y'?a:ac,z+.015,o.ax=='y'?-ac:-a,false)}
- if(o.kind=='lux'){const mt=M(0xb9b6ad,{roughness:.9}),nc=8,nr=6,bw=w/nc,bh=h/nr;   /* luksfery: przezroczyste pustaki szklane (to samo szklo co okna - wpuszcza swiatlo) w siatce cienkich spoin */
- for(let i=0;i<nc;i++)for(let j=0;j<nr;j++)ub(o,x0+bw*(i+.5),z+bh*(j+.5),bw-.02,bh-.02,.08,glM);
- for(let i=0;i<=nc;i++)ub(o,Math.min(x1-.01,Math.max(x0+.01,x0+bw*i)),zc,.02,h,.06,mt);for(let j=0;j<=nr;j++)ub(o,a,Math.min(z+h-.01,Math.max(z+.01,z+bh*j)),w,.02,.06,mt);return}
+ if(o.kind=='lux'){   /* OKNO ALUMINIOWE PRZECIWPOZAROWE typu FIX (zamiast luksfer): rama aluminiowa grafitowa (profil ognioodporny 70 x 75 mm), szyba ogniochronna z filtrem mlecznym (swiatlo przechodzi, widoku brak), listwy przyszybowe z obu stron */
+  const alM=M(0x3a3d41,{roughness:.42,metalness:.65}),mlM=M(0xe9eeef,{roughness:.28,metalness:0,transparent:true,opacity:.84,depthWrite:false,envMap:envMap,envMapIntensity:.25}),fwd=.07,dp=.075,gl=.034,bd=.022,
+   pu=(al,y,sa,sz,sd,m,off)=>{const ac2=o.c-o.s*(D+.04)+off,bg=o.ax=='y'?new THREE.BoxGeometry(sa,sz,sd):new THREE.BoxGeometry(sd,sz,sa);add(bg,m,o.ax=='y'?al:ac2,y,o.ax=='y'?-ac2:-al,false)};   /* jak ub, ale z przesunieciem wzdluz osi sciany */
+  ub(o,a,z+h-fwd/2,w,fwd,dp,alM);ub(o,a,z+fwd/2,w,fwd,dp,alM);ub(o,x0+fwd/2,zc,fwd,h-2*fwd,dp,alM);ub(o,x1-fwd/2,zc,fwd,h-2*fwd,dp,alM);   /* rama: 4 profile 70 mm */
+  const iw=w-2*fwd,ih=h-2*fwd;
+  ub(o,a,zc,iw+.02,ih+.02,gl,mlM);   /* szyba zespolona z filtrem mlecznym, 34 mm, wpuszczona w rame */
+  [-1,1].forEach(k=>{const off=k*(gl/2+.006),bw=.026;   /* listwy przyszybowe z obu stron: wystaja 12 mm ponad szybe */
+   pu(a,z+h-fwd-bw/2,iw,bw,.012,alM,off);pu(a,z+fwd+bw/2,iw,bw,.012,alM,off);pu(x0+fwd+bw/2,zc,bw,ih-2*bw,.012,alM,off);pu(x1-fwd-bw/2,zc,bw,ih-2*bw,.012,alM,off)});
+  return}
  if(o.kind=='garage'){const n=4,ph=(h-.1)/n,PW=w-.04,TH=.04,gz=-(o.c-o.s*(D+.04)),RX=PW/2+.035;
   /* WIŚNIOWSKI UniPro, prowadzenie Sp, napęd SPARK (karta techniczna K30): brama montowana za otworem (przy licu wewnętrznym ściany), 4 panele stalowe 40 mm, wewnętrzna strona RAL 9002, okucia RAL 9002, dolna uszczelka, uszczelnienie obwodowe, prowadnice i ościeżnice ocynkowane */
   GD.a=a;GD.z0=z;GD.pz=gz;GD.e0=.47+gz;GD.ph=ph;GD.RX=RX;
