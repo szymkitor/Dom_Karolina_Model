@@ -1691,14 +1691,14 @@ const mkDoorFr=o=>{const a=o.ctr,w=o.w,h=o.h,fw=.066,eF=0,fl=o.ax=='y'?o.s:-o.s,
  const dh=.4875,cwid=w/2-dh;   /* dwie boczne szyby FIX: kazda we wlasnej ramie (profil FX, zmitrowane naroza) od krawedzi skrzydla drzwi (dh=0,475) do sciany; nadproze nad drzwiami z tego samego profilu */
  [-1,1].forEach(sg=>mkFixCell(wg,cwid,h,fl*sg*(dh+cwid/2),h/2));
  {const hb=new THREE.Mesh(fUV(new THREE.BoxGeometry(2*dh,.0625,.07)),frM);hb.position.set(0,h-.03125,0);hb.castShadow=hb.receiveShadow=true;wg.add(hb)}   /* nadproze nad drzwiami: prosty prostopadloscian 70 mm, bez fazowania */};
-/* PARAPETY WEWNETRZNE: konglomerat (biala masa mineralna z drobnymi, delikatnymi cetkami/ziarnem kamienia), plyta 20 mm jako OSOBNA BRYLA: lezy na murze w dolnej czesci otworu (od lica ramy okiennej do lica sciany wewnetrznej, szerokosc otworu - 2 mm luzu), a przed licem sciany wystaje 30 mm (nos) i na boki 30 mm (uszy zachodza na sciane obok ościeza); zaokraglone przednie rogi R20 */
+/* PARAPETY WEWNETRZNE: konglomerat (biala masa mineralna z drobnymi, delikatnymi cetkami/ziarnem kamienia), plyta 20 mm jako OSOBNA BRYLA: lezy na murze w dolnej czesci otworu (od lica ramy okiennej do lica sciany wewnetrznej, szerokosc otworu - 2 mm luzu), a przed licem sciany wystaje 40 mm (nos) i na boki 35 mm (uszy zachodza na sciane obok ościeza); zaokraglone przednie rogi R20 */
 const cgTx=(()=>{const S=512,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  x.fillStyle='#ecebe6';x.fillRect(0,0,S,S);
  for(let i=0;i<14000;i++){const t=r(),g=t<.45?'rgba(255,255,255,':t<.75?'rgba(205,203,196,':t<.92?'rgba(214,206,190,':'rgba(150,148,140,';x.fillStyle=g+(.25+.45*r()).toFixed(2)+')';const q=r()<.85?1:2;x.fillRect(r()*S,r()*S,q,q)}
  for(let i=0;i<260;i++){x.fillStyle='rgba(120,118,110,'+(.16+.2*r()).toFixed(2)+')';x.beginPath();x.arc(r()*S,r()*S,.6+r()*1.1,0,7);x.fill()}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.anisotropy=4;return t})();
 const cgM=M(0xe6e5e0,{map:cgTx,roughness:.34,metalness:0});
-const mkSillIn=o=>{const l=o.cut||[o.ctr-o.w/2,o.ctr+o.w/2],ac=o.c-o.s*(D+.04),fi=o.kind=='lux'?.04:.035,dW=T_-(D+.04)-fi,nz=.03,e=.03,r=.02,th=.02,hw=(l[1]-l[0])/2-.002,mid=(l[0]+l[1])/2,D1=dW+nz,nu=ac-o.s*fi,
+const mkSillIn=o=>{const l=o.cut||[o.ctr-o.w/2,o.ctr+o.w/2],ac=o.c-o.s*(D+.04),fi=o.kind=='lux'?.04:.035,dW=T_-(D+.04)-fi,nz=.04,e=.035,r=.02,th=.02,hw=(l[1]-l[0])/2-.002,mid=(l[0]+l[1])/2,D1=dW+nz,nu=ac-o.s*fi,
   pts=[[-hw,0],[hw,0],[hw,dW],[hw+e,dW],[hw+e,D1-r]];
  for(let k=1;k<=7;k++){const t=k/7*Math.PI/2;pts.push([hw+e-r+r*Math.cos(t),D1-r+r*Math.sin(t)])}
  for(let k=0;k<=7;k++){const t=Math.PI/2+k/7*Math.PI/2;pts.push([-hw-e+r+r*Math.cos(t),D1-r+r*Math.sin(t)])}
