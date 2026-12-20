@@ -1296,7 +1296,7 @@ function wallSolid(B,MT,NM,KY){MT=MT||wallMat;const R=v=>Math.round(v*1e6)/1e6,c
  sub=(A,Bs)=>{let out=[A];Bs.forEach(B=>{const n=[];out.forEach(a=>{if(B[1]<=a[0]||B[0]>=a[1]||B[3]<=a[2]||B[2]>=a[3]){n.push(a);return}
    if(B[0]>a[0])n.push([a[0],B[0],a[2],a[3]]);if(B[1]<a[1])n.push([B[1],a[1],a[2],a[3]]);const m0=Math.max(a[0],B[0]),m1=Math.min(a[1],B[1]);if(B[2]>a[2])n.push([m0,m1,a[2],B[2]]);if(B[3]<a[3])n.push([m0,m1,B[3],a[3]])});out=n});return out},
  isc=(a,b)=>{const r=[Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.min(a[3],b[3])];return r[1]-r[0]>1e-6&&r[3]-r[2]>1e-6?r:null},
- bx=(r,y0,y1)=>[r[0],r[1],y0,y1,-r[3],-r[2]],STEP=[[6.58,6.905,2.95,3.878]],FB=[],FP=[],C1=[],C2=[],PW=IW.filter(w=>!(w[0]===9.35&&w[2]===10.35&&w[3]===10.85)).map(w=>bx(w,ZB,ZS));
+ bx=(r,y0,y1)=>[r[0],r[1],y0,y1,-r[3],-r[2]],STEP=[[6.58,6.905,2.95,3.878]],FB=[],FP=[],C1=[],C2=[],PW=IW.filter(w=>!(w[0]===9.35&&w[2]===10.35&&w[3]===10.85)).map(w=>bx(w,ZB,ZS));window.__IW=IW;   /* sciany dzialowe w planie [x0,x1,y0,y1] - do przycinania parapetow wewnetrznych */
  /* sciany dzialowe stykajace sie z obnizona posadzka (garaz, pom. techniczne) obnizaja tez posadzke pod soba - dzieki temu schodek 25 cm lezy wewnatrz sciany, a nie na jej licu (brak przenikania/migotania) */
  const LX=LOW.slice();IW.forEach(w=>{if(LOW.some(l=>w[1]>l[0]-.001&&w[0]<l[1]+.001&&w[3]>l[2]-.001&&w[2]<l[3]+.001))LX.push(w)});
  /* sciany zewnetrzne: pas 30 cm od strony wnetrza (pod posadzka i wzdluz calego obrysu, takze w narozach) schodzi do spodu posadzki (-0,50) - jest czescia bryly domu (WB), wiec garaz i kotlownia maja sciany az do podlogi bez szczelin; podciecie elewacji zostaje tylko na zewnatrz */
@@ -1699,10 +1699,11 @@ const cgTx=(()=>{const S=512,c=document.createElement('canvas');c.width=c.height
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.anisotropy=4;return t})();
 const cgM=M(0xe6e5e0,{map:cgTx,roughness:.34,metalness:0});
 const mkSillIn=o=>{const l=o.cut||[o.ctr-o.w/2,o.ctr+o.w/2],ac=o.c-o.s*(D+.04),fi=o.kind=='lux'?.04:.035,dW=T_-(D+.04)-fi,nz=.04,e=.035,r=.02,th=.02,hw=(l[1]-l[0])/2-.002,mid=(l[0]+l[1])/2,D1=dW+nz,nu=ac-o.s*fi,
-  pts=[[-hw,0],[hw,0],[hw,dW],[hw+e,dW],[hw+e,D1-r]];
- for(let k=1;k<=7;k++){const t=k/7*Math.PI/2;pts.push([hw+e-r+r*Math.cos(t),D1-r+r*Math.sin(t)])}
- for(let k=0;k<=7;k++){const t=Math.PI/2+k/7*Math.PI/2;pts.push([-hw-e+r+r*Math.cos(t),D1-r+r*Math.sin(t)])}
- pts.push([-hw-e,dW],[-hw,dW]);
+  side=sg=>{const u0=Math.min(sg*hw,sg*(hw+e)),u1=Math.max(sg*hw,sg*(hw+e)),n0=nu-o.s*dW,n1=nu-o.s*D1,nl=Math.min(n0,n1),nh=Math.max(n0,n1),R=o.ax=='y'?[mid+u0,mid+u1,nl,nh]:[nl,nh,mid+u0,mid+u1];   /* ucho po stronie sg: czy wchodzi w sciane dzialowa? */
+   return !(window.__IW||[]).some(w=>R[1]>w[0]+1e-4&&R[0]<w[1]-1e-4&&R[3]>w[2]+1e-4&&R[2]<w[3]-1e-4)},
+  eR=side(1)?e:0,eL=side(-1)?e:0,pts=[[-hw,0],[hw,0],[hw,dW]];   /* przy scianie dzialowej obok otworu ucho jest odciete (parapet dochodzi do sciany, nie wchodzi w nia), naroze bez zaokraglenia */
+ if(eR){pts.push([hw+eR,dW],[hw+eR,D1-r]);for(let k=1;k<=7;k++){const t=k/7*Math.PI/2;pts.push([hw+eR-r+r*Math.cos(t),D1-r+r*Math.sin(t)])}}else pts.push([hw,D1]);
+ if(eL){for(let k=0;k<=7;k++){const t=Math.PI/2+k/7*Math.PI/2;pts.push([-hw-eL+r+r*Math.cos(t),D1-r+r*Math.sin(t)])}pts.push([-hw-eL,dW],[-hw,dW])}else pts.push([-hw,D1]);
  const sh=new THREE.Shape(pts.map(([u,d])=>o.ax=='y'?new THREE.Vector2(u,-o.s*d):new THREE.Vector2(-o.s*d,u))),g=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false});g.rotateX(-Math.PI/2);
  const me=add(g,cgM,o.ax=='y'?mid:nu,o.sill,o.ax=='y'?-nu:-mid);me.name='parapet_wew';return me};
 const SILL=[];
